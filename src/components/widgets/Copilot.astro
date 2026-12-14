@@ -203,7 +203,7 @@ const bars = Array.from({ length: 5 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7
   .stage { position: relative; height: 540px; }
 
   /* Scenes: one on stage; the next enters as the last leaves, in place. */
-  .sc { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; visibility: hidden; transform: scale(0.96) translateY(10px); filter: blur(6px); pointer-events: none;
+  .sc { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; opacity: 0; visibility: hidden; transform: scale(0.96) translateY(10px); filter: blur(6px); pointer-events: none;
     transition: opacity 0.26s ease, transform 0.26s ease, filter 0.26s ease, visibility 0s 0.26s; }
   .cp[data-scene="1"] .sc-1, .cp[data-scene="2"] .sc-2, .cp[data-scene="3"] .sc-3, .cp[data-scene="4"] .sc-4, .cp[data-scene="5"] .sc-5, .cp[data-scene="6"] .sc-6, .cp[data-scene="7"] .sc-7, .cp[data-scene="8"] .sc-8 {
     opacity: 1; visibility: visible; transform: none; filter: none; pointer-events: auto;

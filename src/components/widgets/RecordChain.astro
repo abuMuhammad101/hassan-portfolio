@@ -183,7 +183,7 @@ const sections = [
   .stage { position: relative; height: 540px; }
 
   /* Scenes: one on stage; the next enters as the last leaves, in place. */
-  .sc { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; visibility: hidden; transform: scale(0.96) translateY(10px); filter: blur(6px); pointer-events: none;
+  .sc { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; opacity: 0; visibility: hidden; transform: scale(0.96) translateY(10px); filter: blur(6px); pointer-events: none;
     transition: opacity 0.26s ease, transform 0.26s ease, filter 0.26s ease, visibility 0s 0.26s; }
   .tc[data-scene="1"] .sc-1, .tc[data-scene="2"] .sc-2, .tc[data-scene="3"] .sc-3, .tc[data-scene="4"] .sc-4, .tc[data-scene="5"] .sc-5, .tc[data-scene="6"] .sc-6 {
     opacity: 1; visibility: visible; transform: none; filter: none; pointer-events: auto;
@@ -352,8 +352,14 @@ const sections = [
 
   @container (max-width: 700px) {
     .stage { height: 500px; }
-    .banner { flex-wrap: wrap; border-radius: 16px; width: 100%; }
-    .bt small { display: block; margin: 0; }
+    .banner { flex-wrap: wrap; row-gap: 8px; }
+    .bt { flex: 1 1 150px; min-width: 150px; }
+    .banner .act { flex-basis: 100%; padding-left: 44px; }
+    .r > div b, .rowbtn > div b { white-space: nowrap; }
+    .r small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sec > div { min-width: 0; }
+    .sec p { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .note header p { display: none; }
     .modal header p, .tg small { display: none; }
     .modal { padding: 16px; }
     .status { width: 100%; }
