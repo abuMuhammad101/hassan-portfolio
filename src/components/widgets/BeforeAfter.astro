@@ -134,7 +134,7 @@ const reasons = [
         <p class="q-who">Family of six, Umrah · sample review</p>
       </section>
 
-      <footer class="foot"><span class="logo dark"><i aria-hidden="true"></i>Pilgrim Drivers</span><span>Sample content for a re-created design</span></footer>
+      <footer class="foot"><span class="logo dark"><i aria-hidden="true"></i>Pilgrim Drivers</span><span>Sample content · Photos on Unsplash: Jubair Hossain, djonk creative, Jay Openiano, Bestami Sarikaya, Pietro Licit</span></footer>
     </div>
   </BrowserFrame>
 </div>
@@ -185,7 +185,8 @@ const reasons = [
 
   /* Photography slots: the photo when it exists, a painted dusk behind it always. */
   .ph { position: relative; isolation: isolate; background: var(--img) center / cover no-repeat, linear-gradient(180deg, #5a6a8c 0%, #b88a6a 58%, #d9b98a 100%); }
-  .shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(12 10 8 / 0.5) 0%, rgb(12 10 8 / 0.1) 36%, rgb(12 10 8 / 0.62) 100%); }
+  .shade { position: absolute; inset: 0; z-index: -1; background: linear-gradient(180deg, rgb(12 10 8 / 0.5) 0%, rgb(12 10 8 / 0.12) 36%, rgb(12 10 8 / 0.66) 100%); }
+  .hero .shade { background: linear-gradient(90deg, rgb(12 10 8 / 0.62) 0%, rgb(12 10 8 / 0.28) 55%, rgb(12 10 8 / 0.1) 100%), linear-gradient(180deg, rgb(12 10 8 / 0.45) 0%, rgb(12 10 8 / 0.05) 30%, rgb(12 10 8 / 0.6) 100%); }
 
   /* Navigation */
   .nav { position: sticky; top: 0; z-index: 6; display: flex; align-items: center; gap: 22px; height: 56px; padding: 0 28px; margin-bottom: -56px; color: #fff; transition: background 0.3s, color 0.3s, box-shadow 0.3s; }
@@ -288,7 +289,7 @@ const reasons = [
   .quote .shade { background: rgb(12 10 8 / 0.46); }
   .q { margin: 0; max-width: 24ch; font-family: "Cormorant Garamond", Georgia, serif; font-size: 36px; font-weight: 500; line-height: 1.12; text-wrap: balance; }
   .q-who { margin: 0; font-size: 12px; letter-spacing: 0.04em; opacity: 0.8; }
-  .foot { display: flex; justify-content: space-between; align-items: center; padding: 22px 34px; color: var(--mute); font-size: 12px; border-top: 1px solid var(--line); }
+  .foot { display: flex; justify-content: space-between; gap: 16px; text-align: right; align-items: center; padding: 22px 34px; color: var(--mute); font-size: 12px; border-top: 1px solid var(--line); }
   .logo.dark { color: var(--ink); } .logo.dark i::after { background: #fff; }
 
   @container (max-width: 760px) {
