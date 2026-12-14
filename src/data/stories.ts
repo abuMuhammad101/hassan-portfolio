@@ -79,7 +79,7 @@ export const stories: Record<string, Story> = {
         tab: "Certify",
         icon: "seal-check",
         title: "The fix is one click away",
-        note: "Request certification right from the record. The physician signs, and the chain turns gold.",
+        note: "Request certification right from the record. The physician signs, and the chain fills in.",
         steps: [{ click: "[data-cert]", settle: 1900 }],
       },
       {
