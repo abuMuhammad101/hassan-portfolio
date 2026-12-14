@@ -85,7 +85,7 @@ const { chapters, reset = "", accent = "#2f4bd8", who = "Hassan", address = "", 
   type Step = { click?: string; point?: string; run?: string; tab?: boolean; settle?: number };
   type Chapter = { title: string; steps: Step[] };
   const MOVE = 720;
-  const HOLD = 2000;
+  const HOLD = 1000;
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
   document.querySelectorAll<HTMLElement>("[data-sd]").forEach((root) => {
