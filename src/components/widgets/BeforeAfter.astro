@@ -1,12 +1,11 @@
 ---
 /* The redesigned pilgrim transport site, final design only (the before and
    after is told in the case study text). Re-created with a stand-in brand,
-   illustrated vehicles and sample content. Photography slots live in
+   real photographs and sample content. Photography slots live in
    /public/media/pilgrim/: hero, airport, cities, ziyarat, family (.webp);
    each falls back to a painted gradient until the file exists. */
 import BrowserFrame from "../BrowserFrame.astro";
 import Icon from "../Icon.astro";
-import Vehicle from "./pilgrim/Vehicle.astro";
 import "@fontsource/cormorant-garamond/latin-500.css";
 import "@fontsource/cormorant-garamond/latin-600.css";
 
@@ -100,7 +99,7 @@ const reasons = [
         <div class="cars">
           {fleet.map((f, i) => (
             <article class:list={["car", { pick: i === 1 }]}>
-              <div class="art"><Vehicle kind={f.v as any} /></div>
+              <div class="art"><img src={`/media/pilgrim/car-${f.v}.webp`} alt={f.n} width="520" height="340" loading="lazy" decoding="async" /></div>
               <span class="car-n"><b>{f.n}</b><span>SAR {f.f}</span></span>
               <span class="cap"><span><Icon name="user" size={13} />{f.p}</span><span><Icon name="suitcase-rolling" size={13} />{f.b}</span></span>
             </article>
@@ -134,7 +133,7 @@ const reasons = [
         <p class="q-who">Family of six, Umrah · sample review</p>
       </section>
 
-      <footer class="foot"><span class="logo dark"><i aria-hidden="true"></i>Pilgrim Drivers</span><span>Sample content · Photos on Unsplash: Jubair Hossain, djonk creative, Jay Openiano, Bestami Sarikaya, Pietro Licit</span></footer>
+      <footer class="foot"><span class="logo dark"><i aria-hidden="true"></i>Pilgrim Drivers</span><span>Sample content · Photos on Unsplash: Jubair Hossain, djonk creative, Jay Openiano, Bestami Sarikaya, Pietro Licit, Hamza Younas, Roadpass, Zoshua Colah</span></footer>
     </div>
   </BrowserFrame>
 </div>
@@ -264,7 +263,8 @@ const reasons = [
   .cars { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
   .car { display: grid; gap: 10px; padding: 12px; border-radius: 18px; background: var(--sand); transition: box-shadow 0.3s, background 0.3s; }
   .car.pick { background: #fff; box-shadow: 0 0 0 1.5px var(--ink); }
-  .car .art { display: grid; align-items: end; height: 92px; padding: 6px 8px 2px; }
+  .car .art { height: 112px; border-radius: 12px; overflow: hidden; background: #e4dfd5; }
+  .car .art img { width: 100%; height: 100%; object-fit: cover; object-position: 50% 55%; display: block; }
   .car-n { display: flex; justify-content: space-between; font-size: 13px; }
   .car-n span { color: var(--ink2); }
   .cap { display: flex; gap: 14px; color: var(--mute); font-size: 12px; }
