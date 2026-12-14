@@ -1,6 +1,6 @@
 title: Clinical Copilot
 titleRest: Overlay
-angle: A copilot earns its place by being barely noticed. One overlay that appears when asked, asks for the one thing it is missing, and steps back.
+angle: A clinician has one hand on a patient and no attention to spare. So the copilot is not a chat window. It is one card at a time, and it asks only for what it cannot know.
 order: 3
 meta:
   - { label: Role, value: Solo designer }
@@ -9,38 +9,42 @@ meta:
   - { label: Domain, value: Clinical workflows }
 ndaRecreated: true
 widget: copilot
-widgetIntro: "Press play. A clinician says one sentence. The copilot finds the patient, finds the device, and asks only for the value it does not have. Tap anything to take over."
+widgetIntro: "Press play. A clinician says one sentence. The copilot finds the patient, finds the device, and asks for the single value it does not have. Every step is one card, and every card is yours to tap."
 stats:
-  - { value: "1", unit: component, label: The same overlay serves every flow }
-  - { value: "0", unit: colours, label: "Monochrome, so it sits on any product" }
+  - { value: "1", unit: sentence, label: "Is all it takes to reach a confirmed patient and a paired device" }
+  - { value: "1", unit: question, label: "Asked, and only for the value the chart does not hold" }
 problem:
-  - Clinical screens are already full. The obvious fix, an AI chat window, gives the clinician one more place to look at the moment they have the least attention to spare.
-  - I wanted help that lives inside whatever they are already doing. One canonical copilot, the same on every screen and in every product, so it is learned once.
+  - A therapist is mid-session, one hand on the patient and a device in the other. Starting a breathing test means finding the right patient, connecting a spirometer, and typing in details the chart already knows. All of it happens while the room is busy.
+  - The obvious fix is an AI chat window. It is also one more place to look at the moment attention is scarcest, and one more thing to read and type into.
+  - So I asked a smaller question. What is the least a copilot can do and still take the work off her hands? Hear one sentence, show what it understood, and ask for the one thing it is missing.
 constraints:
-  - It has to work across different flows and product lines.
-  - It can't compete with the clinical content on screen.
-  - The clinician stays responsible for every action.
+  - It has to work across product lines that have different flows.
+  - It cannot compete with the clinical content on screen, so it only ever shows one thing at a time.
+  - The clinician stays responsible. Nothing starts, saves or sends without her tap.
+decisionsIntro: Five calls, each one making the copilot smaller.
 decisions:
-  - title: One overlay for every flow
-    body: It is a single component that reads the screen it sits on. The behaviour is learned once and works the same in every product line.
-  - title: It only appears when called
-    body: Nothing pops up on its own. The clinician asks, the overlay answers, and it steps back as soon as the work is done.
+  - title: One thing on screen at a time
+    body: Each step is a single card, the patient, then the device, then the missing value. There is no transcript to read and no menu to scan. The next card replaces the last in the same place, so her eyes never have to move.
+  - title: Say it once, confirm with a tap
+    body: She says what she would say to a colleague. The copilot answers with what it understood, in a card with the name, the room, today's visit and the plan status, so a wrong match is obvious at a glance. One tap confirms. One tap says someone else.
   - title: Ask only for what is missing
-    body: If a sentence leaves something out, such as which patient or his height, it asks for that one thing and rejoins the flow. Everything else comes from the chart.
-  - title: The clinician stays in charge
-    body: Nothing starts until they say so, every action can be undone, and the result lands in the chart where they expect it.
-  - title: Monochrome on purpose
-    body: No colour of its own, so one kit can sit on any product without clashing, and nothing on it competes with the clinical content.
+    body: Sex, birth date and weight come from the chart. The one thing it cannot know is his height, so that is the only question. She can answer by voice, or nudge a slider when the room is too loud to talk.
+  - title: A wrong guess always has a way out
+    body: If nobody matches, it says what was searched and offers to clear it or add a patient. If it misheard, she can correct it, and every step can be undone. Mistakes cost a tap, not a restart.
+  - title: A layer, not a screen
+    body: It sits above the app on soft glass, with one accent that each product can set for itself. It reads as a layer on top of the clinical content, never as part of it, so the same copilot can move between products.
 states:
-  - { icon: pencil-simple, name: Wrong suggestion, note: The clinician can correct it }
-  - { icon: scissors, name: Cut-off answer, note: Marked clearly, with a retry }
-  - { icon: gauge, name: Low confidence, note: Shown, not hidden }
-  - { icon: arrow-u-up-left, name: Changed my mind, note: Every action can be undone }
+  - { icon: user-minus, name: No patient found, note: "Says what was searched, and offers to clear it or add one" }
+  - { icon: pencil-simple, name: Wrong suggestion, note: "One tap to correct it" }
+  - { icon: bluetooth-slash, name: Device not found, note: "Says what to try, then keeps waiting" }
+  - { icon: scissors, name: Cut-off answer, note: "Marked clearly, with a retry" }
+  - { icon: arrow-u-up-left, name: Changed my mind, note: "Every action can be undone" }
 evidence:
-  - One component covers every flow it has been placed in.
-  - It adds to existing screens without changing what was already shipped.
-  - Its monochrome design lets it move between product lines.
+  - The same card-and-bar pattern carries all seven steps shown here, from asking to saving.
+  - It is designed as a layer over existing screens, so it adds to them without redesigning them.
+  - I do not have usage numbers for this work. The measures below are what I would track.
 measures:
   - Suggestions accepted, edited or rejected
-  - Time to finish the task with and without it
-next: Tune when the overlay should stay quiet, since the best copilot interrupts least.
+  - How often the first patient match is right
+  - Time to start a test, with and without it
+next: Tune when it should stay silent, because the best copilot interrupts least. Then try the same layer in a second product and see what has to change.
