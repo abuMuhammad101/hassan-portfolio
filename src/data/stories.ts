@@ -79,7 +79,7 @@ export const stories: Record<string, Story> = {
         icon: "seal-check",
         title: "The fix is one click away",
         note: "Request certification right from the record. The physician signs, and the chain fills in.",
-        steps: [{ click: "[data-cert]", settle: 1900 }],
+        steps: [{ click: "[data-cert]", settle: 700 }, { click: "[data-send]", settle: 1900 }],
       },
       {
         tab: "Visit 1",
@@ -99,7 +99,7 @@ export const stories: Record<string, Story> = {
   },
 
   copilot: {
-    accent: "#1c1c1f",
+    accent: "#2b8bea",
     reset: "[data-reset-cp]",
     pad: true,
     chapters: [
@@ -128,7 +128,7 @@ export const stories: Record<string, Story> = {
         tab: "Correct",
         icon: "pencil-simple",
         title: "Correct it by voice",
-        note: "Change a value the way you'd say it. The form updates; the clinician doesn't hunt for a field.",
+        note: "Say a value to correct it, or nudge it with a slider. Either way, nothing is saved until you confirm.",
         steps: [{ click: '[data-go="edit"]', settle: 200 }, { click: '[data-go="details-set"]' }],
       },
       {

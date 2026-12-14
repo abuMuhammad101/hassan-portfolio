@@ -111,7 +111,17 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
               </dl>
               <p class="pc-note"><Icon name="wind" size={13} />A breathing test will be added to his chart</p>
             </div>
-            <div class="acts"><button type="button" class="ghost" data-go="listen">Someone else</button><button type="button" class="solid" data-go="device">Yes, that's him</button></div>
+            <div class="acts"><button type="button" class="ghost" data-go="nomatch">Someone else</button><button type="button" class="solid" data-go="device">Yes, that's him</button></div>
+          </div>
+
+          <!-- no match: the empty state, with a way out -->
+          <div class="stage st-nomatch">
+            <div class="nm-card">
+              <div class="stack"><b class="av">AB</b><b class="av">RL</b><b class="av">OH</b><span class="plus"><Icon name="plus" size={12} /></span></div>
+              <strong>No patients found</strong>
+              <p>Your search “Anneleise” did not match any patients.<br />Please try again or <u>add a new patient</u>.</p>
+              <div class="acts"><button type="button" class="ghost" data-go="idle">Clear search</button><button type="button" class="ghost" data-go="idle"><Icon name="plus" size={12} />Add patient</button></div>
+            </div>
           </div>
 
           <!-- device -->
@@ -132,11 +142,17 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
               <div><dt>Sex</dt><dd>Male</dd></div>
               <div><dt>Born</dt><dd>12 Apr 1948</dd></div>
               <div><dt>Weight</dt><dd>74 kg</dd></div>
-              <button type="button" class="need" data-go="edit"><dt>Height</dt><dd><span class="h-empty">Missing</span><span class="h-set">5 ft 6 in</span></dd><Icon name="pencil-simple" size={12} /></button>
+              <button type="button" class="need" data-go="edit"><dt>Height</dt><dd><span class="h-empty">Missing</span><span class="h-set" data-ftin>5 ft 6 in</span></dd><Icon name="pencil-simple" size={12} /></button>
             </dl>
-            <div class="capsule" role="group" aria-label="Height">
-              <span class="num"><b>5</b><small>ft</small></span><span class="num"><b>6</b><small>in</small></span><span class="cm">168 cm</span>
-              <button type="button" class="ok" data-go="details-set" aria-label="Confirm height"><Icon name="check" size={14} weight="bold" /></button>
+            <div class="hgt" role="group" aria-label="Height">
+              <div class="slider"><span class="fill"><b data-ftin>5 ft 6 in</b><i class="grip"></i></span><span class="rest">6 ft 10 in</span></div>
+              <div class="lbls"><span>His height</span><span>Tallest</span></div>
+              <div class="step-row">
+                <button type="button" class="rb" data-dec aria-label="Shorter"><Icon name="minus" size={18} weight="bold" /></button>
+                <b class="big" data-cm>168 cm</b>
+                <button type="button" class="rb" data-inc aria-label="Taller"><Icon name="plus" size={18} weight="bold" /></button>
+              </div>
+              <button type="button" class="cta" data-go="details-set">Confirm height</button>
             </div>
             <div class="acts h-set"><button type="button" class="solid" data-go="ready">Looks right</button></div>
           </div>
@@ -164,14 +180,18 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
         <div class="hint"><Icon name="sparkle" size={13} weight="fill" />Try <b>“Start a breathing test for Arthur”</b></div>
 
         <div class="bar">
-          <button type="button" class="round" data-back aria-label="Back"><span class="i-plus"><Icon name="plus" size={16} /></span><span class="i-back"><Icon name="arrow-left" size={15} /></span></button>
+          <button type="button" class="round" data-back aria-label="Back"><span class="i-plus"><Icon name="magnifying-glass" size={16} /></span><span class="i-back"><Icon name="arrow-left" size={15} /></span></button>
+          <span class="chip-k" data-chip data-k="purple">Ask</span>
           <div class="said">
             <span class="ph-text">Ask Strand anything</span>
             <span class="live"><span data-said></span></span>
           </div>
+          <span class="kbdbadge" aria-hidden="true">⌘/</span>
           <button type="button" class="round" data-close aria-label="Close copilot"><Icon name="x" size={14} /></button>
           <button type="button" class="mic" data-mic aria-label="Talk to the copilot"><Icon name="microphone" size={18} weight="fill" /></button>
         </div>
+
+        <div class="kbds" aria-hidden="true"><span><kbd>esc</kbd>close</span><span><kbd>↑</kbd><kbd>↓</kbd>navigate</span><span><kbd>↵</kbd>confirm</span></div>
 
         <!-- Listening: a call screen, one orb, one status, two controls. -->
         <div class="call" aria-hidden="true">
@@ -198,6 +218,22 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
     const setSaid = (t: string) => saids.forEach((e) => (e.textContent = t));
     const timerEl = root.querySelector<HTMLElement>("[data-timer]")!;
     let tick = 0;
+    const chipEl = root.querySelector<HTMLElement>("[data-chip]")!;
+    const chips: Record<string, [string, string]> = {
+      idle: ["Ask", "purple"], listen: ["Ask", "purple"], patient: ["Patients", "blue"], nomatch: ["Patients", "blue"],
+      device: ["Devices", "green"], details: ["Details", "amber"], edit: ["Details", "amber"], "details-set": ["Details", "amber"],
+      ready: ["Test", "green"], done: ["Chart", "blue"],
+    };
+    let cm = 168;
+    const ftin = (c: number) => { const i = Math.round(c / 2.54); return `${Math.floor(i / 12)} ft ${i % 12} in`; };
+    const paint = () => {
+      root.style.setProperty("--p", String(Math.round(((cm - 120) / 90) * 100)));
+      root.querySelectorAll<HTMLElement>("[data-cm]").forEach((e) => (e.textContent = `${cm} cm`));
+      root.querySelectorAll<HTMLElement>("[data-ftin]").forEach((e) => (e.textContent = ftin(cm)));
+    };
+    root.querySelector("[data-dec]")!.addEventListener("click", () => { cm = Math.max(120, cm - 1); paint(); });
+    root.querySelector("[data-inc]")!.addEventListener("click", () => { cm = Math.min(210, cm + 1); paint(); });
+    paint();
     const exit = root.querySelector<HTMLElement>("[data-exit]")!;
     const lines: Record<string, string> = {
       listen: "Start a breathing test for Arthur",
@@ -208,6 +244,7 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
       "details-set": "His height is five six",
       ready: "Looks right",
       done: "Start",
+      nomatch: "Anneleise",
     };
     let timers: number[] = [];
     const clear = () => { timers.forEach(clearTimeout); timers = []; };
@@ -218,6 +255,10 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
       if (s === "details-set") root.dataset.height = "set";
       if (s === "idle" || s === "listen") delete root.dataset.height;
       setSaid(lines[s] ?? "");
+      const [ct, ck] = chips[s] ?? chips.idle;
+      chipEl.textContent = ct;
+      chipEl.dataset.k = ck;
+      if (s === "idle") { cm = 168; paint(); }
       window.clearInterval(tick);
       if (s === "listen") {
         let sec = 0;
@@ -236,14 +277,14 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
       if (s === "idle" || s === "done") go("listen");
     });
     root.querySelector("[data-back]")!.addEventListener("click", () => {
-      const map: Record<string, string> = { patient: "idle", device: "patient", details: "device", edit: "details", "details-set": "device", ready: "details-set", done: "ready" };
+      const map: Record<string, string> = { patient: "idle", nomatch: "patient", device: "patient", details: "device", edit: "details", "details-set": "device", ready: "details-set", done: "ready" };
       const s = root.dataset.step!;
       if (map[s]) go(map[s]);
     });
     root.querySelectorAll("[data-close]").forEach((el) => el.addEventListener("click", () => {
       const s = root.dataset.step!;
       if (s === "idle") return;
-      if (s === "done" || s === "listen" || s === "patient") return go("idle");
+      if (s === "done" || s === "listen" || s === "patient" || s === "nomatch") return go("idle");
       exit.hidden = false;
     }));
     root.querySelector("[data-exit-yes]")!.addEventListener("click", () => { exit.hidden = true; go("idle"); });
@@ -681,11 +722,11 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
   }
   .cp:is([data-step="idle"], [data-step="listen"]) .card { opacity: 0; transform: translateY(10px); pointer-events: none; position: absolute; }
   .steps { list-style: none; display: flex; gap: 5px; width: 84px; margin: 0 auto 30px; padding: 0; font-size: 0; }
-  .steps li { flex: 1; height: 1px; border-radius: 2px; background: var(--hair); transition: background 0.3s; }
+  .steps li { flex: 1; height: 1px; border-radius: 2px; background: var(--seg, var(--hair)); transition: background 0.3s; }
   .cp[data-step="patient"] [data-d="patient"],
   .cp[data-step="device"] :is([data-d="patient"], [data-d="device"]),
   .cp:is([data-step="details"], [data-step="edit"], [data-step="details-set"]) :is([data-d="patient"], [data-d="device"], [data-d="details"]),
-  .cp:is([data-step="ready"], [data-step="done"]) .steps li { background: var(--ink); }
+  .cp:is([data-step="ready"], [data-step="done"]) .steps li { background: var(--seg-on, var(--ink)); }
   .stage { display: none; gap: 22px; grid-template-columns: minmax(0, 1fr); }
   .cp[data-step="patient"] .st-patient,
   .cp[data-step="device"] .st-device,
@@ -710,7 +751,7 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
   .ghost, .undo { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--hair); }
   .ghost:hover, .undo:hover { background: var(--ivory); }
   .undo { height: 28px; padding: 0 11px; font-size: 12px; }
-  .acts button:focus-visible, .undo:focus-visible, .need:focus-visible, .ok:focus-visible, .round:focus-visible, .mic:focus-visible, .c-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .acts button:focus-visible, .undo:focus-visible, .need:focus-visible, .cta:focus-visible, .rb:focus-visible, .round:focus-visible, .mic:focus-visible, .c-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
   /* Device search */
   .radar { position: relative; display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--ivory); color: var(--ink); }
@@ -738,13 +779,6 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
   .cp[data-height="set"] .h-set { display: revert !important; }
   .cp[data-height="set"] .acts.h-set { display: flex !important; }
   .cp[data-height="set"] .h-empty { display: none !important; }
-  .capsule { display: none; align-items: center; gap: 10px; padding: 5px 5px 5px 18px; border-radius: 999px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair); }
-  .cp[data-step="edit"] .capsule { display: flex; animation: rise 0.35s var(--ease); }
-  .num { display: inline-flex; align-items: baseline; gap: 3px; }
-  .num b { font-size: 17px; font-weight: 400; }
-  .num small, .cm { color: var(--mute); }
-  .cm { margin-left: auto; font-size: 12px; }
-  .ok { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--ink); color: var(--paper); cursor: pointer; }
 
   .pcard { padding: 6px; border-radius: 20px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), var(--soft); }
   .pc-top { display: flex; align-items: center; gap: 12px; padding: 10px 10px 12px; }
@@ -818,6 +852,76 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
   .c-btn { display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 1px var(--hair); color: var(--ink); cursor: pointer; }
   .c-btn.end { background: var(--ink); color: var(--paper); box-shadow: none; }
 
+  /* No match (empty state) */
+  .cp[data-step="nomatch"] .st-nomatch { display: grid; animation: rise 0.45s var(--ease); }
+  .cp[data-step="nomatch"] .steps { visibility: hidden; }
+  .nm-card { display: grid; justify-items: center; gap: 6px; padding: 24px 22px 20px; border-radius: 20px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), var(--soft); text-align: center; color: var(--ink); }
+  .stack { display: flex; margin-bottom: 10px; }
+  .stack .av { width: 30px; height: 30px; margin-left: -6px; box-shadow: 0 0 0 2px #fff; font-size: 9.5px; }
+  .stack .av:first-child { margin-left: 0; }
+  .stack .plus { display: grid; place-items: center; width: 30px; height: 30px; margin-left: -6px; border-radius: 9px; background: #fff; box-shadow: 0 0 0 1px var(--hair); color: var(--mute); }
+  .nm-card strong { font-size: 15px; font-weight: 500; }
+  .nm-card p { margin: 0; font-size: 12.5px; line-height: 1.55; color: var(--mute); }
+  .nm-card u { text-decoration-color: rgb(22 22 26 / 0.25); text-underline-offset: 2px; }
+  .nm-card .acts { margin-top: 14px; }
+
+  /* Height: a pill slider with nudge buttons */
+  .hgt { display: none; gap: 14px; justify-items: center; }
+  .cp[data-step="edit"] .hgt { display: grid; animation: rise 0.35s var(--ease); }
+  .cp[data-step="edit"] .fields { display: none; }
+  .slider { display: flex; width: 100%; height: 50px; border-radius: 999px; background: rgb(255 255 255 / 0.9); box-shadow: 0 0 0 4px rgb(255 255 255 / 0.3); }
+  .fill { display: flex; align-items: center; justify-content: space-between; width: calc(var(--p, 53) * 1%); min-width: 96px; padding: 0 18px; border-radius: 999px; background: #0b0b0d; color: #fff; font-size: 15px; transition: width 0.25s var(--ease); }
+  .fill b { font-weight: 500; white-space: nowrap; }
+  .grip { width: 3px; height: 16px; border-radius: 2px; background: rgb(255 255 255 / 0.45); }
+  .rest { margin: auto 18px auto auto; color: #b3b6bc; font-size: 13.5px; font-weight: 500; white-space: nowrap; }
+  .lbls { display: flex; justify-content: space-between; width: 100%; padding: 0 10px; font-size: 11px; }
+  .step-row { display: flex; align-items: center; gap: 24px; }
+  .rb { display: grid; place-items: center; width: 44px; height: 44px; border: 0; border-radius: 50%; background: #fff; color: var(--ink); cursor: pointer; box-shadow: 0 8px 18px -10px rgb(10 40 90 / 0.6); transition: transform 0.2s var(--ease); }
+  .rb:active { transform: scale(0.93); }
+  .big { min-width: 128px; text-align: center; font-size: 36px; font-weight: 500; letter-spacing: -0.03em; color: #fff; font-variant-numeric: tabular-nums; }
+  .cta { width: 100%; height: 44px; border: 0; border-radius: 999px; background: #050506; color: #fff; font: inherit; font-weight: 500; cursor: pointer; }
+
+  /* Palette bar: a typed chip, the words, a key badge, hints underneath */
+  .chip-k { flex: none; padding: 3px 9px; border-radius: 7px; font-size: 12px; font-weight: 500; background: #f1ebfd; color: #6d3fd1; }
+  .chip-k[data-k="blue"] { background: #e6f2fd; color: #1f7fe0; }
+  .chip-k[data-k="green"] { background: #e3f5ea; color: #14804a; }
+  .chip-k[data-k="amber"] { background: #fdf0dc; color: #b86a0a; }
+  .kbdbadge { flex: none; display: none; padding: 3px 8px; border-radius: 7px; box-shadow: 0 0 0 1px var(--hair); background: #fafaf8; font-size: 11px; color: var(--mute); }
+  .cp[data-step="idle"] .kbdbadge, .cp[data-step="done"] .kbdbadge { display: inline-block; }
+  .bar { border-radius: 18px; padding-left: 8px; }
+  .bar .said { padding-left: 4px; }
+  .kbds { display: flex; gap: 18px; font-size: 11px; color: var(--mute); }
+  .kbds span { display: inline-flex; align-items: center; gap: 5px; }
+  kbd { display: inline-grid; place-items: center; min-width: 20px; height: 20px; padding: 0 5px; border-radius: 6px; background: #fff; box-shadow: 0 0 0 1px var(--hair); font: inherit; font-size: 10.5px; color: var(--mute); }
+  .cp[data-step="listen"] .kbds { display: none; }
+
+  /* Sky: while the copilot works, the host sits under a screen-time-style gradient */
+  .screen::after { background: radial-gradient(120% 55% at 50% -6%, rgb(255 255 255 / 0.3), transparent 62%), linear-gradient(180deg, #1ec6c9 0%, #2b8bea 36%, #69aef2 64%, #e8f2fe 90%, #fff 100%); }
+  .cp:not([data-step="idle"], [data-step="done"]) { --seg: rgb(255 255 255 / 0.4); --seg-on: #fff; }
+  .cp:not([data-step="idle"], [data-step="done"]) .screen::after { opacity: 0.97; }
+  .cp:not([data-step="idle"], [data-step="done"]) :is(.status, .status span:not(.sys)) { color: #fff; }
+  .cp:not([data-step="idle"], [data-step="done"]) .batt { border-color: #fff; background: linear-gradient(90deg, #fff 70%, transparent 70%) content-box; }
+  .cp:not([data-step="idle"], [data-step="done"]) :is(.ask, .exit strong, .exit p, .mid h5, .cap, .lbls) { color: #fff; }
+  .cp:not([data-step="idle"], [data-step="done"]) .ask { font-size: 24px; font-weight: 500; letter-spacing: -0.025em; }
+  .cp:not([data-step="idle"], [data-step="done"]) .kbds { color: #3a5f8f; }
+  .cp:not([data-step="idle"], [data-step="done"]) kbd { background: #fff; box-shadow: 0 0 0 1px rgb(43 139 234 / 0.25); color: #3a5f8f; }
+  .cp:not([data-step="idle"], [data-step="done"]) .ghost { background: rgb(255 255 255 / 0.22); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .cp:not([data-step="idle"], [data-step="done"]) .ghost:hover { background: rgb(255 255 255 / 0.32); }
+  .cp:not([data-step="idle"], [data-step="done"]) .nm-card .ghost { background: #fff; color: var(--ink); box-shadow: 0 0 0 1px var(--hair); -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .cp:not([data-step="idle"], [data-step="done"]) .fields > * { background: rgb(255 255 255 / 0.2); box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5); color: #fff; -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+  .cp:not([data-step="idle"], [data-step="done"]) .fields dt { color: rgb(255 255 255 / 0.8); }
+  .cp:not([data-step="idle"], [data-step="done"]) .need { box-shadow: inset 0 0 0 1.5px #fff !important; }
+  .cp[data-height="set"]:not([data-step="idle"], [data-step="done"]) .need { box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5) !important; }
+  .cp:not([data-step="idle"], [data-step="done"]) .need :global(svg) { opacity: 0.9; }
+  .cp:not([data-step="idle"], [data-step="done"]) .bar { background: rgb(255 255 255 / 0.92); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.6), 0 18px 36px -22px rgb(10 50 120 / 0.55); }
+  .cp[data-step="listen"] .timer { background: rgb(255 255 255 / 0.22); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.55); }
+  .core { background: radial-gradient(circle at 34% 26%, #fff, #d7e9fc 78%); color: #2b8bea; box-shadow: 0 0 0 7px rgb(255 255 255 / 0.22), 0 24px 44px -20px rgb(10 50 120 / 0.65); }
+  .orb i { border-color: rgb(255 255 255 / 0.65); }
+  .state { background: rgb(255 255 255 / 0.22); color: #fff; box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4); }
+  .wave i, .caret { background: #fff; }
+  .c-btn { background: #fff; box-shadow: 0 10px 22px -12px rgb(10 50 120 / 0.6); }
+  .c-btn.end { background: #050506; }
+
   /* Underlay: lighter weights */
   .cp h3, .cp h4, .brand, .sum b, .head h3 { font-weight: 500; }
   .cp h4 { font-size: 20px; }
@@ -843,6 +947,8 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
     .acts { flex-wrap: nowrap; }
     .acts button { flex: 1 1 0; padding: 0 12px; font-size: 12.5px; white-space: nowrap; }
     .hint { white-space: normal; text-align: center; }
+    .kbds { display: none; }
+    .big { font-size: 30px; min-width: 104px; }
     .pc-facts { grid-template-columns: 1fr 1fr; gap: 1px; background: var(--hair); overflow: hidden; }
     .pc-facts > div { background: #faf9f6; box-shadow: none !important; }
     .pc-match { display: none; }

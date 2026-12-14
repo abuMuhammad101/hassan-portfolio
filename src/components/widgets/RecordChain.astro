@@ -17,6 +17,28 @@ import Icon from "../Icon.astro";
 ---
 
 <div class="tc" data-chain data-state="pending" data-view="chain">
+  <div class="stage">
+  <svg class="paint" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
+    <defs>
+      <filter id="wc" x="-10%" y="-10%" width="120%" height="120%">
+        <feTurbulence type="fractalNoise" baseFrequency="0.011 0.02" numOctaves="4" seed="7" result="n" />
+        <feDisplacementMap in="SourceGraphic" in2="n" scale="46" xChannelSelector="R" yChannelSelector="G" result="d" />
+        <feGaussianBlur in="d" stdDeviation="1.4" />
+      </filter>
+      <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" /><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .32  0 0 0 0 .3  0 0 0 .5 0" /></filter>
+      <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd9f2" /><stop offset=".55" stop-color="#f3e4d6" /><stop offset="1" stop-color="#f8ecd9" /></linearGradient>
+    </defs>
+    <rect width="1200" height="760" fill="url(#sk)" />
+    <g filter="url(#wc)">
+      <ellipse cx="900" cy="150" rx="190" ry="90" fill="#f7c9a8" opacity=".55" />
+      <path d="M-60 430 C160 330 300 400 470 350 S800 300 1000 360 S1180 330 1280 380 V800 H-60Z" fill="#9db4d9" opacity=".75" />
+      <path d="M-60 500 C140 430 330 520 520 470 S850 410 1020 470 S1180 460 1280 480 V800 H-60Z" fill="#7f9ccc" opacity=".8" />
+      <path d="M-60 580 C180 520 330 600 560 560 S900 520 1060 570 S1200 560 1280 580 V800 H-60Z" fill="#6c8c6f" opacity=".85" />
+      <path d="M-60 650 C200 610 400 680 640 640 S980 610 1280 660 V800 H-60Z" fill="#c9a85e" opacity=".8" />
+      <path d="M-60 720 C250 690 520 740 800 710 S1100 700 1280 730 V800 H-60Z" fill="#8a5a43" opacity=".75" />
+    </g>
+    <rect width="1200" height="760" filter="url(#grain)" opacity=".16" />
+  </svg>
   <BrowserFrame label="Re-created therapy case record">
     <div class="app">
       <aside class="side" aria-hidden="true">
@@ -232,11 +254,31 @@ import Icon from "../Icon.astro";
           </div>
         </div>
 
+        <div class="scrim" data-scrim hidden>
+          <div class="modal" role="dialog" aria-modal="true" aria-labelledby="cert-title" data-modal>
+            <header><span class="mi"><Icon name="seal-check" size={18} /></span><div><h4 id="cert-title">Request certification</h4><p>The physician signs the plan. Daily notes open as soon as it's done.</p></div><button type="button" class="x" data-cancel aria-label="Close"><Icon name="x" size={14} /></button></header>
+            <div class="seg" role="tablist" aria-label="Delivery">
+              <button type="button" class="on" data-seg>Electronic</button><button type="button" data-seg>Fax</button><button type="button" data-seg>Print</button>
+            </div>
+            <label class="lab">Certifying physician</label>
+            <div class="sel"><i class="av">AR</i><span>Dr. A. Rahman</span><Icon name="caret-up-down" size={13} /></div>
+            <label class="lab also">Also notify</label>
+            <div class="addrow"><span class="inp"><Icon name="magnifying-glass" size={13} /> Search team members</span><button type="button" class="ghostb" tabindex="-1">Add</button></div>
+            <ul class="tg">
+              <li><span><b>Email me when signed</b><small>One message, no reminders.</small></span><i class="sw on"></i></li>
+              <li><span><b>Keep daily notes locked until signed</b><small>Stops visits without a certified plan.</small></span><i class="sw on"></i></li>
+              <li><span><b>Attach the initial evaluation</b><small>Saves the physician a lookup.</small></span><i class="sw"></i></li>
+            </ul>
+            <footer><button type="button" class="b-ghost" data-cancel>Cancel</button><span class="sp"></span><button type="button" class="b-out" tabindex="-1">Schedule</button><button type="button" class="b-pri" data-send>Send now</button></footer>
+          </div>
+        </div>
+
         <div class="toast" data-toast hidden role="status"></div>
         <button type="button" class="reset" data-reset><Icon name="arrow-counter-clockwise" size={12} />Reset</button>
       </section>
     </div>
   </BrowserFrame>
+  </div>
 </div>
 
 <script>
@@ -335,7 +377,16 @@ import Icon from "../Icon.astro";
       $("[data-count]").textContent = "1";
       say("<b>Visit 1 signed.</b> It's linked to the certified plan. Visit 2 of 12 is next.", "ok");
     });
-    $("[data-cert]").addEventListener("click", () => {
+    const scrim = $("[data-scrim]");
+    $("[data-cert]").addEventListener("click", () => { scrim.hidden = false; });
+    $$("[data-cancel]").forEach((b) => b.addEventListener("click", () => (scrim.hidden = true)));
+    scrim.addEventListener("click", (e) => { if (e.target === scrim) scrim.hidden = true; });
+    $$("[data-seg]").forEach((b) => b.addEventListener("click", () => {
+      $$("[data-seg]").forEach((x) => x.classList.toggle("on", x === b));
+    }));
+    $$(".sw").forEach((b) => b.addEventListener("click", () => b.classList.toggle("on")));
+    $("[data-send]").addEventListener("click", () => {
+      scrim.hidden = true;
       root.dataset.state = "sent";
       t1 = window.setTimeout(() => {
         root.dataset.state = "done";
@@ -349,7 +400,7 @@ import Icon from "../Icon.astro";
       fields.forEach((f) => (f.value = ""));
       showTab("s");
       $("[data-count]").textContent = "0";
-      [draft, signedRow, toast, menu].forEach((el) => (el.hidden = true));
+      [draft, signedRow, toast, menu, scrim].forEach((el) => (el.hidden = true));
       newBtn.setAttribute("aria-expanded", "false");
       refresh();
     });
@@ -635,4 +686,47 @@ import Icon from "../Icon.astro";
   @media (prefers-reduced-motion: reduce) {
     .nudge .card, .draft, .signed-row, .toast, .tc[data-state="sent"] .pin, .tc[data-state="sent"] .st-poc .n { animation: none; }
   }
+
+  /* Painted stage */
+  .stage { position: relative; padding: 32px; border-radius: 22px; overflow: hidden; background: #e9ddd0; }
+  .stage > :global(.browser) { position: relative; z-index: 1; }
+  .paint { position: absolute; inset: 0; width: 100%; height: 100%; }
+
+  /* Publish-style modal */
+  .scrim { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: rgb(26 26 24 / 0.28); backdrop-filter: blur(2px); animation: fade 0.2s ease; }
+  .scrim[hidden] { display: none; }
+  @keyframes fade { from { opacity: 0; } }
+  .modal { width: min(440px, calc(100% - 28px)); max-height: calc(100% - 28px); overflow: auto; padding: 20px; border-radius: 16px; background: #fff; box-shadow: 0 30px 70px -24px rgb(0 0 0 / 0.5), 0 0 0 1px var(--line); animation: pop 0.28s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(0.98); } }
+  .modal header { display: grid; grid-template-columns: auto 1fr auto; gap: 12px; align-items: start; margin-bottom: 16px; }
+  .modal .mi { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 10px; background: color-mix(in srgb, var(--acc) 10%, #fff); color: var(--acc); box-shadow: 0 0 0 1px color-mix(in srgb, var(--acc) 18%, transparent); }
+  .modal h4 { margin: 0; font-size: 14.5px; }
+  .modal header p { margin: 2px 0 0; color: var(--mute); font-size: 12.5px; line-height: 1.45; }
+  .modal .x { border: 0; background: none; color: var(--mute); width: 26px; height: 26px; border-radius: 7px; cursor: pointer; display: grid; place-items: center; }
+  .modal .x:hover { background: var(--fill); }
+  .seg { display: grid; grid-template-columns: repeat(3, 1fr); padding: 3px; border-radius: 10px; background: var(--fill); box-shadow: inset 0 0 0 1px var(--line); margin-bottom: 14px; }
+  .seg button { border: 0; background: none; padding: 6px 0; border-radius: 8px; font: inherit; font-size: 12.5px; color: var(--ink2); cursor: pointer; }
+  .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 2px rgb(0 0 0 / 0.08), 0 0 0 1px var(--line); }
+  .lab { display: block; margin: 12px 0 6px; font-size: 12px; color: var(--ink2); font-weight: 500; }
+  .sel, .addrow .inp { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border-radius: 9px; box-shadow: 0 0 0 1px var(--line2); font-size: 13px; background: #fff; }
+  .sel span { flex: 1; }
+  .sel .av { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); font: 500 9px/1 var(--font-sans); font-style: normal; color: var(--ink2); }
+  .addrow { display: flex; gap: 8px; }
+  .addrow .inp { flex: 1; color: var(--mute); }
+  .ghostb, .b-ghost, .b-out, .b-pri { font: inherit; font-size: 13px; border-radius: 9px; padding: 8px 14px; cursor: pointer; border: 0; }
+  .ghostb, .b-out { background: #fff; box-shadow: 0 0 0 1px var(--line2); color: var(--ink); }
+  .b-ghost { background: none; color: var(--ink2); padding-left: 4px; }
+  .b-pri { background: var(--acc); color: #fff; box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.2); }
+  .b-pri:hover { background: var(--acc-dark); }
+  .tg { list-style: none; margin: 14px 0 0; padding: 0; border-top: 1px solid var(--line); }
+  .tg li { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 11px 0; border-bottom: 1px solid var(--line); }
+  .tg b { display: block; font-size: 13px; }
+  .tg small { color: var(--mute); font-size: 12px; }
+  .sw { flex: none; position: relative; width: 32px; height: 18px; border-radius: 99px; background: var(--line2); cursor: pointer; transition: background 0.2s; }
+  .sw::after { content: ""; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px; border-radius: 50%; background: #fff; box-shadow: 0 1px 2px rgb(0 0 0 / 0.25); transition: transform 0.2s; }
+  .sw.on { background: var(--acc); }
+  .sw.on::after { transform: translateX(14px); }
+  .modal footer { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
+  .modal footer .sp { flex: 1; }
+  @container (max-width: 700px) { .stage { padding: 12px; border-radius: 16px; } .modal { padding: 14px; } .modal header { margin-bottom: 10px; } .modal header p, .tg small, .addrow, .lab.also { display: none; } .lab { margin: 8px 0 5px; } .tg { margin-top: 10px; } .tg li { padding: 8px 0; } .modal footer { margin-top: 12px; } }
 </style>
