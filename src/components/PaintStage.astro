@@ -1,11 +1,19 @@
 ---
-/* A painted backdrop for isolated product UI. Same artwork across case studies;
-   `tone` shifts the colour wash so each case keeps its own feel. */
+/* A painted backdrop for isolated product UI. The same artwork everywhere;
+   a `tone` profile lays a colour gradient over it so each project keeps its own
+   feel. Add a profile by adding one block of three colours below.
+   sky   teal to blue to white (Copilot)
+   dusk  indigo to rose
+   sage  green to cream
+   sand  warm paper wash (EMR)
+   mist  light, almost clear */
 interface Props {
-  tone?: "warm" | "cool" | "teal";
+  tone?: "sky" | "dusk" | "sage" | "sand" | "mist" | "warm" | "teal" | "cool";
   pad?: string;
 }
-const { tone = "warm", pad = "clamp(14px, 4vw, 44px)" } = Astro.props;
+const alias: Record<string, string> = { warm: "sand", teal: "sky", cool: "mist" };
+const { tone: t = "sand", pad = "clamp(14px, 4vw, 44px)" } = Astro.props;
+const tone = alias[t] ?? t;
 ---
 
 <div class="paint-stage" data-tone={tone} style={`--pad:${pad}`}>
@@ -22,11 +30,15 @@ const { tone = "warm", pad = "clamp(14px, 4vw, 44px)" } = Astro.props;
     border-radius: 22px;
     padding: var(--pad);
     background: #e9e6e0;
-    --wash: 255 214 170;
-    --wash-a: 0.22;
+    /* Profile: three stops (top, middle, bottom) with their strength. */
+    --c1: 255 214 170; --c2: 255 214 170; --c3: 255 214 170;
+    --a1: 0.22; --a2: 0.06; --a3: 0;
+    --glow: 0;
   }
-  .paint-stage[data-tone="cool"] { --wash: 190 210 245; --wash-a: 0.2; }
-  .paint-stage[data-tone="teal"] { --wash: 120 205 230; --wash-a: 0.3; }
+  .paint-stage[data-tone="sky"]  { --c1: 24 190 200;  --c2: 43 139 234;  --c3: 240 247 255; --a1: 0.78; --a2: 0.62; --a3: 0.9; --glow: 0.28; }
+  .paint-stage[data-tone="dusk"] { --c1: 92 84 210;   --c2: 196 110 160; --c3: 255 232 214; --a1: 0.74; --a2: 0.58; --a3: 0.86; --glow: 0.24; }
+  .paint-stage[data-tone="sage"] { --c1: 46 138 108;  --c2: 112 168 120; --c3: 248 244 230; --a1: 0.72; --a2: 0.55; --a3: 0.86; --glow: 0.22; }
+  .paint-stage[data-tone="mist"] { --c1: 190 210 245; --c2: 200 215 245; --c3: 255 255 255; --a1: 0.24; --a2: 0.14; --a3: 0.3;  --glow: 0; }
   .art {
     position: absolute;
     inset: -4%;
@@ -40,8 +52,8 @@ const { tone = "warm", pad = "clamp(14px, 4vw, 44px)" } = Astro.props;
     inset: 0;
     z-index: -1;
     background:
-      radial-gradient(90% 70% at 50% 40%, transparent 40%, rgb(40 50 70 / 0.12) 100%),
-      linear-gradient(180deg, rgb(var(--wash) / var(--wash-a)), rgb(var(--wash) / 0) 70%);
+      radial-gradient(120% 55% at 50% -6%, rgb(255 255 255 / var(--glow)), transparent 62%),
+      linear-gradient(180deg, rgb(var(--c1) / var(--a1)) 0%, rgb(var(--c2) / var(--a2)) 46%, rgb(var(--c3) / var(--a3)) 100%);
   }
   .content { position: relative; }
   @keyframes drift { from { transform: scale(1.04) translate3d(-1%, 0, 0); } to { transform: scale(1.1) translate3d(1.2%, -1%, 0); } }
