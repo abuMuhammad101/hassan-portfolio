@@ -1,6 +1,6 @@
 title: Pilgrim Transport
 titleRest: Booking
-angle: An agent built the site. I gave back what people need from it.
+angle: An AI agent built this site and it worked. A family landing in Jeddah at 3 am needs more than working, so I redesigned what they see, and left everything behind it alone.
 order: 1
 meta:
   - { label: Role, value: Solo designer }
@@ -9,34 +9,43 @@ meta:
   - { label: Scope, value: "Front end only, backend unchanged" }
 ndaRecreated: true
 widget: before-after
-widgetIntro: "The redesigned home page, re-created with a stand-in brand and sample content. Same backend, same fleet, same bookings as the agent's version. Click through it."
+widgetIntro: "The redesigned home page, re-created with a stand-in brand and sample content. Same backend, same fleet, same bookings as before. Switch the ride, then scroll."
 stats:
-  - { value: "0", unit: removed, label: Every section of the original site survives }
-  - { value: "1", unit: backend, label: "Left exactly as it was" }
+  - { value: "0", unit: removed, label: Every section and every route of the original survives }
+  - { value: "1", unit: backend, label: Left exactly as it was }
+  - { value: "3", unit: questions, label: "Where to, in what, and can I trust you, answered in that order" }
 problem:
-  - A private driver service for pilgrims already had a working website, produced by an AI agent. It looked like a generic car-rental template, with a grid of cars, a form and a block of text, and everything a traveller needed was technically on the page.
-  - What was missing was order. A traveller arranging transport needs three answers fast, where can you take me, in what vehicle, and can I trust you. The page gave every piece of content the same weight, so none of those answers stood out.
+  - A private driver service for pilgrims had a working website, built by an AI agent. Nothing was missing. It listed the cars, the routes and the contact details, and a booking went through.
+  - But it looked like a car-rental template. A grid of cars, a form, a block of text, every part the same size and the same weight. It was a catalogue of what the business owned.
+  - The person arriving is not shopping for a car. Picture a mother with six bags and three children, about to land in a country where she may not speak the language, and she wants three answers fast. Can you take me there? Will everyone and everything fit? Can I trust you with this? The page had all three answers and no order.
 constraints:
-  - The existing backend, routes and content stay as they are.
-  - Only the front end changes.
+  - The backend, the routes and the content stay exactly as they are.
+  - Only the front end changes, so nothing the business relies on can break.
   - Solo, in a few days.
+  - Design for a traveller who is likely on a phone, on weak signal, and tired.
+decisionsIntro: Four calls, each one answering a question the traveller already has.
 decisions:
-  - title: Keep everything, reshape it
-    body: I didn't remove what was already there. I moulded it into a better representation, with a clear order, browse by destination, browse by vehicle, why choose the service, testimonials, then questions and answers.
-  - title: One place to explore
-    body: Routes and vehicles lived on two separate list pages. I designed a single Explore page where a traveller browses both and opens details in a drawer without losing their place.
-  - title: Real content, not new copy
-    body: The content and logic come from the existing code. The redesign changes how things are presented, so nothing the business already relied on had to be rewritten.
+  - title: Start with the journey, not the cars
+    body: The old page opened on a fleet grid. The new one opens on one photograph, one line, and one booking card with a fixed fare in it. It says where you are going before it says what we own, and it shows the price before anything is asked.
+  - title: Three rides, not a form
+    body: A pilgrim does not think in pick-up fields. She thinks airport, between the cities, or ziyarat. The card is three tabs that set the route and the fare, and the same three rides appear below as places, so the page is read as destinations rather than filled in.
+  - title: Choose by people and bags
+    body: Nobody arrives knowing the difference between an MPV and an SUV. They know there are seven of them and six bags. Every vehicle shows how many people and how many bags it holds, and the right one is already marked.
+  - title: Keep the proof, and put it where doubt starts
+    body: The licences, the flight tracking and the WhatsApp updates were already in the old site, buried in a paragraph. They now sit as three short lines under the hero, and the driver, car and plate arrive on WhatsApp the night before. That is the trust moment, so it is shown rather than described.
 states:
-  - { icon: calendar-x, name: Nothing available, note: No vehicle free on the chosen date }
-  - { icon: warning-octagon, name: Booking interrupted, note: The request fails part-way through }
-  - { icon: cell-signal-low, name: Slow connection, note: A phone on weak signal }
-  - { icon: magnifying-glass-minus, name: Empty search, note: No route matches what was typed }
+  - { icon: calendar-x, name: Nothing available, note: "No vehicle free on the chosen date, with the nearest dates offered" }
+  - { icon: warning-octagon, name: Booking interrupted, note: "The request fails part-way and the traveller's choices are kept" }
+  - { icon: cell-signal-low, name: Slow connection, note: "Text and the booking card load first, the photographs after" }
+  - { icon: magnifying-glass-minus, name: Empty search, note: "No route matches, so it shows the three it does cover" }
 evidence:
-  - Nothing was removed. The same content sits on the same backend in a clearer shape.
+  - Nothing was removed. The same content and the same backend sit behind a clearer page.
   - The home page was rebuilt section by section from the existing code.
-  - An Explore page with a detail drawer replaces two separate lists.
+  - Routes and vehicles, which lived on two separate list pages, are now one Explore page with a detail drawer.
+  - This is a re-creation with a stand-in brand, illustrated vehicles and sample content. The photographs are free-licence Unsplash images.
+  - I do not have booking numbers from before or after. The measures below are what I would track.
 measures:
   - Booking completion rate
   - Enquiries that turn into bookings
-next: The booking flow, designed to the same rule, nothing the traveller needs gets lost and nothing competes with it.
+  - Bookings started on a phone, and how many finish
+next: Design the booking flow after the card to the same rule, so that nothing a traveller needs gets lost and nothing competes with it. Then test it with a real family arriving at 3 am.
