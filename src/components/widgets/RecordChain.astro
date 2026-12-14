@@ -72,20 +72,23 @@ import Icon from "../Icon.astro";
           </header>
 
           <div class="banner b-pending" role="status">
+            <span class="bi warn"><Icon name="clock" size={15} /></span>
             <div>
               <b>Plan of care needs physician certification</b>
-              <p>Dr. A. Rahman hasn't certified this plan yet. Daily notes stay locked until then.</p>
+              <p>Dr. A. Rahman has not signed it yet. Daily notes stay locked.</p>
             </div>
             <button type="button" class="act" data-cert>Request certification<Icon name="caret-right" size={12} weight="bold" /></button>
           </div>
           <div class="banner b-sent" role="status">
+            <span class="bi warn"><Icon name="hourglass-medium" size={15} /></span>
             <div>
               <b>Waiting on Dr. A. Rahman</b>
-              <p>Sent for certification just now. This page updates when it is signed.</p>
+              <p>Sent just now. This updates when it is signed.</p>
             </div>
-            <span class="wait"><Icon name="hourglass-medium" size={14} />Sent</span>
+            
           </div>
           <div class="banner b-done" role="status">
+            <span class="bi ok"><Icon name="check" size={15} /></span>
             <div>
               <b>Plan of care certified</b>
               <p>12 visits, 3× a week, until 1 April. Daily notes are open.</p>
@@ -93,9 +96,10 @@ import Icon from "../Icon.astro";
             <button type="button" class="act" data-start><span class="when-done">Start visit 1</span><span class="when-draft">Continue visit 1</span><Icon name="caret-right" size={12} weight="bold" /></button>
           </div>
           <div class="banner b-signed" role="status">
+            <span class="bi ok"><Icon name="check" size={15} /></span>
             <div>
               <b>Visit 1 signed</b>
-              <p>It is linked to the certified plan. Visit 2 of 12 is next.</p>
+              <p>Linked to the certified plan. Visit 2 of 12 is next.</p>
             </div>
           </div>
 
@@ -468,10 +472,13 @@ import Icon from "../Icon.astro";
   .head p { margin: 1px 0 0; color: var(--mute); }
 
   /* Banner: the one next action */
-  .banner { align-items: center; gap: 16px; padding: 4px 0 4px 14px; margin-bottom: 18px; border-left: 2px solid var(--acc); }
-  .banner > div { flex: 1; }
+  .banner { align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 18px; border-radius: var(--r); background: var(--fill); }
+  .banner > div { flex: 1; min-width: 0; }
   .banner b { font-size: 13.5px; }
-  .banner p { margin: 1px 0 0; color: var(--ink2); }
+  .banner p { margin: 1px 0 0; color: var(--mute); }
+  .bi { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 1px var(--line2); }
+  .bi.warn { color: #c27a1a; }
+  .bi.ok { color: #2f8a57; }
   .dark { flex: none; border: 0; cursor: pointer; font: inherit; font-weight: 500; padding: 8px 15px; border-radius: 999px; background: var(--acc); color: #fff; white-space: nowrap; transition: background 0.2s; }
   .dark:hover:not(:disabled) { background: var(--acc-dark); }
   .dark:disabled { background: #ecece9; color: #aeafaa; cursor: not-allowed; }
@@ -614,7 +621,8 @@ import Icon from "../Icon.astro";
     .n { width: 15px; height: 15px; font-size: 9px; }
     .view { padding: 14px 14px 64px; }
     .banner { flex-wrap: wrap; align-items: flex-start; }
-    .banner > div { flex-basis: 100%; }
+    .banner > div { flex-basis: calc(100% - 40px); }
+    .act { margin-left: 40px; }
     .tabs { gap: 16px; overflow-x: auto; white-space: nowrap; }
     .grid, .ngrid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .row { flex-wrap: wrap; row-gap: 2px; }
