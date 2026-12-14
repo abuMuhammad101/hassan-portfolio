@@ -1,6 +1,6 @@
 title: Clinical Copilot
 titleRest: Overlay
-angle: One canonical copilot that gives clinicians superpowers without adding noise.
+angle: A copilot earns its place by being barely noticed. One overlay that appears when asked, asks for the one thing it is missing, and steps back.
 order: 3
 meta:
   - { label: Role, value: Solo designer }
@@ -9,26 +9,28 @@ meta:
   - { label: Domain, value: Clinical workflows }
 ndaRecreated: true
 widget: copilot
-widgetIntro: "Watch a breathing test start by voice: the copilot finds the patient and the device, asks only for what's missing, and waits for a yes. Tap anything to take over."
+widgetIntro: "Press play. A clinician says one sentence. The copilot finds the patient, finds the device, and asks only for the value it does not have. Tap anything to take over."
 stats:
   - { value: "1", unit: component, label: The same overlay serves every flow }
   - { value: "0", unit: colours, label: "Monochrome, so it sits on any product" }
 problem:
-  - Clinical software is dense. Adding an AI chat window gives clinicians one more place to look, at the moment they have the least attention to spare.
-  - They needed help inside the flow they were already in, something canonical that could give every clinician the same extra reach, whatever screen they were on.
+  - Clinical screens are already full. The obvious fix, an AI chat window, gives the clinician one more place to look at the moment they have the least attention to spare.
+  - I wanted help that lives inside whatever they are already doing. One canonical copilot, the same on every screen and in every product, so it is learned once.
 constraints:
   - It has to work across different flows and product lines.
   - It can't compete with the clinical content on screen.
   - The clinician stays responsible for every action.
 decisions:
-  - title: One overlay, any flow
-    body: A single canonical component adapts to whatever the clinician is doing, so the behaviour is learned once.
-  - title: It appears when commanded
-    body: The overlay shows up after the clinician asks for an action and steps back when the action is done.
-  - title: Ask only for what's missing
-    body: If a command leaves something out, such as which patient, the overlay asks for that one thing and then rejoins the normal flow.
+  - title: One overlay for every flow
+    body: It is a single component that reads the screen it sits on. The behaviour is learned once and works the same in every product line.
+  - title: It only appears when called
+    body: Nothing pops up on its own. The clinician asks, the overlay answers, and it steps back as soon as the work is done.
+  - title: Ask only for what is missing
+    body: If a sentence leaves something out, such as which patient or his height, it asks for that one thing and rejoins the flow. Everything else comes from the chart.
+  - title: The clinician stays in charge
+    body: Nothing starts until they say so, every action can be undone, and the result lands in the chart where they expect it.
   - title: Monochrome on purpose
-    body: With no colour of its own, the overlay can ship as one kit across product lines without clashing with any of them.
+    body: No colour of its own, so one kit can sit on any product without clashing, and nothing on it competes with the clinical content.
 states:
   - { icon: pencil-simple, name: Wrong suggestion, note: The clinician can correct it }
   - { icon: scissors, name: Cut-off answer, note: Marked clearly, with a retry }

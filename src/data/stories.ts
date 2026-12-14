@@ -99,7 +99,7 @@ export const stories: Record<string, Story> = {
   },
 
   copilot: {
-    accent: "#4a4ad6",
+    accent: "#1c1c1f",
     reset: "[data-reset-cp]",
     pad: true,
     chapters: [

@@ -72,7 +72,7 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
           <!-- Arthur's chart: opens once the copilot confirms him. -->
           <section class="pane chart">
             <div class="ph">
-              <div class="who"><b class="av lg a">AB</b><div><h3>Arthur Bell <span class="chip ok">Plan certified</span></h3><p class="sub">78 · Male · Room 214 · Medicare A</p></div></div>
+              <div class="who"><b class="av lg a">AB</b><div><h3>Arthur Bell <span class="chip cert">Plan certified</span></h3><p class="sub">78 · Male · Room 214 · Medicare A</p></div></div>
             </div>
             <div class="tabs"><span>Overview</span><span>Sessions</span><span class="on">Tests</span><span>Goals</span></div>
             <p class="lbl">Breathing tests</p>
@@ -150,14 +150,28 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
         <div class="hint"><Icon name="sparkle" size={13} weight="fill" />Try <b>“Start a breathing test for Arthur”</b></div>
 
         <div class="bar">
-          <button type="button" class="round" data-back aria-label="Back"><Icon name="arrow-left" size={15} /></button>
+          <button type="button" class="round" data-back aria-label="Back"><span class="i-plus"><Icon name="plus" size={16} /></span><span class="i-back"><Icon name="arrow-left" size={15} /></span></button>
           <div class="said">
-            <span class="ph-text">Ask Strand to do something</span>
-            <span class="live"><span data-said></span><i class="caret"></i></span>
-            <span class="wave" aria-hidden="true">{bars.map((h, k) => <i style={`--h:${h.toFixed(2)};--k:${k}`}></i>)}</span>
+            <span class="ph-text">Ask Strand anything</span>
+            <span class="live"><span data-said></span></span>
           </div>
           <button type="button" class="round" data-close aria-label="Close copilot"><Icon name="x" size={14} /></button>
           <button type="button" class="mic" data-mic aria-label="Talk to the copilot"><Icon name="microphone" size={18} weight="fill" /></button>
+        </div>
+
+        <!-- Listening: a call screen, one orb, one status, two controls. -->
+        <div class="call" aria-hidden="true">
+          <span class="timer"><Icon name="phone" size={12} weight="fill" /><span data-timer>0:00</span></span>
+          <div class="mid">
+            <div class="orb"><i></i><i></i><span class="core"><Icon name="sparkle" size={34} weight="fill" /></span></div>
+            <h5>Strand Copilot</h5>
+            <span class="state">Listening<span class="wave">{bars.slice(0, 5).map((h, k) => <i style={`--h:${h.toFixed(2)};--k:${k}`}></i>)}</span></span>
+            <p class="cap"><span data-said></span><i class="caret"></i></p>
+          </div>
+          <div class="ctl">
+            <button type="button" class="c-btn" tabindex="-1" aria-label="Microphone on"><Icon name="microphone" size={18} /></button>
+            <button type="button" class="c-btn end" data-close aria-label="End"><Icon name="phone-disconnect" size={18} weight="fill" /></button>
+          </div>
         </div>
       </div>
     </div>
@@ -166,7 +180,10 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
 
 <script>
   document.querySelectorAll<HTMLElement>("[data-copilot]").forEach((root) => {
-    const said = root.querySelector<HTMLElement>("[data-said]")!;
+    const saids = root.querySelectorAll<HTMLElement>("[data-said]");
+    const setSaid = (t: string) => saids.forEach((e) => (e.textContent = t));
+    const timerEl = root.querySelector<HTMLElement>("[data-timer]")!;
+    let tick = 0;
     const exit = root.querySelector<HTMLElement>("[data-exit]")!;
     const lines: Record<string, string> = {
       listen: "Start a breathing test for Arthur",
@@ -186,11 +203,15 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
       root.classList.remove("found-it");
       if (s === "details-set") root.dataset.height = "set";
       if (s === "idle" || s === "listen") delete root.dataset.height;
-      said.textContent = lines[s] ?? "";
+      setSaid(lines[s] ?? "");
+      window.clearInterval(tick);
       if (s === "listen") {
-        said.textContent = "";
+        let sec = 0;
+        timerEl.textContent = "0:00";
+        tick = window.setInterval(() => { sec++; timerEl.textContent = "0:0" + Math.min(sec, 9); }, 1000);
+        setSaid("");
         const text = lines.listen;
-        [...text].forEach((_, i) => timers.push(window.setTimeout(() => (said.textContent = text.slice(0, i + 1)), 350 + i * 38)));
+        [...text].forEach((_, i) => timers.push(window.setTimeout(() => setSaid(text.slice(0, i + 1)), 350 + i * 38)));
         timers.push(window.setTimeout(() => go("patient"), 350 + text.length * 38 + 600));
       }
       if (s === "device") timers.push(window.setTimeout(() => root.classList.add("found-it"), 1600));
@@ -205,12 +226,12 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
       const s = root.dataset.step!;
       if (map[s]) go(map[s]);
     });
-    root.querySelector("[data-close]")!.addEventListener("click", () => {
+    root.querySelectorAll("[data-close]").forEach((el) => el.addEventListener("click", () => {
       const s = root.dataset.step!;
       if (s === "idle") return;
       if (s === "done" || s === "listen" || s === "patient") return go("idle");
       exit.hidden = false;
-    });
+    }));
     root.querySelector("[data-exit-yes]")!.addEventListener("click", () => { exit.hidden = true; go("idle"); });
     root.querySelector("[data-exit-no]")!.addEventListener("click", () => (exit.hidden = true));
     // Used by the story player to start over from any step.
@@ -225,8 +246,8 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
     --ink2: #55585f;
     --mute: #8b8e95;
     --line: #ebebe8;
-    --brand: #4a4ad6;
-    --brand-soft: #ececfd;
+    --brand: #1c1c1f;
+    --brand-soft: #efede8;
     --co: #1c1c1f;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -314,7 +335,7 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
     width: 18px;
     height: 18px;
     border-radius: 5px;
-    background: linear-gradient(140deg, #8f93f2, #4b4fd6 65%);
+    background: linear-gradient(140deg, #4a4a50, #16161a 70%);
     box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
   }
   h4 {
@@ -403,7 +424,7 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
   .av.c { background: #efeeea; color: #55585f; }
   .av.d { background: #efeeea; color: #55585f; }
   .av.xs { width: 24px; height: 24px; font-size: 9.5px; }
-  .av.warm { background: #f5e7c8; color: #7a5410; }
+  .av.warm { background: #ece6d8; color: #6b5a35; }
   .av.md { width: 38px; height: 38px; font-size: 12px; }
   .av.lg { width: 44px; height: 44px; font-size: 14px; }
 
@@ -566,10 +587,15 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
     font-size: 11.5px;
     font-weight: 550;
   }
-  .chip.ok {
-    background: #e3f3e9;
-    color: #1f7a45;
+  .chip.cert {
+    background: var(--ivory, #f1efe9);
+    color: #55585f;
+    font-weight: 450;
   }
+  .chip.cert { display: inline-flex; align-items: center; gap: 6px; line-height: 1.5; }
+  .chip.cert::before { content: ""; flex: none; width: 6px; height: 6px; border-radius: 50%; background: #2f8a57; }
+  .who h3 { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; }
+  .who h3 .chip { margin: 0; vertical-align: 0; }
   .tabs {
     display: flex;
     gap: 20px;
@@ -663,843 +689,198 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
     color: var(--mute);
   }
 
-  /* Copilot ---------------------------------------------------------- */
-  .co {
-    position: absolute;
-    left: 50%;
-    bottom: 18px;
-    z-index: 4;
-    width: min(460px, calc(100% - 28px));
-    transform: translateX(-50%);
-    display: grid;
-    gap: 10px;
-    justify-items: center;
-  }
-  .card {
-    width: 100%;
-    padding: 14px;
-    border-radius: 20px;
-    background: rgb(28 28 31 / 0.94);
-    color: #fff;
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.07),
-      0 24px 48px -20px rgb(0 0 0 / 0.5);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    transform-origin: 50% 100%;
-    transition:
-      opacity 0.35s var(--ease),
-      transform 0.45s var(--ease);
-  }
-  .cp:is([data-step="idle"], [data-step="listen"]) .card {
-    opacity: 0;
-    transform: translateY(10px) scale(0.97);
-    pointer-events: none;
-  }
-  .steps {
-    list-style: none;
-    display: flex;
-    gap: 4px;
-    margin: 0 0 12px;
-    padding: 0;
-    font-size: 11px;
-    color: rgb(255 255 255 / 0.4);
-  }
-  .steps li {
-    flex: 1;
-    padding-top: 7px;
-    border-top: 2px solid rgb(255 255 255 / 0.14);
-    transition:
-      color 0.3s,
-      border-color 0.3s;
-  }
-  .cp[data-step="patient"] [data-d="patient"],
-  .cp[data-step="device"] :is([data-d="patient"], [data-d="device"]),
-  .cp:is([data-step="details"], [data-step="edit"], [data-step="details-set"]) :is([data-d="patient"], [data-d="device"], [data-d="details"]),
-  .cp:is([data-step="ready"], [data-step="done"]) .steps li {
-    border-color: #fff;
-    color: #fff;
-  }
-
-  .stage {
-    display: none;
-    gap: 12px;
-  }
-  .cp[data-step="patient"] .st-patient,
-  .cp[data-step="device"] .st-device,
-  .cp:is([data-step="details"], [data-step="edit"], [data-step="details-set"]) .st-details,
-  .cp[data-step="ready"] .st-ready,
-  .cp[data-step="done"] .st-done {
-    display: grid;
-    animation: rise 0.4s var(--ease);
-  }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translateY(6px);
-    }
-  }
-  .ask {
-    margin: 0;
-    font-size: 14px;
-    font-weight: 550;
-    letter-spacing: -0.005em;
-  }
-  .row {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 12px;
-    border-radius: 14px;
-    background: rgb(255 255 255 / 0.07);
-  }
-  .row > span:not(.ti, .radar, .tick, .ok-dot) {
-    display: grid;
-    flex: 1;
-    min-width: 0;
-  }
-  .row strong {
-    font-weight: 550;
-  }
-  .row small {
-    color: rgb(255 255 255 / 0.6);
-    font-size: 12px;
-  }
-  .row .ti {
-    background: rgb(255 255 255 / 0.1);
-    color: #fff;
-  }
-  .ti.big {
-    width: 36px;
-    height: 36px;
-    border-radius: 11px;
-  }
-  .acts {
-    display: flex;
-    justify-content: flex-end;
-    gap: 8px;
-  }
-  .acts button,
-  .undo {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 32px;
-    padding: 0 14px;
-    border: 0;
-    border-radius: 10px;
-    font: inherit;
-    font-weight: 550;
-    cursor: pointer;
-  }
-  .solid {
-    background: #fff;
-    color: var(--co);
-  }
-  .ghost,
-  .undo {
-    background: rgb(255 255 255 / 0.1);
-    color: #fff;
-  }
-  .acts button:focus-visible,
-  .undo:focus-visible,
-  .need:focus-visible,
-  .ok:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 2px;
-  }
-  .undo {
-    height: 28px;
-    padding: 0 10px;
-    font-size: 12px;
-  }
-
-  /* Device search */
-  .radar {
-    position: relative;
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 36px;
-    height: 36px;
-    border-radius: 50%;
-    background: rgb(255 255 255 / 0.1);
-  }
-  .radar i {
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    border: 1px solid rgb(255 255 255 / 0.5);
-    animation: ping 1.6s ease-out infinite;
-  }
-  .radar i + i {
-    animation-delay: 0.8s;
-  }
-  @keyframes ping {
-    from {
-      transform: scale(0.9);
-      opacity: 0.8;
-    }
-    to {
-      transform: scale(1.7);
-      opacity: 0;
-    }
-  }
-  .found-it .radar i {
-    animation: none;
-    opacity: 0;
-  }
-  .tick,
-  .ok-dot {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 24px;
-    height: 24px;
-    border-radius: 50%;
-    background: #fff;
-    color: var(--co);
-  }
-  .ok-dot {
-    width: 30px;
-    height: 30px;
-  }
-  .found {
-    display: none !important;
-  }
-  .found-it .found {
-    display: revert !important;
-  }
-  .found-it .acts.found,
-  .found-it .tick.found {
-    display: flex !important;
-  }
-  .found-it .tick.found {
-    display: grid !important;
-    animation: rise 0.35s var(--ease);
-  }
-  .found-it .searching {
-    display: none;
-  }
-
-  /* Details */
-  .fields {
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 6px;
-    margin: 0;
-  }
-  .fields > * {
-    display: grid;
-    gap: 2px;
-    padding: 9px 10px;
-    border-radius: 12px;
-    background: rgb(255 255 255 / 0.07);
-    text-align: left;
-  }
-  .fields dt {
-    font-size: 11px;
-    color: rgb(255 255 255 / 0.55);
-  }
-  .fields dd {
-    margin: 0;
-    font-weight: 550;
-  }
-  .need {
-    position: relative;
-    border: 0;
-    font: inherit;
-    color: #fff;
-    cursor: pointer;
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
-  }
-  .need :global(svg) {
-    position: absolute;
-    top: 9px;
-    right: 9px;
-    opacity: 0.7;
-  }
-  .cp[data-height="set"] .need {
-    box-shadow: none;
-  }
-  .h-set {
-    display: none !important;
-  }
-  .cp[data-height="set"] .h-set {
-    display: revert !important;
-  }
-  .cp[data-height="set"] .acts.h-set {
-    display: flex !important;
-  }
-  .cp[data-height="set"] .h-empty {
-    display: none !important;
-  }
-  .capsule {
-    display: none;
-    align-items: center;
-    gap: 8px;
-    padding: 6px 6px 6px 12px;
-    border-radius: 14px;
-    background: #fff;
-    color: var(--co);
-  }
-  .cp[data-step="edit"] .capsule {
-    display: flex;
-    animation: rise 0.35s var(--ease);
-  }
-  .num {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 3px;
-  }
-  .num b {
-    font-size: 20px;
-    font-weight: 600;
-  }
-  .num small {
-    color: #77797f;
-  }
-  .cm {
-    margin-left: auto;
-    color: #77797f;
-    font-size: 12px;
-  }
-  .ok {
-    display: grid;
-    place-items: center;
-    width: 32px;
-    height: 32px;
-    border: 0;
-    border-radius: 10px;
-    background: var(--co);
-    color: #fff;
-    cursor: pointer;
-  }
-
-  .exit {
-    display: grid;
-    gap: 6px;
-  }
-  .exit[hidden] {
-    display: none;
-  }
-  .card:has(.exit:not([hidden])) .stage {
-    display: none !important;
-  }
-  .exit p {
-    margin: 0 0 6px;
-    color: rgb(255 255 255 / 0.65);
-  }
-
-  /* Voice bar */
-  .hint {
-    display: none;
-    align-items: center;
-    gap: 7px;
-    padding: 7px 12px;
-    border-radius: 999px;
-    background: #fff;
-    box-shadow: var(--lift-2);
-    font-size: 12.5px;
-    color: var(--ink2);
-    white-space: nowrap;
-  }
-  .hint b {
-    font-weight: 550;
-    color: var(--ink);
-  }
-  .cp[data-step="idle"] .hint {
-    display: inline-flex;
-    animation: rise 0.4s var(--ease);
-  }
-  .bar {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    width: 100%;
-    height: 52px;
-    padding: 6px;
-    border-radius: 999px;
-    background: rgb(28 28 31 / 0.94);
-    color: #fff;
-    box-shadow:
-      inset 0 0 0 1px rgb(255 255 255 / 0.07),
-      0 18px 36px -18px rgb(0 0 0 / 0.55);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-  }
-  .round {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 40px;
-    height: 40px;
-    border: 0;
-    border-radius: 50%;
-    background: rgb(255 255 255 / 0.1);
-    color: #fff;
-    cursor: pointer;
-  }
-  .cp[data-step="idle"] .round {
-    opacity: 0.35;
-  }
-  .mic {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 40px;
-    height: 40px;
-    border: 0;
-    border-radius: 50%;
-    background: #fff;
-    color: var(--co);
-    cursor: pointer;
-    transition: transform 0.2s;
-  }
-  .mic:active {
-    transform: scale(0.94);
-  }
-  .round:focus-visible,
-  .mic:focus-visible {
-    outline: 2px solid #fff;
-    outline-offset: 2px;
-  }
-  .said {
-    position: relative;
-    flex: 1;
-    min-width: 0;
-    height: 100%;
-    display: flex;
-    align-items: center;
-    padding: 0 8px;
-    overflow: hidden;
-  }
-  .said > * {
-    position: absolute;
-    inset: 0 8px;
-    display: flex;
-    align-items: center;
-    white-space: nowrap;
-    overflow: hidden;
-    transition: opacity 0.3s;
-  }
-  .ph-text {
-    color: rgb(255 255 255 / 0.5);
-  }
-  .live {
-    opacity: 0;
-    font-weight: 500;
-    text-overflow: ellipsis;
-  }
-  .caret {
-    width: 1.5px;
-    height: 15px;
-    margin-left: 2px;
-    background: #fff;
-    animation: blink 1s steps(2) infinite;
-  }
-  @keyframes blink {
-    50% {
-      opacity: 0;
-    }
-  }
-  .wave {
-    left: auto !important;
-    width: 64px;
-    gap: 2px;
-    justify-content: flex-end;
-    opacity: 0;
-  }
-  .cp[data-step="listen"] .wave {
-    opacity: 1;
-  }
-  .cp[data-step="listen"] .live {
-    right: 80px;
-  }
-  .wave i {
-    width: 2.5px;
-    height: calc(var(--h) * 20px);
-    border-radius: 2px;
-    background: #fff;
-    transform-origin: center;
-    animation: wv 0.9s ease-in-out infinite alternate;
-    animation-delay: calc(var(--k) * -0.07s);
-  }
-  @keyframes wv {
-    from {
-      transform: scaleY(0.25);
-    }
-  }
-  .cp:not([data-step="idle"]) .ph-text {
-    opacity: 0;
-  }
-  .cp:not([data-step="idle"]) .live {
-    opacity: 1;
-  }
-  .cp:not([data-step="listen"]) .caret {
-    display: none;
-  }
-  /* While a step is open, the transcript shows what was last said. */
-  .cp:not([data-step="idle"], [data-step="listen"]) .live {
-    color: rgb(255 255 255 / 0.6);
-  }
-
-  /* The copilot centres on the work, not on the list. */
-  @container (min-width: 701px) {
-    .co {
-      left: calc(290px + (100% - 290px) / 2);
-      width: min(460px, calc(100% - 290px - 40px));
-    }
-  }
-
-  /* Narrow: the tablet loses its list and its bezel. */
-  @container (max-width: 700px) {
-    .tablet {
-      padding: 8px;
-      border-radius: 26px;
-    }
-    .screen {
-      height: 600px;
-      border-radius: 19px;
-    }
-    .app {
-      grid-template-columns: 1fr;
-    }
-    .side {
-      display: none;
-    }
-    .pane {
-      padding: 14px 16px;
-    }
-    .sum div {
-      padding: 10px 12px;
-    }
-    .fields {
-      grid-template-columns: 1fr 1fr;
-    }
-    .sched li:nth-child(n + 4) {
-      display: none;
-    }
-    .sched li {
-      gap: 12px;
-      padding: 10px 12px;
-    }
-    .sched em {
-      display: none;
-    }
-    .acts button {
-      padding: 0 11px;
-      white-space: nowrap;
-      font-size: 12.5px;
-    }
-    .row small {
-      font-size: 11.5px;
-    }
-    .hint {
-      white-space: normal;
-      text-align: center;
-    }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .wave i,
-    .radar i,
-    .caret {
-      animation: none;
-    }
-    .pane,
-    .card {
-      transition: none;
-    }
-  }
-  /* ------------------------------------------------------------------
-     The original concept: once the clinician asks, the host blurs under a
-     grey scrim and the copilot speaks in white on frosted glass, one
-     question at a time, centred. Selected things turn solid white. At
-     handoff the host comes back sharp and the copilot shrinks to a note.
-     ------------------------------------------------------------------ */
-  .app {
-    transition: filter 0.5s var(--ease);
-  }
+  /* Copilot ----------------------------------------------------------
+     Ivory, ink and hairlines. Three references, copied closely:
+     idle is a Gemini-style composer, listening is a Delphi-style call
+     screen, and the steps sit on a frosted sheet over the host.        */
+  .cp {
+    --paper: #fffefb;
+    --ivory: #f1efe9;
+    --hair: rgb(22 22 26 / 0.09);
+    --soft: 0 1px 2px rgb(22 22 26 / 0.04), 0 12px 32px -14px rgb(22 22 26 / 0.18);
+  }
+  .tablet { background: #19191b; box-shadow: inset 0 0 0 1.5px #38383a, 0 30px 60px -30px rgb(0 0 0 / 0.4); }
+  .app { transition: filter 0.5s var(--ease); }
   .screen::after {
     content: "";
     position: absolute;
     inset: 0;
     z-index: 3;
-    background: rgb(52 54 60 / 0.46);
+    background: rgb(246 244 239 / 0.74);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.5s var(--ease);
   }
-  .cp:not([data-step="idle"], [data-step="done"]) .app {
-    filter: blur(10px) saturate(0.85);
-  }
-  .cp:not([data-step="idle"], [data-step="done"]) .screen::after {
-    opacity: 1;
-  }
-  .status {
-    z-index: 5;
-    transition: color 0.4s;
-  }
-  .cp:not([data-step="idle"], [data-step="done"]) .status,
-  .cp:not([data-step="idle"], [data-step="done"]) .status span:not(.sys) {
-    color: #fff;
-  }
-  .cp:not([data-step="idle"], [data-step="done"]) .batt {
-    border-color: #fff;
-    background: linear-gradient(90deg, #fff 70%, transparent 70%) content-box;
-  }
-  .cp .co {
-    inset: 26px 0 18px;
-    left: 0;
-    width: auto;
-    transform: none;
+  .cp:not([data-step="idle"], [data-step="done"]) .app { filter: blur(12px) saturate(0.7); }
+  .cp:not([data-step="idle"], [data-step="done"]) .screen::after { opacity: 1; }
+  .status { z-index: 5; }
+
+  .co {
+    position: absolute;
+    inset: 26px 0 20px;
+    z-index: 4;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: flex-end;
     gap: 14px;
-    padding: 0 22px;
+    padding: 0 24px;
   }
-  @container (min-width: 701px) {
-    .cp .co {
-      left: 0;
-      width: auto;
-    }
-  }
-  .cp .card {
-    width: min(500px, 100%);
+
+  /* Card (the steps) */
+  .card {
+    width: min(480px, 100%);
     margin: auto 0;
-    padding: 0;
-    background: none;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-    color: #fff;
+    color: var(--ink);
+    transition: opacity 0.35s var(--ease), transform 0.45s var(--ease);
   }
-  .cp .steps {
-    justify-content: center;
-    width: 46%;
-    margin: 0 auto 22px;
-  }
-  .cp .steps li {
-    padding-top: 0;
-    border-top-width: 3px;
-    border-radius: 2px;
-    font-size: 0;
-  }
-  .cp .stage {
-    gap: 16px;
-  }
-  .cp .ask {
-    font-size: 21px;
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: -0.015em;
-    text-align: center;
-    text-wrap: balance;
-  }
-  /* Glass, as in the design: white at low opacity, a light edge, blur. */
-  .cp .row,
-  .cp .fields > * {
-    background: rgb(255 255 255 / 0.16);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-  }
-  .cp .row {
-    gap: 14px;
-    padding: 14px 16px;
-    border-radius: 22px;
-    transition:
-      background 0.35s var(--ease),
-      color 0.35s var(--ease),
-      transform 0.35s var(--ease);
-  }
-  .cp .row small {
-    color: rgb(255 255 255 / 0.75);
-    font-size: 12.5px;
-  }
-  .cp .row strong {
-    font-size: 15px;
-    font-weight: 600;
-  }
-  /* The match the copilot proposes is the selected one: solid white. */
-  .cp .st-patient .row,
-  .cp.found-it .st-device .row {
-    background: #fff;
-    color: #1a1a1a;
-    box-shadow: 0 12px 30px -14px rgb(0 0 0 / 0.45);
-    transform: scale(1.03);
-  }
-  .cp .st-patient .row small,
-  .cp.found-it .st-device .row small {
-    color: #6b6d72;
-  }
-  .cp .st-patient .av {
-    background: #ececec;
-    color: #1a1a1a;
-  }
-  .cp.found-it .st-device .radar {
-    background: #ececec;
-    color: #1a1a1a;
-  }
-  .cp.found-it .st-device .tick {
-    background: #1a1a1a;
-    color: #fff;
-  }
-  .cp .row .ti {
-    background: rgb(255 255 255 / 0.2);
-  }
-  .cp .acts {
-    justify-content: center;
-    gap: 10px;
-  }
-  .cp .acts button {
-    height: 44px;
-    padding: 0 22px;
-    border-radius: 999px;
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .cp .ghost {
-    background: rgb(255 255 255 / 0.16);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.5);
-  }
-  .cp .solid {
-    color: #1a1a1a;
-  }
-  .cp .fields > * {
-    padding: 12px 14px;
-    border-radius: 18px;
-  }
-  .cp .fields dt {
-    color: rgb(255 255 255 / 0.75);
-  }
-  .cp .need {
-    box-shadow: inset 0 0 0 1.5px #fff;
-  }
-  .cp .capsule {
-    border-radius: 999px;
-    padding: 8px 8px 8px 18px;
-  }
-  .cp .ok {
-    border-radius: 50%;
-    width: 36px;
-    height: 36px;
-  }
-  .cp .exit {
-    justify-items: center;
-    text-align: center;
-  }
-  .cp .exit strong {
-    font-size: 21px;
-    font-weight: 600;
-  }
-  /* Handoff: the host is back, the copilot is a short note. */
-  .cp[data-step="done"] .card {
-    margin: 0;
-  }
-  .cp[data-step="done"] .steps {
-    display: none;
-  }
-  .cp[data-step="done"] .row {
-    background: #1c1c1f;
-    box-shadow: 0 18px 36px -18px rgb(0 0 0 / 0.5);
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  /* The dock, while the copilot is open: glass circles and a glass pill. */
-  .cp:not([data-step="idle"], [data-step="done"]) .bar {
-    width: min(500px, 100%);
-    height: 60px;
-    padding: 0;
-    gap: 10px;
-    background: none;
-    box-shadow: none;
-    -webkit-backdrop-filter: none;
-    backdrop-filter: none;
-  }
-  .cp:not([data-step="idle"], [data-step="done"]) .round {
-    width: 52px;
-    height: 52px;
-    background: rgb(255 255 255 / 0.16);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-  }
-  .cp:not([data-step="idle"], [data-step="done"]) .said {
-    height: 52px;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.16);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.6);
-    -webkit-backdrop-filter: blur(8px);
-    backdrop-filter: blur(8px);
-  }
-  .cp:not([data-step="idle"], [data-step="done"]) .said > * {
-    inset: 0 18px;
-  }
-  .cp:not([data-step="idle"], [data-step="done"]) .mic {
-    width: 52px;
-    height: 52px;
-  }
-  .cp:not([data-step="idle"], [data-step="done"]) .hint {
-    display: none;
-  }
-  .cp .stage {
-    grid-template-columns: minmax(0, 1fr);
-  }
-  .cp .acts {
-    flex-wrap: wrap;
-  }
+  .cp:is([data-step="idle"], [data-step="listen"]) .card { opacity: 0; transform: translateY(10px); pointer-events: none; position: absolute; }
+  .steps { list-style: none; display: flex; gap: 6px; width: 120px; margin: 0 auto 26px; padding: 0; font-size: 0; }
+  .steps li { flex: 1; height: 2px; border-radius: 2px; background: var(--hair); transition: background 0.3s; }
+  .cp[data-step="patient"] [data-d="patient"],
+  .cp[data-step="device"] :is([data-d="patient"], [data-d="device"]),
+  .cp:is([data-step="details"], [data-step="edit"], [data-step="details-set"]) :is([data-d="patient"], [data-d="device"], [data-d="details"]),
+  .cp:is([data-step="ready"], [data-step="done"]) .steps li { background: var(--ink); }
+  .stage { display: none; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+  .cp[data-step="patient"] .st-patient,
+  .cp[data-step="device"] .st-device,
+  .cp:is([data-step="details"], [data-step="edit"], [data-step="details-set"]) .st-details,
+  .cp[data-step="ready"] .st-ready,
+  .cp[data-step="done"] .st-done { display: grid; animation: rise 0.45s var(--ease); }
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
+  .ask { margin: 0; font-size: 24px; font-weight: 400; line-height: 1.25; letter-spacing: -0.025em; text-align: center; text-wrap: balance; }
+
+  .row { display: flex; align-items: center; gap: 14px; padding: 15px 18px; border-radius: 22px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), var(--soft); }
+  .row > span:not(.ti, .radar, .tick, .ok-dot) { display: grid; flex: 1; min-width: 0; }
+  .row strong { font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
+  .row small { color: var(--mute); font-size: 12.5px; }
+  .st-patient .row, .found-it .st-device .row { box-shadow: 0 0 0 1px rgb(22 22 26 / 0.55), var(--soft); }
+  .ti { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ivory); color: var(--ink); }
+  .ti.big { width: 40px; height: 40px; }
+  .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+  .acts button, .undo { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 44px; padding: 0 24px; border: 0; border-radius: 999px; font: inherit; font-weight: 500; letter-spacing: -0.005em; cursor: pointer; transition: transform 0.2s var(--ease), background 0.2s; }
+  .acts button:active { transform: scale(0.97); }
+  .solid { background: var(--ink); color: var(--paper); }
+  .solid:hover { background: #000; }
+  .ghost, .undo { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--hair); }
+  .ghost:hover, .undo:hover { background: var(--ivory); }
+  .undo { height: 30px; padding: 0 12px; font-size: 12px; }
+  .acts button:focus-visible, .undo:focus-visible, .need:focus-visible, .ok:focus-visible, .round:focus-visible, .mic:focus-visible, .c-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+
+  /* Device search */
+  .radar { position: relative; display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--ivory); color: var(--ink); }
+  .radar i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgb(22 22 26 / 0.35); animation: ping 1.8s ease-out infinite; }
+  .radar i + i { animation-delay: 0.9s; }
+  @keyframes ping { from { transform: scale(0.9); opacity: 0.8; } to { transform: scale(1.7); opacity: 0; } }
+  .found-it .radar i { animation: none; opacity: 0; }
+  .tick, .ok-dot { display: grid; place-items: center; flex: none; width: 24px; height: 24px; border-radius: 50%; background: var(--ink); color: var(--paper); }
+  .ok-dot { width: 30px; height: 30px; }
+  .found { display: none !important; }
+  .found-it .found { display: revert !important; }
+  .found-it .acts.found, .found-it .tick.found { display: flex !important; }
+  .found-it .tick.found { display: grid !important; animation: rise 0.35s var(--ease); }
+  .found-it .searching { display: none; }
+
+  /* Details */
+  .fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; }
+  .fields > * { display: grid; gap: 4px; padding: 13px 14px; border-radius: 18px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair); text-align: left; }
+  .fields dt { font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); }
+  .fields dd { margin: 0; font-weight: 500; font-size: 14.5px; }
+  .need { position: relative; border: 0; font: inherit; color: var(--ink); cursor: pointer; box-shadow: 0 0 0 1px rgb(22 22 26 / 0.55), var(--soft) !important; }
+  .need :global(svg) { position: absolute; top: 12px; right: 12px; opacity: 0.55; }
+  .cp[data-height="set"] .need { box-shadow: 0 0 0 1px var(--hair) !important; }
+  .h-set { display: none !important; }
+  .cp[data-height="set"] .h-set { display: revert !important; }
+  .cp[data-height="set"] .acts.h-set { display: flex !important; }
+  .cp[data-height="set"] .h-empty { display: none !important; }
+  .capsule { display: none; align-items: center; gap: 10px; padding: 8px 8px 8px 20px; border-radius: 999px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), var(--soft); }
+  .cp[data-step="edit"] .capsule { display: flex; animation: rise 0.35s var(--ease); }
+  .num { display: inline-flex; align-items: baseline; gap: 3px; }
+  .num b { font-size: 20px; font-weight: 500; }
+  .num small, .cm { color: var(--mute); }
+  .cm { margin-left: auto; font-size: 12px; }
+  .ok { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--ink); color: var(--paper); cursor: pointer; }
+
+  .exit { display: grid; gap: 8px; justify-items: center; text-align: center; }
+  .exit[hidden] { display: none; }
+  .card:has(.exit:not([hidden])) .stage { display: none !important; }
+  .exit strong { font-size: 24px; font-weight: 400; letter-spacing: -0.025em; }
+  .exit p { margin: 0 0 8px; color: var(--mute); }
+
+  /* Handoff: the host is back and the copilot is a short note. */
+  .cp[data-step="done"] .card { margin: 0; }
+  .cp[data-step="done"] .steps { display: none; }
+
+  /* Composer (idle and done) and dock (steps) */
+  .hint { display: none; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), var(--soft); font-size: 12.5px; color: var(--mute); white-space: nowrap; }
+  .hint b { font-weight: 500; color: var(--ink); }
+  .cp[data-step="idle"] .hint { display: inline-flex; animation: rise 0.45s var(--ease); }
+  .bar { display: flex; align-items: center; gap: 8px; width: min(560px, 100%); height: 60px; padding: 8px; border-radius: 999px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), var(--soft); transition: opacity 0.3s; }
+  .round { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border: 0; border-radius: 50%; background: transparent; color: var(--ink2); cursor: pointer; }
+  .round:hover { background: var(--ivory); }
+  .mic { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--ink); color: var(--paper); cursor: pointer; transition: transform 0.2s; }
+  .mic:active { transform: scale(0.94); }
+  .i-back { display: none; }
+  .cp:not([data-step="idle"], [data-step="done"]) .i-plus { display: none; }
+  .cp:not([data-step="idle"], [data-step="done"]) .i-back { display: grid; }
+  .cp:is([data-step="idle"], [data-step="done"]) [data-close] { display: none; }
+  .said { position: relative; flex: 1; min-width: 0; height: 100%; }
+  .said > * { position: absolute; inset: 0 6px; display: flex; align-items: center; white-space: nowrap; overflow: hidden; transition: opacity 0.3s; }
+  .ph-text { color: var(--mute); font-size: 14.5px; }
+  .live { opacity: 0; font-weight: 400; color: var(--ink2); }
+  .live > span { overflow: hidden; text-overflow: ellipsis; }
+  .cp:not([data-step="idle"]) .ph-text { opacity: 0; }
+  .cp:not([data-step="idle"]) .live { opacity: 1; }
+  .cp:not([data-step="idle"], [data-step="done"]) .bar { background: rgb(255 254 251 / 0.7); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+  .cp:not([data-step="idle"], [data-step="done"]) .hint { display: none; }
+  .cp[data-step="listen"] .bar { opacity: 0; pointer-events: none; }
+
+  /* Call screen: Delphi's layout, in ink and ivory */
+  .call { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 22px 24px 26px; }
+  .cp[data-step="listen"] .call { display: flex; animation: rise 0.45s var(--ease); }
+  .timer { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink2); }
+  .mid { display: grid; justify-items: center; gap: 14px; margin-top: -12px; }
+  .orb { position: relative; display: grid; place-items: center; width: 132px; height: 132px; margin-bottom: 6px; }
+  .orb i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgb(22 22 26 / 0.22); animation: halo 2.4s ease-out infinite; }
+  .orb i + i { animation-delay: 1.2s; }
+  @keyframes halo { from { transform: scale(0.84); opacity: 0.9; } to { transform: scale(1.5); opacity: 0; } }
+  .core { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; color: #fff; background: radial-gradient(circle at 34% 28%, #55555c, #16161a 70%); box-shadow: 0 0 0 7px rgb(22 22 26 / 0.06), 0 0 0 8px var(--hair), 0 22px 40px -18px rgb(22 22 26 / 0.55); }
+  .mid h5 { margin: 0; font-size: 26px; font-weight: 400; letter-spacing: -0.025em; }
+  .state { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--ivory); color: var(--ink2); font-size: 12.5px; }
+  .wave { display: inline-flex; align-items: center; gap: 2px; height: 12px; }
+  .wave i { width: 2px; height: calc(var(--h) * 12px); border-radius: 2px; background: var(--ink); transform-origin: center; animation: wv 0.9s ease-in-out infinite alternate; animation-delay: calc(var(--k) * -0.11s); }
+  @keyframes wv { from { transform: scaleY(0.25); } }
+  .cap { display: flex; align-items: center; justify-content: center; min-height: 26px; max-width: 420px; margin: 4px 0 0; font-size: 17px; letter-spacing: -0.01em; color: var(--ink2); text-align: center; }
+  .caret { width: 1.5px; height: 16px; margin-left: 2px; background: var(--ink); animation: blink 1s steps(2) infinite; }
+  @keyframes blink { 50% { opacity: 0; } }
+  .ctl { display: flex; gap: 14px; }
+  .c-btn { display: grid; place-items: center; width: 54px; height: 54px; border: 0; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), var(--soft); color: var(--ink); cursor: pointer; }
+  .c-btn.end { background: var(--ink); color: var(--paper); box-shadow: var(--soft); }
+
+  /* Narrow: the tablet loses its list and its bezel. */
   @container (max-width: 700px) {
-    .cp .co {
-      padding: 0 12px;
-    }
-    .cp .ask {
-      font-size: 18px;
-    }
-    .cp .row {
-      padding: 12px;
-      border-radius: 18px;
-    }
-    .cp .st-patient .row,
-    .cp.found-it .st-device .row {
-      transform: none;
-    }
-    .cp .acts button {
-      flex: 1 1 auto;
-      justify-content: center;
-    }
-    .cp[data-step="done"] .co {
-      padding: 0 8px;
-    }
-    .cp[data-step="done"] .card {
-      width: 100%;
-    }
-    .cp .st-done .undo {
-      font-size: 0;
-      gap: 0;
-    }
-    .cp .steps {
-      width: 70%;
-    }
-    .cp .acts button {
-      height: 40px;
-      padding: 0 16px;
-    }
-    .cp:not([data-step="idle"], [data-step="done"]) :is(.round, .mic, .said) {
-      width: 44px;
-      height: 44px;
-    }
-    .cp:not([data-step="idle"], [data-step="done"]) .said {
-      width: auto;
-    }
+    .tablet { padding: 8px; border-radius: 26px; }
+    .screen { height: 600px; border-radius: 19px; }
+    .app { grid-template-columns: 1fr; }
+    .side { display: none; }
+    .pane { padding: 14px 16px; }
+    .sum div { padding: 10px 12px; }
+    .sched li:nth-child(n + 4) { display: none; }
+    .sched li { gap: 12px; padding: 10px 12px; }
+    .sched em { display: none; }
+    .co { padding: 0 14px; }
+    .ask, .exit strong { font-size: 21px; }
+    .fields { grid-template-columns: 1fr 1fr; }
+    .row { padding: 13px 14px; }
+    .row small { font-size: 11.5px; }
+    .acts button { flex: 1 1 auto; padding: 0 16px; font-size: 13px; white-space: nowrap; height: 42px; }
+    .hint { white-space: normal; text-align: center; }
+    .cp .st-done .undo { font-size: 0; gap: 0; }
+    .mid h5 { font-size: 22px; }
+    .orb { width: 112px; height: 112px; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .app,
-    .screen::after,
-    .cp .row {
-      transition: none;
-    }
+    .wave i, .radar i, .caret, .orb i { animation: none; }
+    .app, .screen::after, .card { transition: none; }
   }
 </style>
