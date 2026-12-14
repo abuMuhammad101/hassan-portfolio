@@ -9,12 +9,12 @@ meta:
   - { label: Scope, value: "Front end only, backend unchanged" }
 ndaRecreated: true
 widget: before-after
-widgetIntro: "Watch the same site go from what the agent built to what a pilgrim's family needs. The backend, the fleet and the bookings are the same in both. Take over whenever you like."
+widgetIntro: "The redesigned home page, re-created with a stand-in brand and sample content. Same backend, same fleet, same bookings as the agent's version. Click through it."
 stats:
   - { value: "0", unit: removed, label: Every section of the original site survives }
   - { value: "1", unit: backend, label: "Left exactly as it was" }
 problem:
-  - A private driver service for pilgrims already had a working website, produced by an AI agent. Everything a traveller needed was technically on the page.
+  - A private driver service for pilgrims already had a working website, produced by an AI agent. It looked like a generic car-rental template, with a grid of cars, a form and a block of text, and everything a traveller needed was technically on the page.
   - What was missing was order. A traveller arranging transport needs three answers fast, where can you take me, in what vehicle, and can I trust you. The page gave every piece of content the same weight, so none of those answers stood out.
 constraints:
   - The existing backend, routes and content stay as they are.
