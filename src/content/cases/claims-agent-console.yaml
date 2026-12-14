@@ -1,6 +1,6 @@
 title: Claims Agent
 titleRest: Console
-angle: Five agents move every claim. One screen keeps the people who answer for them in charge.
+angle: Five agents move every claim, fast and without sleeping. The risk is not that they fail. It is that nobody can see where, or whose move it is. So I designed the moment a person steps in.
 order: 4
 meta:
   - { label: Role, value: Product designer }
@@ -9,25 +9,28 @@ meta:
   - { label: Domain, value: "GCC healthcare billing" }
 ndaRecreated: true
 widget: agent-console
-widgetIntro: "Watch a claim stuck in a denial loop reach a person, who approves the fix or takes it over. Click anywhere to drive it yourself."
+widgetIntro: "One claim, from the pipeline to a person. Watch it get denied three times, stop, and ask for a decision, then approve the fix or take it over. Every step is a card, and every card is yours to click."
 stats:
   - { value: "5", unit: agents, label: "Intake, coding, eligibility, submission and denial follow-up" }
   - { value: "1", unit: screen, label: Where a person sees all of it and steps in }
 problem:
   - Behind the product, a chain of five agents takes each claim from the visit to the payer and back. They work fast and around the clock. The billing team is still the one that answers for every claim.
-  - The risk is an agent system that works and can't be read. When something goes wrong, nobody can see where, why, or whose move it is.
+  - An agent system that works is easy to build. One that can be read is harder. When a claim is denied, the agents retry. When it is denied again, they retry again. Left alone, one claim can bounce between an agent and a payer for days, and nobody sees it until the money is late.
+  - So the question was not how to show five agents. It was what the system does at the exact moment it should stop, and how a person finds out, understands what happened in seconds, and decides.
 constraints:
   - Every design decision had to hold up against a detailed technical design of the agent pipeline.
   - Payer rules, prior authorisation windows and appeal deadlines are fixed.
   - People stay accountable for every claim the agents touch.
-decisionsIntro: Three decisions shaped the console.
+decisionsIntro: Four decisions shaped the console.
 decisions:
   - title: Show the pipeline, not a chat
     body: "The agents' work is laid out as stages a claim moves through, with counts at each stage. Anyone can see where work is piling up without asking a bot."
-  - title: Rank by what's at stake
-    body: The priority queue orders claims by value and time left, so the most expensive, most urgent problem is always the first thing on screen.
+  - title: Say it once, then ask
+    body: Events reach a person as a short stack of toasts, newest in front, each with one action such as Review, Undo or Hand back. A denial loop is a single message with a way forward, not a notification to hunt for.
   - title: Stop the loop and hand it over
-    body: "When a claim keeps bouncing between the agents and the payer, the console raises it as a denial loop, shows what was tried and why, and puts the decision in front of a person, with a suggested fix they can accept or override."
+    body: "When a claim keeps bouncing between the agents and the payer, the console stops it, raises it as a denial loop, and lists what was tried and why each attempt failed. The person arrives to a short story rather than a log."
+  - title: Show the confidence, keep the decision
+    body: "The agent suggests a fix and says how sure it is. Sixty-four per cent is shown as sixty-four per cent. One approval resubmits it under the person's name and the time, it can be undone, and a person can take the claim instead, which pauses the agents on it until it is handed back."
 states:
   - { icon: pause-circle, name: Agent stuck, note: A stage stops moving and says why }
   - { icon: arrows-clockwise, name: Denial loop, note: Raised to a person with what was tried }
@@ -37,7 +40,9 @@ states:
 evidence:
   - Each component traces back to a part of the pipeline's technical design.
   - The denial loop gets its own alert instead of hiding in a list.
-  - The copilot rail stays on screen, so getting help never means leaving the queue.
+  - Every toast carries the action that answers it, and approving a fix can be undone.
+  - This is a re-creation with a stand-in brand, payers and codes. The figures are sample data, and nothing is sent without a person approving it.
+  - I do not have outcome numbers for this work.
 measures:
   - Time to resolve a denied claim
   - Share of claims that needed a person

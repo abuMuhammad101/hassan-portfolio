@@ -1,842 +1,296 @@
 ---
-/* Claims control room, re-created with a stand-in brand, payers and data.
-   Five agents move claims through a pipeline; when a claim loops, the console
-   raises it and a person decides. */
-import BrowserFrame from "../BrowserFrame.astro";
-import Icon from "../Icon.astro";
-const stages = [
-  { n: "Intake", a: "Intake agent", i: "tray-arrow-down", c: 214, w: 62 },
-  { n: "Coding", a: "Coding agent", i: "code", c: 386, w: 88 },
-  { n: "Eligibility", a: "Eligibility agent", i: "shield-check", c: 301, w: 74 },
-  { n: "Submission", a: "Submission agent", i: "paper-plane-tilt", c: 248, w: 66 },
-  { n: "Denials", a: "Denials agent", i: "arrows-counter-clockwise", c: 135, w: 40, loop: true },
+/* Claims control room, re-created with stand-in brand, payers and data.
+   Told as one card on a painted stage, in two moves taken from the references:
+   a card whose picture builds itself (progress fills, rows tick off), and a
+   deck of toasts for the events that need a person.
+   Pages: 1 pipeline, 2 denial loop, 3 suggested fix, 4 outcome (fixed or mine).
+   Nothing is sent without a person approving it. */
+import Ico from "../Ico.astro";
+import PaintStage from "../PaintStage.astro";
+
+const agents = [
+  { n: "Intake", c: "214", i: "inbox" },
+  { n: "Coding", c: "386", i: "code" },
+  { n: "Eligibility", c: "301", i: "shield" },
+  { n: "Submission", c: "248", i: "send-plane" },
+  { n: "Denials", c: "135", i: "refresh-2" },
 ];
-const queue = [
-  { s: 94, id: "DN-88213", p: "Northgate TPA", why: "Procedure and diagnosis mismatch", amt: "18,400", t: "3h", hot: true },
-  { s: 87, id: "PA-77102", p: "Crescent Health", why: "Medical necessity, awaiting notes", amt: "9,120", t: "6h", hot: true },
-  { s: 81, id: "AP-33410", p: "Harbour Mutual", why: "Expired referral", amt: "7,800", t: "1d" },
-  { s: 74, id: "DN-90045", p: "Oasis Care TPA", why: "Expired referral", amt: "4,350", t: "1d 6h" },
-  { s: 69, id: "EL-12087", p: "Gulf Shield", why: "Member ID not found", amt: "2,980", t: "2d" },
+const tries = [
+  { w: "Coding agent", t: "Sent 97110 with the visit's diagnosis", d: "Denied: not covered for this diagnosis" },
+  { w: "Denials agent", t: "Added a modifier and resubmitted", d: "Denied: same reason" },
+  { w: "Denials agent", t: "Attached the treatment notes", d: "Denied: same reason" },
 ];
 ---
 
-<div class="ac" data-console data-state="loop">
-  <BrowserFrame address="app.relayclaims.example/control-room" label="Re-created claims control room">
-    <div class="app">
-      <nav class="side" aria-hidden="true">
-        <div class="ws"><span class="logo"><i></i></span><span><b>Relay</b><small>Northgate Clinics</small></span><Icon name="caret-up-down" size={13} /></div>
-        <div class="find"><Icon name="magnifying-glass" size={13} /><span>Search claims</span><kbd>⌘K</kbd></div>
-        <ul class="nav">
-          <li class="on"><Icon name="squares-four" size={15} weight="fill" />Control room</li>
-          <li><Icon name="files" size={15} />Claims</li>
-          <li><Icon name="arrows-counter-clockwise" size={15} />Denials<em class="sw-loop">1</em></li>
-          <li><Icon name="robot" size={15} />Agents</li>
-          <li><Icon name="chart-line-up" size={15} />Reports</li>
-        </ul>
-        <p class="grp">Views</p>
-        <ul class="nav views">
-          <li><i class="vd r"></i>Needs a person<em class="sw-loop">1</em></li>
-          <li><i class="vd a"></i>Due in 24 hours<em>5</em></li>
-          <li><i class="vd g"></i>Over AED 10k<em>12</em></li>
-        </ul>
-        <div class="me"><span class="av">LA</span><span><b>Lina Aziz</b><small>Billing lead</small></span></div>
-      </nav>
-
-      <main class="main">
-        <header class="top">
-          <p class="crumb"><span>Northgate Clinics</span><Icon name="caret-right" size={11} /><b>Control room</b></p>
-          <span class="seg"><span>Today</span><b>This week</b><span>Month</span></span>
-        </header>
-
-        <section class="pipe">
-          <p class="h"><b>Agent pipeline</b><span class="live"><i></i>All five agents running</span><small>Claims at each stage, this week · sample data</small></p>
-          <ol class="stages">
-            {stages.map((st, i) => (
-              <li class:list={[{ loop: st.loop }]}>
-                <span class="st-top"><span class="st-ic"><Icon name={st.i} size={14} /></span><span class="st-n">{st.n}</span>{i < 4 && <Icon name="caret-right" size={11} class="st-arrow" />}</span>
-                <b class="st-c tabular-nums" data-count={st.loop ? "loop" : undefined}>{st.c}</b>
-                <span class="st-bar" aria-hidden="true"><i style={`--w:${st.w}%`}></i></span>
-                <small>{st.loop ? <span class="sw-loop flagtxt">1 loop stopped</span> : st.a}</small>
-              </li>
-            ))}
-          </ol>
-        </section>
-
-        <section class="queue">
-          <p class="qh"><b>Priority queue</b><span class="sort">Ranked by value and time left <Icon name="caret-down" size={11} /></span></p>
-          <div class="tbl">
-            <div class="row head" aria-hidden="true"><span>Score</span><span>Claim</span><span>Why it's here</span><span class="r">AED</span><span class="r">Due</span></div>
-
-            <div class="row alert sw-loop" role="status">
-              <span class="score loopsc"><Icon name="arrows-counter-clockwise" size={13} weight="bold" /></span>
-              <span class="cl"><b>CL-2041 · Crescent Health</b><small>Denied 3 times. The agents stopped retrying.</small></span>
-              <span class="why"><em class="tag red">Denial loop</em></span>
-              <span class="r tabular-nums">6,250</span>
-              <span class="r"><button type="button" class="btn dark" data-open>Review</button></span>
+<div class="ag" data-console data-scene="1" data-sub="fixed">
+  <PaintStage tone="sage">
+    <button type="button" hidden data-reset aria-hidden="true" tabindex="-1"></button>
+    <div class="stage">
+      <article class="card" aria-live="polite">
+        <div class="panel">
+          <!-- 1 · Pipeline -->
+          <div class="pg pg-1" aria-hidden="true">
+            <div class="mini">
+              {agents.map((a, k) => (
+                <div class:list={["arow", { last: k === 4 }]} style={`--k:${k}`}>
+                  <span class="aw"><Ico name={a.i} v="line" size={14} /></span>
+                  <b>{a.n}</b>
+                  <em>{a.c}</em>
+                  <span class="trk"><i></i></span>
+                  <span class="mk"><Ico name="check" v="line" size={11} /></span>
+                  {k === 4 && <span class="lp">Loop</span>}
+                </div>
+              ))}
             </div>
-            <div class="row alert ok sw-fixed" role="status">
-              <span class="score oksc"><Icon name="check" size={13} weight="bold" /></span>
-              <span class="cl"><b>CL-2041 · resubmitted</b><small>Back in Submission, logged under your name.</small></span>
-              <span class="why"><em class="tag green">Your fix</em></span>
-              <span class="r tabular-nums">6,250</span>
-              <span class="r"><button type="button" class="btn ghost" data-undo>Undo</button></span>
-            </div>
-            <div class="row alert mine sw-mine" role="status">
-              <span class="score minesc">LA</span>
-              <span class="cl"><b>CL-2041 · assigned to you</b><small>The agents won't touch it until you hand it back.</small></span>
-              <span class="why"><em class="tag blue">Agents paused</em></span>
-              <span class="r tabular-nums">6,250</span>
-              <span class="r"><button type="button" class="btn ghost" data-undo>Hand back</button></span>
-            </div>
-
-            {queue.map((q) => (
-              <div class="row">
-                <span class="score tabular-nums">{q.s}</span>
-                <span class="cl"><b>{q.id} · {q.p}</b></span>
-                <span class="why"><small>{q.why}</small></span>
-                <span class="r tabular-nums">{q.amt}</span>
-                <span class:list={["r due", { hot: q.hot }]}>{q.t}</span>
-              </div>
-            ))}
+            <span class="pill"><Ico name="route" v="line" size={12} />Pipeline</span>
           </div>
-        </section>
-      </main>
 
-      <div class="scrim" data-scrim hidden></div>
-      <aside class="sheet" data-sheet hidden role="dialog" aria-label="Claim CL-2041">
-        <header class="s-head">
-          <div><small>CL-2041 · Crescent Health</small><b>AED 6,250 · physiotherapy session</b></div>
-          <button type="button" class="x" data-close aria-label="Close"><Icon name="x" size={15} /></button>
-        </header>
-        <p class="s-lbl">What the agents tried</p>
-        <ol class="tries">
-          <li><b>Coding agent</b> sent procedure 97110 with the visit's diagnosis.<span class="den">Denied: not covered for this diagnosis</span></li>
-          <li><b>Denials agent</b> added a modifier and resubmitted.<span class="den">Denied: same reason</span></li>
-          <li><b>Denials agent</b> attached the treatment notes.<span class="den">Denied: same reason · retries stopped</span></li>
-        </ol>
-        <div class="fix">
-          <p class="s-lbl">Suggested fix <span class="conf">Confidence 64%</span></p>
-          <p>Code the session as 97112, which matches the balance work in the notes, and link it to the same diagnosis.</p>
-          <span class="bar" aria-hidden="true"><i></i></span>
+          <!-- 2 · Denial loop -->
+          <div class="pg pg-2" aria-hidden="true">
+            <div class="mini">
+              <p class="mh"><b>CL-2041 · Crescent Health</b><span>AED 6,250</span></p>
+              {tries.map((t, k) => (
+                <div class="try" style={`--k:${k}`}>
+                  <span class="x"><Ico name="close" v="line" size={11} /></span>
+                  <span><small>{t.t}</small><i>{t.d}</i></span>
+                </div>
+              ))}
+              <p class="halt"><Ico name="stop-circle" v="fill" size={15} />Retries stopped. A person is needed.</p>
+            </div>
+            <span class="pill"><Ico name="refresh-2" v="line" size={12} />Denial loop</span>
+          </div>
+
+          <!-- 3 · Suggested fix -->
+          <div class="pg pg-3" aria-hidden="true">
+            <div class="mini">
+              <p class="mh"><b>Suggested fix</b><span class="cf">Confidence 64%</span></p>
+              <p class="fixtx">Code the session as <b>97112</b>, which matches the balance work in the notes, and link it to the same diagnosis.</p>
+              <span class="fbar"><i></i></span>
+              <p class="fnote"><Ico name="information" v="line" size={13} />Shown, not hidden. You decide.</p>
+            </div>
+            <span class="pill"><Ico name="sparkles" v="fill" size={12} />Suggested fix</span>
+          </div>
+
+          <!-- 4 · Outcome -->
+          <div class="pg pg-4" aria-hidden="true">
+            <div class="mini o-fixed">
+              <div class="step" style="--k:0"><span class="mk on"><Ico name="check" v="line" size={11} /></span><span><b>Coded as 97112</b><small>Same diagnosis, notes attached</small></span></div>
+              <div class="step" style="--k:1"><span class="mk on"><Ico name="check" v="line" size={11} /></span><span><b>Back in Submission</b><small>Resubmitted to Crescent Health</small></span></div>
+              <div class="step" style="--k:2"><span class="mk on"><Ico name="check" v="line" size={11} /></span><span><b>Logged under Layla A.</b><small>Approved by a person, with the time</small></span></div>
+            </div>
+            <div class="mini o-mine">
+              <div class="step" style="--k:0"><span class="mk on"><Ico name="check" v="line" size={11} /></span><span><b>Assigned to you</b><small>CL-2041 · Crescent Health</small></span></div>
+              <div class="step" style="--k:1"><span class="mk on"><Ico name="hand" v="line" size={11} /></span><span><b>Agents paused on this claim</b><small>They won't touch it</small></span></div>
+              <div class="step" style="--k:2"><span class="mk on"><Ico name="back" v="line" size={11} /></span><span><b>Hand it back any time</b><small>The pipeline picks it up again</small></span></div>
+            </div>
+            <span class="pill o-fixed"><Ico name="check" v="line" size={12} />Resubmitted</span>
+            <span class="pill o-mine"><Ico name="hand" v="line" size={12} />Taken over</span>
+          </div>
         </div>
-        <div class="s-acts">
-          <button type="button" class="btn dark" data-approve>Approve fix and resubmit</button>
-          <button type="button" class="btn ghost" data-take>Take it over</button>
+
+        <div class="copy">
+          <div class="cb c-1"><h4>Five agents, one claim</h4><p>Intake to denials, laid out as a pipeline with counts, so anyone can see where work is piling up without asking a bot.</p></div>
+          <div class="cb c-2"><h4>A loop gets a person</h4><p>Denied three times for the same reason, the claim stops retrying and says what was tried and why it failed.</p></div>
+          <div class="cb c-3"><h4>A fix, with its confidence</h4><p>The agent suggests a fix and shows how sure it is. You approve it, or you take the claim yourself.</p></div>
+          <div class="cb c-4 o-fixed"><h4>Back in the pipeline, under your name</h4><p>One approval resubmits the claim. It is logged with your name and the time, and you can undo it.</p></div>
+          <div class="cb c-4 o-mine"><h4>Yours until you hand it back</h4><p>Taking the claim pauses the agents on it. Nothing moves until you give it back.</p></div>
         </div>
-        <p class="s-note"><Icon name="info" size={12} />Sample codes and data. Nothing is sent without a person approving it.</p>
-      </aside>
+
+        <footer class="foot">
+          <button type="button" class="ghost prev" data-prev>Previous</button>
+          <nav class="dots" aria-label="Story steps">
+            {[1, 2, 3, 4].map((n) => <button type="button" data-dot={n} aria-label={`Step ${n}`}><i></i></button>)}
+          </nav>
+          <span class="rt">
+            <button type="button" class="solid r-12" data-next>Continue</button>
+            <span class="r-3"><button type="button" class="ghost" data-take>Take over</button><button type="button" class="solid" data-approve>Approve fix</button></span>
+            <button type="button" class="ghost r-4" data-replay>Replay</button>
+          </span>
+        </footer>
+      </article>
+
+      <ol class="toasts" data-toasts aria-label="Notifications"></ol>
     </div>
-  </BrowserFrame>
-  <button type="button" class="reset" data-reset><Icon name="arrow-counter-clockwise" size={12} />Reset</button>
+  </PaintStage>
 </div>
 
 <script>
   document.querySelectorAll<HTMLElement>("[data-console]").forEach((root) => {
-    const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
-    const sheet = q("[data-sheet]"), scrim = q("[data-scrim]"), count = q('[data-count="loop"]');
-    const open = (v: boolean) => { sheet.hidden = !v; scrim.hidden = !v; if (v) q<HTMLButtonElement>("[data-approve]").focus({ preventScroll: true }); };
-    const set = (s: string) => { root.dataset.state = s; count.textContent = s === "loop" ? "135" : "134"; };
-    q("[data-open]").addEventListener("click", () => open(true));
-    q("[data-close]").addEventListener("click", () => open(false));
-    scrim.addEventListener("click", () => open(false));
-    q("[data-approve]").addEventListener("click", () => { open(false); set("fixed"); });
-    q("[data-take]").addEventListener("click", () => { open(false); set("mine"); });
-    root.querySelectorAll("[data-undo]").forEach((b) => b.addEventListener("click", () => set("loop")));
-    q("[data-reset]").addEventListener("click", () => { open(false); set("loop"); });
-    sheet.addEventListener("keydown", (e) => { if ((e as KeyboardEvent).key === "Escape") open(false); });
+    const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const $$ = <T extends HTMLElement>(s: string) => Array.from(root.querySelectorAll<T>(s));
+    const deck = $("[data-toasts]");
+    let timers: number[] = [];
+    const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
+    const ICON: Record<string, string> = {
+      ok: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
+      err: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg>',
+      busy: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3a9 9 0 1 0 9 9"/></svg>',
+    };
+
+    /* The toast deck: newest in front, the rest tucked behind, fanned out on hover. */
+    const layout = () => Array.from(deck.children).reverse().forEach((el, i) => (el as HTMLElement).style.setProperty("--i", String(i)));
+    const toast = (kind: "ok" | "err" | "busy", title: string, sub: string, act?: { label: string; fn: () => void }) => {
+      const li = document.createElement("li");
+      li.className = `t ${kind}`;
+      li.innerHTML = `<span class="ti">${ICON[kind]}</span><span class="tt"><b></b><small></small></span>${act ? '<button type="button" class="ta"></button>' : ""}<i class="life"></i>`;
+      (li.querySelector("b") as HTMLElement).textContent = title;
+      (li.querySelector("small") as HTMLElement).textContent = sub;
+      if (act) { const b = li.querySelector(".ta") as HTMLButtonElement; b.textContent = act.label; b.addEventListener("click", act.fn); }
+      deck.appendChild(li);
+      while (deck.children.length > 3) deck.removeChild(deck.firstChild!);
+      layout();
+      return li;
+    };
+    const morph = (li: HTMLElement, kind: "ok" | "err", title: string, sub: string, act?: { label: string; fn: () => void }) => {
+      li.className = `t ${kind}`;
+      li.querySelector(".ti")!.innerHTML = ICON[kind];
+      li.querySelector("b")!.textContent = title;
+      li.querySelector("small")!.textContent = sub;
+      li.querySelector(".ta")?.remove();
+      if (act) { const b = document.createElement("button"); b.type = "button"; b.className = "ta"; b.textContent = act.label; b.addEventListener("click", act.fn); li.insertBefore(b, li.querySelector(".life")); }
+    };
+    const clearToasts = () => { deck.innerHTML = ""; };
+
+    const go = (n: number, sub?: "fixed" | "mine") => {
+      timers.forEach(clearTimeout); timers = [];
+      clearToasts();
+      root.dataset.scene = String(n);
+      if (sub) root.dataset.sub = sub;
+      $$("[data-dot]").forEach((d) => {
+        const k = Number(d.dataset.dot);
+        d.classList.toggle("on", k === n);
+        d.classList.toggle("past", k < n);
+      });
+      if (n === 2) later(() => toast("err", "Denial loop on CL-2041", "Denied 3 times. Retries stopped.", { label: "Review", fn: () => go(3) }), 2700);
+      if (n === 4 && root.dataset.sub === "fixed") {
+        const t = toast("busy", "Resubmitting CL-2041", "Sending to Crescent Health…");
+        later(() => morph(t, "ok", "CL-2041 resubmitted", "Back in Submission, under Layla A.", { label: "Undo", fn: () => go(3) }), 1300);
+      }
+      if (n === 4 && root.dataset.sub === "mine") toast("ok", "CL-2041 assigned to you", "Agents paused on this claim.", { label: "Hand back", fn: () => go(3) });
+    };
+
+    $("[data-next]").addEventListener("click", () => go(Math.min(4, Number(root.dataset.scene) + 1)));
+    $("[data-prev]").addEventListener("click", () => go(Math.max(1, Number(root.dataset.scene) - 1)));
+    $("[data-approve]").addEventListener("click", () => go(4, "fixed"));
+    $("[data-take]").addEventListener("click", () => go(4, "mine"));
+    $("[data-replay]").addEventListener("click", () => go(1));
+    $$("[data-dot]").forEach((d) => d.addEventListener("click", () => go(Number(d.dataset.dot))));
+    $("[data-reset]").addEventListener("click", () => go(1));
+    go(1);
   });
 </script>
 
 <style>
-  .ac {
+  .ag {
     container-type: inline-size;
-    --ink: #16181d;
-    --ink2: #4d535c;
-    --mute: #8b919a;
-    --line: #ebecee;
-    --soft: #f7f7f8;
-    --acc: #0f7a6a;
-    --acc-soft: #e2f3ef;
-    --red: #cf3f3f;
-    --red-soft: #fcecec;
-    --amber: #b7791f;
-    --blue: #3b5bdb;
+    --ink: #15201e; --ink2: #52615d; --mute: #8a9692; --line: #e7ece9; --fill: #f4f7f5;
+    --acc: #0f7a6a; --acc2: #35b09d; --red: #c8453b; --amber: #c98a1b; --green: #14804a;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    font: 400 13px/1.45 var(--font-sans); color: var(--ink); -webkit-font-smoothing: antialiased;
   }
-  .app {
-    position: relative;
-    display: grid;
-    grid-template-columns: 196px 1fr;
-    min-height: 560px;
-    overflow: hidden;
-    background: #fff;
-    color: var(--ink);
-    font: 13px/1.4 var(--font-sans);
-  }
-  button {
-    font: inherit;
-  }
-  :is(.btn, .x, .reset):focus-visible {
-    outline: 2px solid var(--acc);
-    outline-offset: 2px;
-  }
+  .stage { position: relative; height: 580px; }
+  :global(.ico) { display: block; flex: none; }
+  b { font-weight: 500; } h4 { margin: 0; }
 
-  /* Sidebar */
-  .side {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-    padding: 12px 10px;
-    background: var(--soft);
-    border-right: 1px solid var(--line);
-    color: var(--ink2);
-  }
-  .ws {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    padding: 4px 6px 10px;
-  }
-  .ws > span:nth-child(2) {
-    display: grid;
-    flex: 1;
-    line-height: 1.2;
-  }
-  .ws b {
-    color: var(--ink);
-    font-weight: 600;
-  }
-  .ws small {
-    font-size: 11.5px;
-    color: var(--mute);
-  }
-  .logo {
-    display: grid;
-    place-items: center;
-    width: 26px;
-    height: 26px;
-    border-radius: 7px;
-    background: var(--acc);
-  }
-  .logo i {
-    width: 12px;
-    height: 12px;
-    border: 2.5px solid #fff;
-    border-radius: 50% 50% 50% 0;
-  }
-  .find {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    height: 30px;
-    margin-bottom: 8px;
-    padding: 0 8px;
-    border-radius: 8px;
-    background: #fff;
-    box-shadow: 0 0 0 1px var(--line);
-    color: var(--mute);
-    font-size: 12.5px;
-  }
-  .find kbd {
-    margin-left: auto;
-    font: 11px var(--font-sans);
-    color: var(--mute);
-  }
-  .nav {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .nav li {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    height: 30px;
-    padding: 0 8px;
-    border-radius: 7px;
-  }
-  .nav .on {
-    background: #fff;
-    color: var(--ink);
-    font-weight: 550;
-    box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 0.04);
-  }
-  .nav em {
-    margin-left: auto;
-    font-style: normal;
-    font-size: 11.5px;
-    color: var(--mute);
-  }
-  .nav em.sw-loop {
-    min-width: 18px;
-    padding: 0 5px;
-    border-radius: 999px;
-    background: var(--red);
-    color: #fff;
-    text-align: center;
-    font-weight: 600;
-  }
-  .grp {
-    margin: 14px 8px 4px;
-    font-size: 11.5px;
-    font-weight: 550;
-    color: var(--mute);
-  }
-  .vd {
-    width: 8px;
-    height: 8px;
-    margin: 0 3px;
-    border-radius: 2px;
-  }
-  .vd.r { background: var(--red); }
-  .vd.a { background: #c9c8c3; }
-  .vd.g { background: #c9c8c3; }
-  .me {
-    display: flex;
-    align-items: center;
-    gap: 9px;
-    margin-top: auto;
-    padding: 8px 6px 0;
-  }
-  .me span:last-child {
-    display: grid;
-    line-height: 1.25;
-  }
-  .me b {
-    color: var(--ink);
-    font-weight: 550;
-  }
-  .me small {
-    font-size: 11.5px;
-    color: var(--mute);
-  }
-  .av {
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: #f1e3c8;
-    color: #6b4a10;
-    font-size: 10.5px;
-    font-weight: 650;
-  }
+  /* The card: one component. The picture and words change in place. */
+  .card { position: absolute; left: 50%; top: 16px; translate: -50% 0; width: min(400px, 100%); box-sizing: border-box; border-radius: 26px; padding: 8px 8px 14px; background: #fff; box-shadow: 0 44px 90px -40px rgb(8 40 34 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.7); }
+  .panel { position: relative; height: 246px; border-radius: 19px; overflow: hidden; background: radial-gradient(120% 90% at 20% 0%, #5fd0bd 0%, transparent 60%), linear-gradient(160deg, #35b09d 0%, #0f7a6a 58%, #0a5a4e 100%); }
+  .pg { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; padding: 14px 16px 44px; opacity: 0; transform: scale(0.96) translateY(8px); filter: blur(5px); visibility: hidden; transition: opacity 0.3s, transform 0.35s var(--ease), filter 0.3s, visibility 0s 0.3s; }
+  .ag[data-scene="1"] .pg-1, .ag[data-scene="2"] .pg-2, .ag[data-scene="3"] .pg-3, .ag[data-scene="4"] .pg-4 { opacity: 1; transform: none; filter: none; visibility: visible; transition-delay: 0s; }
+  .mini { width: min(300px, 100%); justify-self: center; box-sizing: border-box; padding: 11px 13px; border-radius: 14px; background: #fff; box-shadow: 0 18px 36px -18px rgb(0 40 34 / 0.6); display: grid; gap: 7px; }
+  .pill { position: absolute; left: 50%; bottom: 11px; translate: -50% 0; display: inline-flex; align-items: center; gap: 5px; padding: 4px 11px; border-radius: 99px; background: #0d1715; color: #fff; font-size: 10.5px; white-space: nowrap; }
 
-  /* Main */
-  .main {
-    min-width: 0;
-    padding: 0 0 18px;
-  }
-  .top {
-    display: flex;
-    align-items: center;
-    height: 46px;
-    padding: 0 20px;
-    border-bottom: 1px solid var(--line);
-  }
-  .crumb {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin: 0;
-    color: var(--mute);
-  }
-  .crumb b {
-    color: var(--ink);
-    font-weight: 550;
-  }
-  .seg {
-    display: inline-flex;
-    margin-left: auto;
-    padding: 2px;
-    border-radius: 8px;
-    background: var(--soft);
-    box-shadow: 0 0 0 1px var(--line);
-    font-size: 12px;
-    color: var(--ink2);
-  }
-  .seg > * {
-    padding: 3px 10px;
-    border-radius: 6px;
-  }
-  .seg b {
-    background: #fff;
-    color: var(--ink);
-    font-weight: 550;
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
-  }
+  /* 1 · pipeline rows fill, then tick off; the last one hits the loop */
+  .arow { display: grid; grid-template-columns: 22px 1fr auto 18px; grid-template-areas: "w n c m" ". t t t"; align-items: center; gap: 2px 8px; position: relative; }
+  .aw { grid-area: w; width: 22px; height: 22px; border-radius: 50%; display: grid; place-items: center; background: #e3f3ef; color: var(--acc); }
+  .arow b { grid-area: n; font-size: 11.5px; } .arow em { grid-area: c; font-style: normal; font-size: 10.5px; color: var(--mute); font-variant-numeric: tabular-nums; }
+  .trk { grid-area: t; height: 4px; border-radius: 4px; background: #e8efec; overflow: hidden; }
+  .trk i { display: block; height: 100%; width: 0; border-radius: 4px; background: linear-gradient(90deg, #7fcf5b, #5fb23a); }
+  .mk { grid-area: m; width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; color: #fff; background: var(--green); opacity: 0; transform: scale(0.4); }
+  .mk.on { opacity: 1; transform: none; }
+  .lp { position: absolute; right: 26px; top: -1px; padding: 1px 7px; border-radius: 99px; background: #fbe9e6; color: var(--red); font-size: 10px; font-weight: 500; opacity: 0; }
+  .ag[data-scene="1"] .arow .trk i { animation: fill 0.55s var(--ease) calc(0.3s + var(--k) * 0.5s) forwards; --to: 100%; }
+  .ag[data-scene="1"] .arow .mk { animation: pop 0.35s var(--ease) calc(0.8s + var(--k) * 0.5s) forwards; }
+  .ag[data-scene="1"] .arow.last .trk i { --to: 38%; animation: fill 0.55s var(--ease) 2.3s forwards, amber 0.3s 2.9s forwards; }
+  .ag[data-scene="1"] .arow.last .mk { animation: none; }
+  .ag[data-scene="1"] .arow.last .lp { animation: fadeUp 0.4s var(--ease) 2.9s forwards; }
+  @keyframes fill { to { width: var(--to); } }
+  @keyframes amber { to { background: var(--amber); } }
+  @keyframes pop { to { opacity: 1; transform: none; } }
+  @keyframes fadeUp { from { transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-  .pipe,
-  .queue {
-    padding: 16px 20px 0;
-  }
-  .h,
-  .qh {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px 12px;
-    margin: 0 0 10px;
-  }
-  .h b,
-  .qh b {
-    font-size: 14px;
-    font-weight: 600;
-  }
-  .h small {
-    margin-left: auto;
-    color: var(--mute);
-    font-size: 12px;
-  }
-  .live {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    color: var(--acc);
-  }
-  .live i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--acc);
-    box-shadow: 0 0 0 3px var(--acc-soft);
-    animation: beat 2s ease-in-out infinite;
-  }
-  @keyframes beat {
-    50% {
-      box-shadow: 0 0 0 5px transparent;
-    }
-  }
-  .stages {
-    list-style: none;
-    display: grid;
-    grid-template-columns: repeat(5, minmax(0, 1fr));
-    margin: 0;
-    padding: 0;
-    border-radius: 12px;
-    box-shadow: 0 0 0 1px var(--line);
-    overflow: hidden;
-  }
-  .stages li {
-    display: grid;
-    gap: 6px;
-    padding: 12px 14px;
-  }
-  .stages li + li {
-    border-left: 1px solid var(--line);
-  }
-  .st-top {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    color: var(--ink2);
-  }
-  .st-ic {
-    display: grid;
-    place-items: center;
-    color: var(--mute);
-  }
-  .st-top :global(.st-arrow) {
-    margin-left: auto;
-    color: #c2c6cc;
-  }
-  .st-c {
-    font-size: 24px;
-    font-weight: 600;
-    letter-spacing: -0.02em;
-  }
-  .st-bar {
-    height: 4px;
-    height: 2px;
-    border-radius: 1px;
-    background: #f0f1f3;
-    overflow: hidden;
-  }
-  .st-bar i {
-    display: block;
-    width: var(--w);
-    height: 100%;
-    border-radius: 1px;
-    background: var(--ink);
-  }
-  .stages small {
-    font-size: 11.5px;
-    color: var(--mute);
-  }
-  .stages .loop {
-    background: #fff;
-  }
-  .ac:not([data-state="loop"]) .stages .loop {
-    background: none;
-  }
-  .stages .loop .st-ic {
-    color: var(--red);
-  }
-  .stages .loop .st-bar i {
-    background: var(--red);
-  }
-  .ac:not([data-state="loop"]) .stages .loop .st-bar i {
-    background: var(--ink);
-  }
-  .flagtxt {
-    color: var(--red);
-    font-weight: 550;
-  }
+  /* 2 · loop attempts arrive one by one */
+  .mh { margin: 0; display: flex; justify-content: space-between; align-items: baseline; font-size: 11.5px; } .mh span { color: var(--mute); font-size: 11px; }
+  .try { display: grid; grid-template-columns: 16px 1fr; gap: 8px; font-size: 11px; line-height: 1.35; opacity: 0; transform: translateY(6px); }
+  .try small, .try i { display: block; } .try small { color: var(--ink); } .try i { font-style: normal; color: var(--red); }
+  .x { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; background: #fbe9e6; color: var(--red); margin-top: 1px; }
+  .halt { margin: 0; display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 9px; background: #fbe9e6; color: var(--red); font-size: 11px; font-weight: 500; opacity: 0; }
+  .ag[data-scene="2"] .try { animation: fadeUp 0.45s var(--ease) calc(0.3s + var(--k) * 0.65s) forwards; }
+  .ag[data-scene="2"] .halt { animation: fadeUp 0.45s var(--ease) 2.4s forwards; }
 
-  .qh .sort {
-    display: inline-flex;
-    align-items: center;
-    gap: 4px;
-    margin-left: auto;
-    font-size: 12px;
-    color: var(--mute);
-  }
-  .tbl {
-    border-radius: 12px;
-    box-shadow: 0 0 0 1px var(--line);
-    overflow: hidden;
-  }
-  .row {
-    display: grid;
-    grid-template-columns: 52px minmax(0, 1.3fr) minmax(0, 1.2fr) 74px 86px;
-    align-items: center;
-    gap: 12px;
-    min-height: 44px;
-    padding: 6px 14px;
-  }
-  .row + .row {
-    border-top: 1px solid var(--line);
-  }
-  .row.head {
-    min-height: 32px;
-    background: #fff;
-    font-size: 11.5px;
-    font-weight: 550;
-    color: var(--mute);
-  }
-  .r {
-    justify-self: end;
-    text-align: right;
-  }
-  .score {
-    display: grid;
-    place-items: center;
-    width: 30px;
-    height: 24px;
-    border-radius: 6px;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    font-weight: 500;
-    color: var(--ink2);
-  }
-  .cl {
-    display: grid;
-    min-width: 0;
-  }
-  .cl b {
-    font-weight: 550;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-  .cl small,
-  .why small {
-    color: var(--mute);
-    font-size: 12px;
-  }
-  .why small {
-    color: var(--ink2);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    display: block;
-  }
-  .due {
-    color: var(--ink2);
-    font-variant-numeric: tabular-nums;
-  }
-  .due.hot {
-    color: var(--ink);
-    font-weight: 600;
-  }
-  .tag {
-    display: inline-flex;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-style: normal;
-    font-size: 11.5px;
-    font-weight: 550;
-  }
-  .tag {
-    gap: 6px;
-    align-items: center;
-    padding: 0;
-    background: none;
-    color: var(--ink2);
-  }
-  .tag::before {
-    content: "";
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: currentColor;
-  }
-  .tag.red { color: var(--red); }
-  .tag.green { color: var(--acc); }
-  .tag.blue { color: var(--blue); }
-  .alert {
-    position: relative;
-    background: #fff;
-  }
-  .alert::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: 10px;
-    bottom: 10px;
-    width: 2px;
-    border-radius: 2px;
-    background: var(--red);
-  }
-  .alert.ok::before {
-    background: var(--acc);
-  }
-  .alert.mine::before {
-    background: var(--ink);
-  }
-  .loopsc { color: var(--red); }
-  .oksc { color: var(--acc); }
-  .minesc { color: var(--ink); font-size: 10.5px; }
-  .sw-fixed,
-  .sw-mine {
-    display: none !important;
-  }
-  .ac[data-state="fixed"] .sw-fixed,
-  .ac[data-state="mine"] .sw-mine {
-    display: grid !important;
-    animation: in 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .ac:not([data-state="loop"]) .sw-loop {
-    display: none !important;
-  }
-  @keyframes in {
-    from {
-      opacity: 0;
-      transform: translateY(-4px);
-    }
-  }
-  .btn {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    height: 28px;
-    padding: 0 12px;
-    border: 0;
-    border-radius: 8px;
-    font-weight: 550;
-    font-size: 12.5px;
-    white-space: nowrap;
-    cursor: pointer;
-  }
-  .btn.dark {
-    background: var(--ink);
-    color: #fff;
-  }
-  .btn.ghost {
-    background: #fff;
-    color: var(--ink);
-    box-shadow: 0 0 0 1px var(--line), 0 1px 2px rgb(0 0 0 / 0.04);
-  }
+  /* 3 · the fix, with its confidence */
+  .cf { padding: 1px 8px; border-radius: 99px; background: #fbf1da; color: #8a5d0b; font-size: 10.5px; font-weight: 500; }
+  .fixtx { margin: 0; font-size: 12px; line-height: 1.45; color: var(--ink2); } .fixtx b { color: var(--ink); }
+  .fbar { height: 5px; border-radius: 5px; background: #e8efec; overflow: hidden; } .fbar i { display: block; width: 0; height: 100%; border-radius: 5px; background: linear-gradient(90deg, var(--acc2), var(--acc)); }
+  .fnote { margin: 0; display: flex; align-items: center; gap: 6px; color: var(--mute); font-size: 11px; }
+  .ag[data-scene="3"] .fbar i { animation: fill 0.9s var(--ease) 0.4s forwards; --to: 64%; }
 
-  /* Detail panel */
-  .scrim {
-    position: absolute;
-    inset: 0;
-    background: rgb(16 18 24 / 0.12);
-  }
-  .sheet {
-    position: absolute;
-    top: 0;
-    right: 0;
-    bottom: 0;
-    width: min(380px, 92%);
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    padding: 16px 18px;
-    background: #fff;
-    box-shadow: -1px 0 0 var(--line), -24px 0 48px -24px rgb(0 0 0 / 0.25);
-    animation: slide 0.4s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .sheet[hidden],
-  .scrim[hidden] {
-    display: none;
-  }
-  @keyframes slide {
-    from {
-      transform: translateX(24px);
-      opacity: 0;
-    }
-  }
-  .s-head {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding-bottom: 12px;
-    border-bottom: 1px solid var(--line);
-  }
-  .s-head div {
-    display: grid;
-    flex: 1;
-  }
-  .s-head small {
-    color: var(--mute);
-  }
-  .s-head b {
-    font-size: 15px;
-    font-weight: 600;
-  }
-  .x {
-    display: grid;
-    place-items: center;
-    width: 28px;
-    height: 28px;
-    border: 0;
-    border-radius: 7px;
-    background: var(--soft);
-    color: var(--ink2);
-    cursor: pointer;
-  }
-  .s-lbl {
-    display: flex;
-    align-items: center;
-    margin: 4px 0 0;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--mute);
-  }
-  .tries {
-    list-style: none;
-    margin: 0;
-    padding: 0 0 0 14px;
-    border-left: 1.5px solid var(--line);
-    display: grid;
-    gap: 10px;
-    color: var(--ink2);
-  }
-  .tries li {
-    position: relative;
-  }
-  .tries li::before {
-    content: "";
-    position: absolute;
-    left: -19px;
-    top: 5px;
-    width: 8px;
-    height: 8px;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: inset 0 0 0 2px var(--red);
-  }
-  .tries b {
-    color: var(--ink);
-    font-weight: 550;
-  }
-  .den {
-    display: block;
-    margin-top: 2px;
-    font-size: 12px;
-    color: var(--red);
-  }
-  .fix {
-    padding: 12px;
-    border-radius: 12px;
-    background: var(--soft);
-    box-shadow: 0 0 0 1px var(--line);
-  }
-  .fix p:not(.s-lbl) {
-    margin: 6px 0 10px;
-  }
-  .conf {
-    margin-left: auto;
-    color: var(--amber);
-  }
-  .bar {
-    display: block;
-    height: 4px;
-    border-radius: 2px;
-    background: #ececee;
-  }
-  .bar i {
-    display: block;
-    width: 64%;
-    height: 100%;
-    border-radius: 2px;
-    background: var(--amber);
-  }
-  .s-acts {
-    display: grid;
-    gap: 8px;
-  }
-  .s-acts .btn {
-    height: 34px;
-  }
-  .s-note {
-    display: flex;
-    gap: 6px;
-    margin: auto 0 0;
-    font-size: 11.5px;
-    color: var(--mute);
-  }
-  .reset {
-    display: none;
-  }
+  /* 4 · the outcome */
+  .pg-4 .mini { grid-area: 1 / 1; }
+  .step { display: grid; grid-template-columns: 16px 1fr; gap: 8px; align-items: start; opacity: 0; transform: translateY(6px); } .step b { font-size: 11.5px; display: block; } .step small { color: var(--mute); font-size: 10.5px; }
+  .step .mk { grid-area: auto; opacity: 1; transform: none; margin-top: 1px; }
+  .ag[data-scene="4"] .step { animation: fadeUp 0.45s var(--ease) calc(0.3s + var(--k) * 0.45s) forwards; }
+  .ag[data-sub="fixed"] .o-mine, .ag[data-sub="mine"] .o-fixed { display: none; }
 
-  @container (max-width: 760px) {
-    .app {
-      grid-template-columns: 1fr;
-    }
-    .side {
-      display: none;
-    }
-    .stages {
-      grid-template-columns: repeat(5, minmax(96px, 1fr));
-      overflow-x: auto;
-      scrollbar-width: none;
-    }
-    .h small {
-      display: none;
-    }
-    .row {
-      grid-template-columns: 36px minmax(0, 1fr) auto;
-    }
-    .row > .why,
-    .row > .r.tabular-nums,
-    .row.head > :nth-child(3),
-    .row.head > :nth-child(4) {
-      display: none;
-    }
-    .pipe,
-    .queue {
-      padding: 14px 14px 0;
-    }
-    .top {
-      padding: 0 14px;
-    }
-    .crumb > :global(:not(b)) {
-      display: none;
-    }
-    .seg > :first-child {
-      display: none;
-    }
-    .qh .sort {
-      display: none;
-    }
+  /* Words, in place */
+  .copy { position: relative; display: grid; padding: 18px 14px 4px; min-height: 104px; }
+  .cb { grid-area: 1 / 1; opacity: 0; transform: translateY(6px); visibility: hidden; transition: opacity 0.25s, transform 0.3s var(--ease), visibility 0s 0.25s; }
+  .ag[data-scene="1"] .c-1, .ag[data-scene="2"] .c-2, .ag[data-scene="3"] .c-3, .ag[data-scene="4"] .c-4 { opacity: 1; transform: none; visibility: visible; transition-delay: 0s; }
+  .cb h4 { font-size: 17px; font-weight: 500; letter-spacing: -0.01em; }
+  .cb p { margin: 6px 0 0; color: var(--ink2); font-size: 13px; line-height: 1.5; }
+
+  .foot { display: grid; grid-template-columns: auto 1fr auto; min-width: 0; align-items: center; padding: 14px 6px 0 6px; }
+  .dots { display: inline-flex; gap: 5px; justify-self: center; } .dots button { all: unset; box-sizing: border-box; padding: 6px 2px; cursor: pointer; }
+  .dots i { display: block; width: 6px; height: 6px; border-radius: 50%; background: #d6dedb; transition: width 0.3s var(--ease), background 0.3s; }
+  .dots .past i { background: #9bb8b1; } .dots .on i { width: 18px; border-radius: 6px; background: var(--acc); }
+  .solid, .ghost { white-space: nowrap; font: inherit; font-size: 13px; font-weight: 500; border: 0; border-radius: 11px; padding: 10px 16px; cursor: pointer; transition: transform 0.2s, background 0.2s; }
+  .solid { background: #0d8bf0; background: var(--acc); color: #fff; box-shadow: 0 8px 18px -10px rgb(15 122 106 / 0.8); } .solid:hover { background: #0b6a5c; }
+  .ghost { background: #fff; color: var(--ink); box-shadow: 0 0 0 1px var(--line), 0 2px 6px -3px rgb(0 0 0 / 0.1); } .ghost:hover { background: var(--fill); }
+  .prev { justify-self: start; } .ag[data-scene="1"] .prev { visibility: hidden; }
+  .rt { justify-self: end; display: grid; } .rt > * { grid-area: 1 / 1; justify-self: end; opacity: 0; visibility: hidden; transition: opacity 0.25s; }
+  .r-3 { display: inline-flex; gap: 8px; }
+  .ag[data-scene="1"] .r-12, .ag[data-scene="2"] .r-12, .ag[data-scene="3"] .r-3, .ag[data-scene="4"] .r-4 { opacity: 1; visibility: visible; }
+  .ag[data-scene="1"] .r-12 { animation: nudge 2.4s ease-in-out 3.6s infinite; }
+  @keyframes nudge { 40%, 60% { transform: translateX(3px); } }
+
+  /* The toast deck (reference two): newest in front, fanned out on hover. */
+  .toasts { position: absolute; left: 50%; bottom: 8px; translate: -50% 0; width: min(380px, 100%); height: 74px; margin: 0; padding: 0; list-style: none; }
+  .toasts:hover { z-index: 5; }
+  .toasts :global(.t) { --i: 0; position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 11px; box-sizing: border-box; min-height: 58px; padding: 10px 12px 10px 12px; border-radius: 16px; background: rgb(255 255 255 / 0.96); backdrop-filter: blur(14px); box-shadow: 0 24px 40px -20px rgb(8 40 34 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.8);
+    transform-origin: 50% 100%; transform: translateY(calc(var(--i) * -9px)) scale(calc(1 - var(--i) * 0.05)); opacity: calc(1 - var(--i) * 0.22); z-index: calc(10 - var(--i)); transition: transform 0.45s var(--ease), opacity 0.3s; animation: tin 0.5s var(--ease) both; }
+  .toasts :global(.t:nth-last-child(n + 4)) { display: none; }
+  @keyframes tin { from { opacity: 0; transform: translateY(16px) scale(0.96); } }
+  .toasts:hover :global(.t) { transform: translateY(calc(var(--i) * -68px)); opacity: 1; }
+  .toasts :global(.ti) { width: 28px; height: 28px; border-radius: 50%; display: grid; place-items: center; flex: none; }
+  .toasts :global(.t.ok .ti) { background: #e3f4ea; color: var(--green); } .toasts :global(.t.err .ti) { background: #fbe9e6; color: var(--red); } .toasts :global(.t.busy .ti) { background: #e3f3ef; color: var(--acc); } .toasts :global(.t.busy .ti svg) { animation: spin 0.8s linear infinite; }
+  @keyframes spin { to { rotate: 360deg; } }
+  .toasts :global(.tt) { flex: 1; min-width: 0; display: grid; } .toasts :global(.tt b) { font-size: 13px; font-weight: 500; } .toasts :global(.tt small) { display: block; color: var(--ink2); font-size: 12px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .toasts :global(.ta) { font: inherit; font-size: 12px; font-weight: 500; border: 0; border-radius: 8px; padding: 6px 11px; cursor: pointer; background: #eef3f1; color: var(--ink); } .toasts :global(.ta:hover) { background: #e1eae7; }
+  .toasts :global(.life) { position: absolute; left: 14px; right: 14px; bottom: 0; height: 2px; border-radius: 2px; background: currentColor; opacity: 0.35; transform-origin: 0 50%; }
+  .toasts :global(.t.busy .life) { color: var(--acc); animation: life 1.3s linear forwards; } .toasts :global(.t.ok .life) { color: var(--green); } .toasts :global(.t.err .life) { color: var(--red); }
+  @keyframes life { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+
+  @container (max-width: 480px) {
+    .stage { height: 640px; }
+    .panel { height: 246px; }
+    .copy { min-height: 118px; }
+    .cb h4 { font-size: 16px; }
+    .toasts { bottom: 58px; }
+    .dots { position: absolute; width: 1px; height: 1px; overflow: hidden; opacity: 0; pointer-events: none; }
+    .foot { gap: 8px; padding-inline: 4px; }
+    .solid, .ghost { padding: 10px 12px; }
+    .r-3 { gap: 6px; }
+    .card { padding: 6px 6px 12px; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .live i,
-    .sheet {
-      animation: none;
-    }
-  }
+  @media (prefers-reduced-motion: reduce) { .t, .try, .step { animation: none !important; opacity: 1; transform: none; } .trk i, .fbar i { animation: none !important; width: 70%; } }
 </style>
