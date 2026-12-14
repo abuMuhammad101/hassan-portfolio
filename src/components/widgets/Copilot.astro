@@ -696,8 +696,8 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
   .cp {
     --paper: #fffefb;
     --ivory: #f1efe9;
-    --hair: rgb(22 22 26 / 0.09);
-    --soft: 0 1px 2px rgb(22 22 26 / 0.04), 0 12px 32px -14px rgb(22 22 26 / 0.18);
+    --hair: rgb(22 22 26 / 0.08);
+    --soft: 0 1px 1px rgb(22 22 26 / 0.02), 0 10px 28px -18px rgb(22 22 26 / 0.16);
   }
   .tablet { background: #19191b; box-shadow: inset 0 0 0 1.5px #38383a, 0 30px 60px -30px rgb(0 0 0 / 0.4); }
   .app { transition: filter 0.5s var(--ease); }
@@ -729,46 +729,46 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
 
   /* Card (the steps) */
   .card {
-    width: min(480px, 100%);
+    width: min(420px, 100%);
     margin: auto 0;
     color: var(--ink);
     transition: opacity 0.35s var(--ease), transform 0.45s var(--ease);
   }
   .cp:is([data-step="idle"], [data-step="listen"]) .card { opacity: 0; transform: translateY(10px); pointer-events: none; position: absolute; }
-  .steps { list-style: none; display: flex; gap: 6px; width: 120px; margin: 0 auto 26px; padding: 0; font-size: 0; }
-  .steps li { flex: 1; height: 2px; border-radius: 2px; background: var(--hair); transition: background 0.3s; }
+  .steps { list-style: none; display: flex; gap: 5px; width: 84px; margin: 0 auto 30px; padding: 0; font-size: 0; }
+  .steps li { flex: 1; height: 1px; border-radius: 2px; background: var(--hair); transition: background 0.3s; }
   .cp[data-step="patient"] [data-d="patient"],
   .cp[data-step="device"] :is([data-d="patient"], [data-d="device"]),
   .cp:is([data-step="details"], [data-step="edit"], [data-step="details-set"]) :is([data-d="patient"], [data-d="device"], [data-d="details"]),
   .cp:is([data-step="ready"], [data-step="done"]) .steps li { background: var(--ink); }
-  .stage { display: none; gap: 18px; grid-template-columns: minmax(0, 1fr); }
+  .stage { display: none; gap: 22px; grid-template-columns: minmax(0, 1fr); }
   .cp[data-step="patient"] .st-patient,
   .cp[data-step="device"] .st-device,
   .cp:is([data-step="details"], [data-step="edit"], [data-step="details-set"]) .st-details,
   .cp[data-step="ready"] .st-ready,
   .cp[data-step="done"] .st-done { display: grid; animation: rise 0.45s var(--ease); }
   @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
-  .ask { margin: 0; font-size: 24px; font-weight: 400; line-height: 1.25; letter-spacing: -0.025em; text-align: center; text-wrap: balance; }
+  .ask { margin: 0; font-size: 20px; font-weight: 400; line-height: 1.35; letter-spacing: -0.02em; color: var(--ink); text-align: center; text-wrap: balance; }
 
-  .row { display: flex; align-items: center; gap: 14px; padding: 15px 18px; border-radius: 22px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), var(--soft); }
+  .row { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), var(--soft); }
   .row > span:not(.ti, .radar, .tick, .ok-dot) { display: grid; flex: 1; min-width: 0; }
-  .row strong { font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
-  .row small { color: var(--mute); font-size: 12.5px; }
-  .st-patient .row, .found-it .st-device .row { box-shadow: 0 0 0 1px rgb(22 22 26 / 0.55), var(--soft); }
-  .ti { display: grid; place-items: center; flex: none; width: 30px; height: 30px; border-radius: 50%; background: var(--ivory); color: var(--ink); }
-  .ti.big { width: 40px; height: 40px; }
-  .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
-  .acts button, .undo { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 44px; padding: 0 24px; border: 0; border-radius: 999px; font: inherit; font-weight: 500; letter-spacing: -0.005em; cursor: pointer; transition: transform 0.2s var(--ease), background 0.2s; }
+  .row strong { font-size: 13.5px; font-weight: 500; letter-spacing: -0.005em; }
+  .row small { color: var(--mute); font-size: 12px; font-weight: 400; }
+  .st-patient .row, .found-it .st-device .row { box-shadow: 0 0 0 1px rgb(22 22 26 / 0.4), var(--soft); }
+  .ti { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ivory); color: var(--ink); }
+  .ti.big { width: 34px; height: 34px; }
+  .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
+  .acts button, .undo { display: inline-flex; align-items: center; justify-content: center; gap: 7px; height: 36px; padding: 0 18px; font-size: 13px; border: 0; border-radius: 999px; font: inherit; font-weight: 500; letter-spacing: -0.005em; cursor: pointer; transition: transform 0.2s var(--ease), background 0.2s; }
   .acts button:active { transform: scale(0.97); }
   .solid { background: var(--ink); color: var(--paper); }
   .solid:hover { background: #000; }
   .ghost, .undo { background: var(--paper); color: var(--ink); box-shadow: 0 0 0 1px var(--hair); }
   .ghost:hover, .undo:hover { background: var(--ivory); }
-  .undo { height: 30px; padding: 0 12px; font-size: 12px; }
+  .undo { height: 28px; padding: 0 11px; font-size: 12px; }
   .acts button:focus-visible, .undo:focus-visible, .need:focus-visible, .ok:focus-visible, .round:focus-visible, .mic:focus-visible, .c-btn:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
 
   /* Device search */
-  .radar { position: relative; display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 50%; background: var(--ivory); color: var(--ink); }
+  .radar { position: relative; display: grid; place-items: center; flex: none; width: 32px; height: 32px; border-radius: 50%; background: var(--ivory); color: var(--ink); }
   .radar i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgb(22 22 26 / 0.35); animation: ping 1.8s ease-out infinite; }
   .radar i + i { animation-delay: 0.9s; }
   @keyframes ping { from { transform: scale(0.9); opacity: 0.8; } to { transform: scale(1.7); opacity: 0; } }
@@ -782,29 +782,29 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
   .found-it .searching { display: none; }
 
   /* Details */
-  .fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 0; }
-  .fields > * { display: grid; gap: 4px; padding: 13px 14px; border-radius: 18px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair); text-align: left; }
-  .fields dt { font-size: 10.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--mute); }
-  .fields dd { margin: 0; font-weight: 500; font-size: 14.5px; }
-  .need { position: relative; border: 0; font: inherit; color: var(--ink); cursor: pointer; box-shadow: 0 0 0 1px rgb(22 22 26 / 0.55), var(--soft) !important; }
-  .need :global(svg) { position: absolute; top: 12px; right: 12px; opacity: 0.55; }
+  .fields { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin: 0; }
+  .fields > * { display: grid; gap: 4px; padding: 11px 12px; border-radius: 14px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair); text-align: left; }
+  .fields dt { font-size: 9.5px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+  .fields dd { margin: 0; font-weight: 400; font-size: 13.5px; }
+  .need { position: relative; border: 0; font: inherit; color: var(--ink); cursor: pointer; box-shadow: 0 0 0 1px rgb(22 22 26 / 0.4) !important; }
+  .need :global(svg) { position: absolute; top: 10px; right: 10px; opacity: 0.45; }
   .cp[data-height="set"] .need { box-shadow: 0 0 0 1px var(--hair) !important; }
   .h-set { display: none !important; }
   .cp[data-height="set"] .h-set { display: revert !important; }
   .cp[data-height="set"] .acts.h-set { display: flex !important; }
   .cp[data-height="set"] .h-empty { display: none !important; }
-  .capsule { display: none; align-items: center; gap: 10px; padding: 8px 8px 8px 20px; border-radius: 999px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), var(--soft); }
+  .capsule { display: none; align-items: center; gap: 10px; padding: 5px 5px 5px 18px; border-radius: 999px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair); }
   .cp[data-step="edit"] .capsule { display: flex; animation: rise 0.35s var(--ease); }
   .num { display: inline-flex; align-items: baseline; gap: 3px; }
-  .num b { font-size: 20px; font-weight: 500; }
+  .num b { font-size: 17px; font-weight: 400; }
   .num small, .cm { color: var(--mute); }
   .cm { margin-left: auto; font-size: 12px; }
-  .ok { display: grid; place-items: center; width: 36px; height: 36px; border: 0; border-radius: 50%; background: var(--ink); color: var(--paper); cursor: pointer; }
+  .ok { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--ink); color: var(--paper); cursor: pointer; }
 
   .exit { display: grid; gap: 8px; justify-items: center; text-align: center; }
   .exit[hidden] { display: none; }
   .card:has(.exit:not([hidden])) .stage { display: none !important; }
-  .exit strong { font-size: 24px; font-weight: 400; letter-spacing: -0.025em; }
+  .exit strong { font-size: 20px; font-weight: 400; letter-spacing: -0.02em; }
   .exit p { margin: 0 0 8px; color: var(--mute); }
 
   /* Handoff: the host is back and the copilot is a short note. */
@@ -812,13 +812,13 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
   .cp[data-step="done"] .steps { display: none; }
 
   /* Composer (idle and done) and dock (steps) */
-  .hint { display: none; align-items: center; gap: 7px; padding: 8px 14px; border-radius: 999px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), var(--soft); font-size: 12.5px; color: var(--mute); white-space: nowrap; }
+  .hint { display: none; align-items: center; gap: 7px; padding: 6px 12px; border-radius: 999px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair); font-size: 12px; color: var(--mute); white-space: nowrap; }
   .hint b { font-weight: 500; color: var(--ink); }
   .cp[data-step="idle"] .hint { display: inline-flex; animation: rise 0.45s var(--ease); }
-  .bar { display: flex; align-items: center; gap: 8px; width: min(560px, 100%); height: 60px; padding: 8px; border-radius: 999px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), var(--soft); transition: opacity 0.3s; }
-  .round { display: grid; place-items: center; flex: none; width: 42px; height: 42px; border: 0; border-radius: 50%; background: transparent; color: var(--ink2); cursor: pointer; }
+  .bar { display: flex; align-items: center; gap: 6px; width: min(480px, 100%); height: 50px; padding: 6px; border-radius: 999px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), var(--soft); transition: opacity 0.3s; }
+  .round { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border: 0; border-radius: 50%; background: transparent; color: var(--mute); cursor: pointer; }
   .round:hover { background: var(--ivory); }
-  .mic { display: grid; place-items: center; flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: var(--ink); color: var(--paper); cursor: pointer; transition: transform 0.2s; }
+  .mic { display: grid; place-items: center; flex: none; width: 38px; height: 38px; border: 0; border-radius: 50%; background: var(--ink); color: var(--paper); cursor: pointer; transition: transform 0.2s; }
   .mic:active { transform: scale(0.94); }
   .i-back { display: none; }
   .cp:not([data-step="idle"], [data-step="done"]) .i-plus { display: none; }
@@ -826,8 +826,8 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
   .cp:is([data-step="idle"], [data-step="done"]) [data-close] { display: none; }
   .said { position: relative; flex: 1; min-width: 0; height: 100%; }
   .said > * { position: absolute; inset: 0 6px; display: flex; align-items: center; white-space: nowrap; overflow: hidden; transition: opacity 0.3s; }
-  .ph-text { color: var(--mute); font-size: 14.5px; }
-  .live { opacity: 0; font-weight: 400; color: var(--ink2); }
+  .ph-text { color: var(--mute); font-size: 13.5px; }
+  .live { opacity: 0; font-weight: 400; font-size: 13.5px; color: var(--ink2); }
   .live > span { overflow: hidden; text-overflow: ellipsis; }
   .cp:not([data-step="idle"]) .ph-text { opacity: 0; }
   .cp:not([data-step="idle"]) .live { opacity: 1; }
@@ -838,24 +838,30 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
   /* Call screen: Delphi's layout, in ink and ivory */
   .call { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: space-between; padding: 22px 24px 26px; }
   .cp[data-step="listen"] .call { display: flex; animation: rise 0.45s var(--ease); }
-  .timer { display: inline-flex; align-items: center; gap: 8px; padding: 7px 14px; border-radius: 999px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair); font-size: 12px; font-variant-numeric: tabular-nums; color: var(--ink2); }
-  .mid { display: grid; justify-items: center; gap: 14px; margin-top: -12px; }
-  .orb { position: relative; display: grid; place-items: center; width: 132px; height: 132px; margin-bottom: 6px; }
-  .orb i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgb(22 22 26 / 0.22); animation: halo 2.4s ease-out infinite; }
+  .timer { display: inline-flex; align-items: center; gap: 8px; padding: 5px 12px; border-radius: 999px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair); font-size: 11.5px; font-variant-numeric: tabular-nums; color: var(--ink2); }
+  .mid { display: grid; justify-items: center; gap: 12px; margin-top: -12px; }
+  .orb { position: relative; display: grid; place-items: center; width: 96px; height: 96px; margin-bottom: 10px; }
+  .orb i { position: absolute; inset: 0; border-radius: 50%; border: 1px solid rgb(22 22 26 / 0.16); animation: halo 2.4s ease-out infinite; }
   .orb i + i { animation-delay: 1.2s; }
   @keyframes halo { from { transform: scale(0.84); opacity: 0.9; } to { transform: scale(1.5); opacity: 0; } }
-  .core { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; color: #fff; background: radial-gradient(circle at 34% 28%, #55555c, #16161a 70%); box-shadow: 0 0 0 7px rgb(22 22 26 / 0.06), 0 0 0 8px var(--hair), 0 22px 40px -18px rgb(22 22 26 / 0.55); }
-  .mid h5 { margin: 0; font-size: 26px; font-weight: 400; letter-spacing: -0.025em; }
-  .state { display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px; background: var(--ivory); color: var(--ink2); font-size: 12.5px; }
+  .core { display: grid; place-items: center; width: 100%; height: 100%; border-radius: 50%; color: #fff; background: radial-gradient(circle at 34% 28%, #55555c, #16161a 70%); box-shadow: 0 0 0 6px rgb(22 22 26 / 0.04), 0 18px 32px -20px rgb(22 22 26 / 0.5); }
+  .mid h5 { margin: 0; font-size: 19px; font-weight: 400; letter-spacing: -0.02em; }
+  .state { display: inline-flex; align-items: center; gap: 8px; padding: 4px 11px; border-radius: 999px; background: var(--ivory); color: var(--mute); font-size: 11.5px; }
   .wave { display: inline-flex; align-items: center; gap: 2px; height: 12px; }
   .wave i { width: 2px; height: calc(var(--h) * 12px); border-radius: 2px; background: var(--ink); transform-origin: center; animation: wv 0.9s ease-in-out infinite alternate; animation-delay: calc(var(--k) * -0.11s); }
   @keyframes wv { from { transform: scaleY(0.25); } }
-  .cap { display: flex; align-items: center; justify-content: center; min-height: 26px; max-width: 420px; margin: 4px 0 0; font-size: 17px; letter-spacing: -0.01em; color: var(--ink2); text-align: center; }
+  .cap { display: flex; align-items: center; justify-content: center; min-height: 26px; max-width: 380px; margin: 6px 0 0; font-size: 15px; letter-spacing: -0.01em; color: var(--ink2); text-align: center; }
   .caret { width: 1.5px; height: 16px; margin-left: 2px; background: var(--ink); animation: blink 1s steps(2) infinite; }
   @keyframes blink { 50% { opacity: 0; } }
   .ctl { display: flex; gap: 14px; }
-  .c-btn { display: grid; place-items: center; width: 54px; height: 54px; border: 0; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), var(--soft); color: var(--ink); cursor: pointer; }
-  .c-btn.end { background: var(--ink); color: var(--paper); box-shadow: var(--soft); }
+  .c-btn { display: grid; place-items: center; width: 46px; height: 46px; border: 0; border-radius: 50%; background: var(--paper); box-shadow: 0 0 0 1px var(--hair); color: var(--ink); cursor: pointer; }
+  .c-btn.end { background: var(--ink); color: var(--paper); box-shadow: none; }
+
+  /* Underlay: lighter weights */
+  .cp h3, .cp h4, .brand, .sum b, .head h3 { font-weight: 500; }
+  .cp h4 { font-size: 20px; }
+  .cp strong { font-weight: 500; }
+  .tablet { padding: 10px; }
 
   /* Narrow: the tablet loses its list and its bezel. */
   @container (max-width: 700px) {
@@ -869,15 +875,15 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
     .sched li { gap: 12px; padding: 10px 12px; }
     .sched em { display: none; }
     .co { padding: 0 14px; }
-    .ask, .exit strong { font-size: 21px; }
+    .ask, .exit strong { font-size: 18px; }
     .fields { grid-template-columns: 1fr 1fr; }
     .row { padding: 13px 14px; }
     .row small { font-size: 11.5px; }
-    .acts button { flex: 1 1 auto; padding: 0 16px; font-size: 13px; white-space: nowrap; height: 42px; }
+    .acts { flex-wrap: nowrap; }
+    .acts button { flex: 1 1 0; padding: 0 12px; font-size: 12.5px; white-space: nowrap; }
     .hint { white-space: normal; text-align: center; }
     .cp .st-done .undo { font-size: 0; gap: 0; }
-    .mid h5 { font-size: 22px; }
-    .orb { width: 112px; height: 112px; }
+    .orb { width: 88px; height: 88px; }
   }
   @media (prefers-reduced-motion: reduce) {
     .wave i, .radar i, .caret, .orb i { animation: none; }
