@@ -5,14 +5,15 @@ order: 4
 meta:
   - { label: Role, value: Product designer }
   - { label: Platform, value: Web }
-  - { label: Scope, value: "Control room, agent pipeline, copilot" }
+  - { label: Scope, value: "Agent pipeline, denial loop, human handover" }
   - { label: Domain, value: "GCC healthcare billing" }
 ndaRecreated: true
 widget: agent-console
-widgetIntro: "One claim, from the pipeline to a person. Watch it get denied three times, stop, and ask for a decision, then approve the fix or take it over. Every step is a card, and every card is yours to click."
+widgetIntro: "One claim, from the pipeline to a person. It is denied three times, the agents stop, and a person decides: approve the suggested fix, or take the claim over. Use the dots, or press play."
 stats:
   - { value: "5", unit: agents, label: "Intake, coding, eligibility, submission and denial follow-up" }
-  - { value: "1", unit: screen, label: Where a person sees all of it and steps in }
+  - { value: "3", unit: denials, label: "The most the agents retry before a person is asked" }
+  - { value: "1", unit: decision, label: "Approve the fix, or take the claim. Both are logged under a name" }
 problem:
   - Behind the product, a chain of five agents takes each claim from the visit to the payer and back. They work fast and around the clock. The billing team is still the one that answers for every claim.
   - An agent system that works is easy to build. One that can be read is harder. When a claim is denied, the agents retry. When it is denied again, they retry again. Left alone, one claim can bounce between an agent and a payer for days, and nobody sees it until the money is late.
@@ -21,30 +22,32 @@ constraints:
   - Every design decision had to hold up against a detailed technical design of the agent pipeline.
   - Payer rules, prior authorisation windows and appeal deadlines are fixed.
   - People stay accountable for every claim the agents touch.
-decisionsIntro: Four decisions shaped the console.
+  - The agent can suggest. Only a person can send.
+decisionsIntro: Four decisions, in the order a claim meets them.
 decisions:
   - title: Show the pipeline, not a chat
-    body: "The agents' work is laid out as stages a claim moves through, with counts at each stage. Anyone can see where work is piling up without asking a bot."
-  - title: Say it once, then ask
-    body: Events reach a person as a short stack of toasts, newest in front, each with one action such as Review, Undo or Hand back. A denial loop is a single message with a way forward, not a notification to hunt for.
+    body: "The agents' work is laid out as stages a claim moves through, with a count at each one. Anyone can see where work is piling up without asking a bot, and the stage that is struggling changes colour before anyone has to look for it."
   - title: Stop the loop and hand it over
-    body: "When a claim keeps bouncing between the agents and the payer, the console stops it, raises it as a denial loop, and lists what was tried and why each attempt failed. The person arrives to a short story rather than a log."
+    body: "When a claim keeps bouncing between the agents and the payer, the console stops it and says so: three attempts, what each one sent, why each was denied, and that retries are paused. The person arrives to a short story, not a log."
   - title: Show the confidence, keep the decision
-    body: "The agent suggests a fix and says how sure it is. Sixty-four per cent is shown as sixty-four per cent. One approval resubmits it under the person's name and the time, it can be undone, and a person can take the claim instead, which pauses the agents on it until it is handed back."
+    body: "The agent suggests a fix and says how sure it is. Sixty-four per cent is shown as sixty-four per cent, not hidden behind a green tick. One approval resubmits the claim under the person's name and the time. A person can also take the claim instead, which pauses the agents on it until it is handed back."
+  - title: Say it once, with the way out
+    body: "Events reach a person as a short stack of toasts, newest in front, each carrying one action: Review, Undo or Hand back. A denial loop is one message with a next step, not a notification to hunt for. Anything sent can be undone from the same place it was announced."
 states:
   - { icon: pause-circle, name: Agent stuck, note: A stage stops moving and says why }
   - { icon: arrows-clockwise, name: Denial loop, note: Raised to a person with what was tried }
   - { icon: gauge, name: Low confidence, note: The agent's certainty is shown, not hidden }
-  - { icon: hand, name: Human override, note: Logged under the person's name }
-  - { icon: hourglass-medium, name: Window closing, note: Authorisations near their deadline rise to the top }
+  - { icon: hand, name: Human override, note: Agents pause and the action is logged under the person's name }
+  - { icon: arrow-u-up-left, name: Undone, note: A resubmitted claim can be pulled back to the fix }
 evidence:
   - Each component traces back to a part of the pipeline's technical design.
-  - The denial loop gets its own alert instead of hiding in a list.
+  - The denial loop gets its own message instead of hiding in a list of failures.
   - Every toast carries the action that answers it, and approving a fix can be undone.
-  - This is a re-creation with a stand-in brand, payers and codes. The figures are sample data, and nothing is sent without a person approving it.
-  - I do not have outcome numbers for this work.
+  - This is a re-creation with a stand-in brand, payers and codes. The claim, the amounts and the 64% are sample data, and nothing is sent without a person approving it.
+  - I do not have outcome numbers for this work. The measures below are what I would track.
 measures:
   - Time to resolve a denied claim
   - Share of claims that needed a person
   - First-pass approval rate
-next: Let teams tune when the system hands over, per payer, as trust in each agent grows.
+  - How often a suggested fix is approved, edited or rejected
+next: Let teams tune when the system hands over, per payer, as trust in each agent grows. Then test the suggested-fix card with billers, because how they read "64%" decides whether they trust it.
