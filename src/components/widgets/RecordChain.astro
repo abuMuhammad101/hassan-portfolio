@@ -74,8 +74,8 @@ import Icon from "../Icon.astro";
           <div class="banner b-pending" role="status">
             <span class="bi warn"><Icon name="clock" size={15} /></span>
             <div>
-              <b>Plan of care needs physician certification</b>
-              <p>Dr. A. Rahman has not signed it yet. Daily notes stay locked.</p>
+              <b>Plan of care needs certification</b>
+              <p>Daily notes stay locked.</p>
             </div>
             <button type="button" class="act" data-cert>Request certification<Icon name="caret-right" size={12} weight="bold" /></button>
           </div>
@@ -83,7 +83,7 @@ import Icon from "../Icon.astro";
             <span class="bi warn"><Icon name="hourglass-medium" size={15} /></span>
             <div>
               <b>Waiting on Dr. A. Rahman</b>
-              <p>Sent just now. This updates when it is signed.</p>
+              <p>Sent just now.</p>
             </div>
             
           </div>
@@ -91,7 +91,7 @@ import Icon from "../Icon.astro";
             <span class="bi ok"><Icon name="check" size={15} /></span>
             <div>
               <b>Plan of care certified</b>
-              <p>12 visits, 3× a week, until 1 April. Daily notes are open.</p>
+              <p>12 visits until 1 April.</p>
             </div>
             <button type="button" class="act" data-start><span class="when-done">Start visit 1</span><span class="when-draft">Continue visit 1</span><Icon name="caret-right" size={12} weight="bold" /></button>
           </div>
@@ -99,7 +99,7 @@ import Icon from "../Icon.astro";
             <span class="bi ok"><Icon name="check" size={15} /></span>
             <div>
               <b>Visit 1 signed</b>
-              <p>Linked to the certified plan. Visit 2 of 12 is next.</p>
+              <p>Linked to the certified plan.</p>
             </div>
           </div>
 
@@ -472,11 +472,11 @@ import Icon from "../Icon.astro";
   .head p { margin: 1px 0 0; color: var(--mute); }
 
   /* Banner: the one next action */
-  .banner { align-items: center; gap: 12px; padding: 12px 14px; margin-bottom: 18px; border-radius: var(--r); background: var(--fill); }
-  .banner > div { flex: 1; min-width: 0; }
-  .banner b { font-size: 13.5px; }
-  .banner p { margin: 1px 0 0; color: var(--mute); }
-  .bi { flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 1px var(--line2); }
+  .banner { align-items: center; gap: 10px; padding: 7px 14px 7px 8px; margin-bottom: 18px; border-radius: 999px; background: #fafaf9; box-shadow: 0 0 0 1px var(--line2); }
+  .banner > div { flex: 1; min-width: 0; display: flex; align-items: baseline; gap: 10px; white-space: nowrap; overflow: hidden; }
+  .banner b { font-size: 13.5px; font-weight: 500; flex: none; }
+  .banner p { margin: 0; color: var(--mute); overflow: hidden; text-overflow: ellipsis; }
+  .bi { flex: none; display: grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; background: var(--bg); box-shadow: 0 0 0 1px var(--line); }
   .bi.warn { color: #c27a1a; }
   .bi.ok { color: #2f8a57; }
   .dark { flex: none; border: 0; cursor: pointer; font: inherit; font-weight: 500; padding: 8px 15px; border-radius: 999px; background: var(--acc); color: #fff; white-space: nowrap; transition: background 0.2s; }
@@ -620,9 +620,9 @@ import Icon from "../Icon.astro";
     .st button { gap: 5px; padding: 5px 3px; font-size: 12px; }
     .n { width: 15px; height: 15px; font-size: 9px; }
     .view { padding: 14px 14px 64px; }
-    .banner { flex-wrap: wrap; align-items: flex-start; }
-    .banner > div { flex-basis: calc(100% - 40px); }
-    .act { margin-left: 40px; }
+    .banner { flex-wrap: wrap; border-radius: 16px; padding: 8px 12px 8px 8px; row-gap: 2px; }
+    .banner > div { flex: 1 1 calc(100% - 44px); flex-direction: column; gap: 0; white-space: normal; }
+    .act { margin-left: 36px; padding-top: 0; }
     .tabs { gap: 16px; overflow-x: auto; white-space: nowrap; }
     .grid, .ngrid { grid-template-columns: minmax(0, 1fr); gap: 14px; }
     .row { flex-wrap: wrap; row-gap: 2px; }
