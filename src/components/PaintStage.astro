@@ -1,0 +1,49 @@
+---
+/* A painted backdrop for isolated product UI. Same artwork across case studies;
+   `tone` shifts the colour wash so each case keeps its own feel. */
+interface Props {
+  tone?: "warm" | "cool" | "teal";
+  pad?: string;
+}
+const { tone = "warm", pad = "clamp(14px, 4vw, 44px)" } = Astro.props;
+---
+
+<div class="paint-stage" data-tone={tone} style={`--pad:${pad}`}>
+  <div class="art" aria-hidden="true"></div>
+  <div class="veil" aria-hidden="true"></div>
+  <div class="content"><slot /></div>
+</div>
+
+<style>
+  .paint-stage {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 22px;
+    padding: var(--pad);
+    background: #e9e6e0;
+    --wash: 255 214 170;
+    --wash-a: 0.22;
+  }
+  .paint-stage[data-tone="cool"] { --wash: 190 210 245; --wash-a: 0.2; }
+  .paint-stage[data-tone="teal"] { --wash: 120 205 230; --wash-a: 0.3; }
+  .art {
+    position: absolute;
+    inset: -4%;
+    z-index: -2;
+    background: url("/art/painting-sm.webp") center / cover no-repeat;
+    animation: drift 40s ease-in-out infinite alternate;
+  }
+  @media (min-width: 900px) { .art { background-image: url("/art/painting.webp"); } }
+  .veil {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(90% 70% at 50% 40%, transparent 40%, rgb(40 50 70 / 0.12) 100%),
+      linear-gradient(180deg, rgb(var(--wash) / var(--wash-a)), rgb(var(--wash) / 0) 70%);
+  }
+  .content { position: relative; }
+  @keyframes drift { from { transform: scale(1.04) translate3d(-1%, 0, 0); } to { transform: scale(1.1) translate3d(1.2%, -1%, 0); } }
+  @media (prefers-reduced-motion: reduce) { .art { animation: none; } }
+</style>

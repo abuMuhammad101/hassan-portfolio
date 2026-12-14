@@ -12,56 +12,13 @@
      labels, collapsible panels.
    Colour is kept to ink and grey, with one indigo accent for the current step and the primary
    actions. Green and amber appear only as status dots. */
-import BrowserFrame from "../BrowserFrame.astro";
+import PaintStage from "../PaintStage.astro";
 import Icon from "../Icon.astro";
 ---
 
 <div class="tc" data-chain data-state="pending" data-view="chain">
-  <div class="stage">
-  <svg class="paint" viewBox="0 0 1200 760" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">
-    <defs>
-      <filter id="wc" x="-10%" y="-10%" width="120%" height="120%">
-        <feTurbulence type="fractalNoise" baseFrequency="0.011 0.02" numOctaves="4" seed="7" result="n" />
-        <feDisplacementMap in="SourceGraphic" in2="n" scale="46" xChannelSelector="R" yChannelSelector="G" result="d" />
-        <feGaussianBlur in="d" stdDeviation="1.4" />
-      </filter>
-      <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" seed="3" /><feColorMatrix values="0 0 0 0 .35  0 0 0 0 .32  0 0 0 0 .3  0 0 0 .5 0" /></filter>
-      <linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#cfd9f2" /><stop offset=".55" stop-color="#f3e4d6" /><stop offset="1" stop-color="#f8ecd9" /></linearGradient>
-    </defs>
-    <rect width="1200" height="760" fill="url(#sk)" />
-    <g filter="url(#wc)">
-      <ellipse cx="900" cy="150" rx="190" ry="90" fill="#f7c9a8" opacity=".55" />
-      <path d="M-60 430 C160 330 300 400 470 350 S800 300 1000 360 S1180 330 1280 380 V800 H-60Z" fill="#9db4d9" opacity=".75" />
-      <path d="M-60 500 C140 430 330 520 520 470 S850 410 1020 470 S1180 460 1280 480 V800 H-60Z" fill="#7f9ccc" opacity=".8" />
-      <path d="M-60 580 C180 520 330 600 560 560 S900 520 1060 570 S1200 560 1280 580 V800 H-60Z" fill="#6c8c6f" opacity=".85" />
-      <path d="M-60 650 C200 610 400 680 640 640 S980 610 1280 660 V800 H-60Z" fill="#c9a85e" opacity=".8" />
-      <path d="M-60 720 C250 690 520 740 800 710 S1100 700 1280 730 V800 H-60Z" fill="#8a5a43" opacity=".75" />
-    </g>
-    <rect width="1200" height="760" filter="url(#grain)" opacity=".16" />
-  </svg>
-  <BrowserFrame label="Re-created therapy case record">
+  <PaintStage tone="warm">
     <div class="app">
-      <aside class="side" aria-hidden="true">
-        <div class="ws"><i class="mark">N</i><span><b>Northside Care</b><small>Strand</small></span><Icon name="caret-up-down" size={13} /></div>
-        <nav>
-          <span><Icon name="house" size={16} />Today</span>
-          <span><Icon name="calendar-blank" size={16} />Schedule</span>
-          <span><Icon name="tray" size={16} />Inbox<em>6</em></span>
-        </nav>
-        <p class="group">Caseload</p>
-        <nav>
-          <span class="on"><Icon name="users" size={16} />Patients</span>
-          <span class="sub">Arthur Bell</span>
-          <span class="sub">Rosa Lind</span>
-          <span class="sub">Omar Haddad</span>
-        </nav>
-        <p class="group">Admin</p>
-        <nav>
-          <span><Icon name="currency-circle-dollar" size={16} />Billing</span>
-          <span><Icon name="seal-check" size={16} />Certifications</span>
-        </nav>
-        <div class="me"><span class="av">KR</span><span><b>Kira Ross</b><small>Physical therapist</small></span></div>
-      </aside>
 
       <section class="main">
         <!-- Step bar: the whole chain at a glance, and a way to move through it -->
@@ -277,8 +234,7 @@ import Icon from "../Icon.astro";
         <button type="button" class="reset" data-reset><Icon name="arrow-counter-clockwise" size={12} />Reset</button>
       </section>
     </div>
-  </BrowserFrame>
-  </div>
+  </PaintStage>
 </div>
 
 <script>
@@ -432,7 +388,12 @@ import Icon from "../Icon.astro";
     width: 100%;
     height: 660px;
     display: grid;
-    grid-template-columns: 188px minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr);
+    max-width: 880px;
+    margin: 0 auto;
+    border-radius: 18px;
+    overflow: hidden;
+    box-shadow: 0 40px 80px -34px rgb(20 30 50 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.6), 0 0 0 1px var(--line);
     background: var(--bg);
     color: var(--ink);
     font: 400 13px/1.5 var(--font-sans);
@@ -454,6 +415,10 @@ import Icon from "../Icon.astro";
   .view-note { display: none; }
   .tc[data-view="note"] .view-chain { display: none; }
   .tc[data-view="note"] .view-note { display: block; }
+  .view-chain, .view-note { animation: swap 0.42s cubic-bezier(0.22, 1, 0.36, 1); }
+  .banner { animation: swap 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
+  .tc[data-state] .node .stat { animation: swap 0.35s cubic-bezier(0.22, 1, 0.36, 1); }
+  @keyframes swap { from { opacity: 0; transform: scale(0.985) translateY(4px); filter: blur(3px); } }
 
   /* Sidebar */
   .side { display: flex; flex-direction: column; gap: 2px; padding: 12px 10px; border-right: 1px solid var(--line); background: #fafaf9; min-height: 0; }
@@ -663,8 +628,7 @@ import Icon from "../Icon.astro";
 
   @container (max-width: 760px) {
     .app { grid-template-columns: minmax(0, 1fr); font-size: 12.5px; height: 640px; }
-    .side { display: none; }
-    .bar { padding: 8px 14px; gap: 6px; flex-wrap: wrap; }
+      .bar { padding: 8px 14px; gap: 6px; flex-wrap: wrap; }
     .acts { margin-left: 0; width: 100%; justify-content: flex-end; }
     .st + .st { margin-left: 6px; }
     .st + .st::before { display: none; }
@@ -686,11 +650,6 @@ import Icon from "../Icon.astro";
   @media (prefers-reduced-motion: reduce) {
     .nudge .card, .draft, .signed-row, .toast, .tc[data-state="sent"] .pin, .tc[data-state="sent"] .st-poc .n { animation: none; }
   }
-
-  /* Painted stage */
-  .stage { position: relative; padding: 32px; border-radius: 22px; overflow: hidden; background: #e9ddd0; }
-  .stage > :global(.browser) { position: relative; z-index: 1; }
-  .paint { position: absolute; inset: 0; width: 100%; height: 100%; }
 
   /* Publish-style modal */
   .scrim { position: absolute; inset: 0; z-index: 8; display: grid; place-items: center; background: rgb(26 26 24 / 0.28); backdrop-filter: blur(2px); animation: fade 0.2s ease; }
@@ -728,5 +687,5 @@ import Icon from "../Icon.astro";
   .sw.on::after { transform: translateX(14px); }
   .modal footer { display: flex; align-items: center; gap: 8px; margin-top: 16px; }
   .modal footer .sp { flex: 1; }
-  @container (max-width: 700px) { .stage { padding: 12px; border-radius: 16px; } .modal { padding: 14px; } .modal header { margin-bottom: 10px; } .modal header p, .tg small, .addrow, .lab.also { display: none; } .lab { margin: 8px 0 5px; } .tg { margin-top: 10px; } .tg li { padding: 8px 0; } .modal footer { margin-top: 12px; } }
+  @container (max-width: 700px) { .modal { padding: 14px; } .modal header { margin-bottom: 10px; } .modal header p, .tg small, .addrow, .lab.also { display: none; } .lab { margin: 8px 0 5px; } .tg { margin-top: 10px; } .tg li { padding: 8px 0; } .modal footer { margin-top: 12px; } }
 </style>

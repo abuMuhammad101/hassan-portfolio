@@ -5,6 +5,7 @@
    only for what's missing, the clinician confirms every step, and the
    result lands in the chart behind it. */
 import Icon from "../Icon.astro";
+import PaintStage from "../PaintStage.astro";
 
 const patients = [
   { i: "AB", n: "Arthur Bell", d: "PT · Room 214", s: "9:00", k: "now" },
@@ -23,6 +24,7 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
 ---
 
 <div class="cp" data-copilot data-step="idle">
+  <PaintStage tone="teal">
   <button type="button" hidden data-reset-cp aria-hidden="true" tabindex="-1"></button>
   <div class="tablet" role="group" aria-label="Re-created tablet app with a voice copilot">
     <div class="screen">
@@ -210,6 +212,7 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
       </div>
     </div>
   </div>
+  </PaintStage>
 </div>
 
 <script>
@@ -959,4 +962,10 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
     .wave i, .radar i, .caret, .orb i { animation: none; }
     .app, .screen::after, .card { transition: none; }
   }
+
+  /* Isolated on the painted stage: no device bezel, the screen floats. */
+  .tablet { padding: 0; background: none; box-shadow: none; max-width: 940px; border-radius: 0; }
+  .screen { border-radius: 22px; box-shadow: 0 40px 80px -34px rgb(10 30 60 / 0.6), 0 0 0 1px rgb(255 255 255 / 0.55); }
+  .screen::after { background: radial-gradient(120% 55% at 50% -6%, rgb(255 255 255 / 0.28), transparent 62%), linear-gradient(180deg, rgb(24 190 200 / 0.78) 0%, rgb(43 139 234 / 0.62) 38%, rgb(105 174 242 / 0.5) 64%, rgb(240 247 255 / 0.9) 92%, #fff 100%), url("/art/painting-sm.webp") center / cover; }
+  .cp:not([data-step="idle"], [data-step="done"]) .screen::after { opacity: 1; }
 </style>
