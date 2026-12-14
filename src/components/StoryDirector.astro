@@ -84,8 +84,8 @@ const { chapters, reset = "", accent = "#2f4bd8", who = "Hassan", address = "", 
 <script>
   type Step = { click?: string; point?: string; run?: string; tab?: boolean; settle?: number };
   type Chapter = { title: string; steps: Step[] };
-  const MOVE = 600;
-  const HOLD = 1500;
+  const MOVE = 720;
+  const HOLD = 2000;
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
   document.querySelectorAll<HTMLElement>("[data-sd]").forEach((root) => {
@@ -223,7 +223,7 @@ const { chapters, reset = "", accent = "#2f4bd8", who = "Hassan", address = "", 
           if (my !== run) return;
           if (st.click || st.tab) await tap(el);
           if (st.tab) markTabs(i);
-          await wait(200);
+          await wait(280);
         }
         await wait(HOLD);
         light(null);

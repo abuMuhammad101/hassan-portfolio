@@ -1,0 +1,16 @@
+---
+/* MingCute icons (Apache-2.0), rounded line and solid pairs, inlined at build time.
+   Used for the case-study widgets, where icons take the case's accent. */
+import data from "@iconify-json/mingcute/icons.json";
+
+interface Props {
+  name: string;
+  v?: "line" | "fill";
+  size?: number;
+  class?: string;
+}
+const { name, v = "line", size = 20, class: className = "" } = Astro.props;
+const icon = (data.icons as Record<string, { body: string }>)[`${name}-${v}`] ?? (data.icons as Record<string, { body: string }>)[`${name}-line`];
+---
+
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width={size} height={size} fill="none" aria-hidden="true" focusable="false" class:list={["ico", className]} set:html={icon?.body} />

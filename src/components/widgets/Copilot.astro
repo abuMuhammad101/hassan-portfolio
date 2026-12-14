@@ -5,7 +5,7 @@
    Scenes: 1 command bar, 2 listening, 3 patient, 4 device, 5 details,
    6 height, 7 ready then saved. 8 is the no-match empty state.
    The clinician confirms every step; the copilot asks only for what's missing. */
-import Icon from "../Icon.astro";
+import Ico from "../Ico.astro";
 import PaintStage from "../PaintStage.astro";
 
 const bars = Array.from({ length: 5 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7)) * 0.7);
@@ -19,13 +19,13 @@ const bars = Array.from({ length: 5 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7
       <!-- 1 · The command bar -->
       <section class="sc sc-1" aria-label="Ask the copilot">
         <div class="stack">
-          <p class="hint"><Icon name="sparkle" size={14} weight="fill" />Try <b>“Start a breathing test for Arthur”</b></p>
+          <p class="hint"><Ico name="sparkles" v="fill" size={14} />Try <b>“Start a breathing test for Arthur”</b></p>
           <div class="bar">
-            <span class="well"><Icon name="magnifying-glass" size={18} weight="bold" /></span>
+            <span class="well"><Ico name="search" v="line" size={18} /></span>
             <span class="chip-k">Ask</span>
             <span class="ph-text">Ask Strand anything</span>
             <span class="kbdbadge">⌘/</span>
-            <button type="button" class="mic" data-act="1" aria-label="Talk to the copilot"><Icon name="microphone" size={20} weight="fill" /></button>
+            <button type="button" class="mic" data-act="1" aria-label="Talk to the copilot"><Ico name="mic" v="fill" size={20} /></button>
           </div>
           <div class="kbds"><span><kbd>esc</kbd>close</span><span><kbd>↑</kbd><kbd>↓</kbd>navigate</span><span><kbd>↵</kbd>confirm</span></div>
         </div>
@@ -34,7 +34,7 @@ const bars = Array.from({ length: 5 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7
       <!-- 2 · Listening -->
       <section class="sc sc-2" aria-label="Listening">
         <div class="card listen">
-          <div class="orb"><i></i><i></i><span class="core"><Icon name="sparkle" size={30} weight="fill" /></span></div>
+          <div class="orb"><i></i><i></i><span class="core"><Ico name="sparkles" v="fill" size={30} /></span></div>
           <span class="state">Listening<span class="wave">{bars.map((h, k) => <i style={`--h:${h.toFixed(2)};--k:${k}`}></i>)}</span></span>
           <p class="said"><span data-said></span><i class="caret"></i></p>
         </div>
@@ -48,7 +48,7 @@ const bars = Array.from({ length: 5 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7
             <div class="pc-top">
               <b class="av pc">AB</b>
               <span class="pc-id"><strong>Arthur Bell</strong><small>78 · Male · Room 214</small></span>
-              <span class="pc-match"><Icon name="check" size={12} weight="bold" />Best match</span>
+              <span class="pc-match"><Ico name="check" v="line" size={12} />Best match</span>
             </div>
             <dl class="pc-facts">
               <div><dt>Discipline</dt><dd>PT</dd></div>
@@ -56,7 +56,7 @@ const bars = Array.from({ length: 5 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7
               <div><dt>Today</dt><dd>Visit 9:00</dd></div>
               <div><dt>Last test</dt><dd>1.84 L</dd></div>
             </dl>
-            <p class="pc-note"><Icon name="wind" size={15} weight="bold" />A breathing test will be added to his chart</p>
+            <p class="pc-note"><Ico name="wind" v="line" size={15} />A breathing test will be added to his chart</p>
           </div>
           <div class="acts"><button type="button" class="ghost" data-to="8">Someone else</button><button type="button" class="solid" data-act="3">Yes, that's him</button></div>
         </div>
@@ -67,9 +67,9 @@ const bars = Array.from({ length: 5 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7
         <div class="stack">
           <p class="ask"><span class="s-a">Looking for the spirometer nearby…</span><span class="s-b">Spirometer found</span></p>
           <div class="card row dev">
-            <span class="radar"><i></i><i></i><span class="well"><Icon name="bluetooth" size={20} weight="bold" /></span></span>
+            <span class="radar"><i></i><i></i><span class="well"><Ico name="bluetooth" v="line" size={20} /></span></span>
             <span class="rt"><strong>Spirometer SN-4471</strong><small class="s-a">Hold it close to the tablet</small><small class="s-b">Connected · battery 82%</small></span>
-            <span class="tick"><Icon name="check" size={14} weight="bold" /></span>
+            <span class="tick"><Ico name="check" v="line" size={14} /></span>
           </div>
           <div class="acts"><button type="button" class="solid" data-act="4">Continue</button></div>
         </div>
@@ -83,7 +83,7 @@ const bars = Array.from({ length: 5 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7
             <div><dt>Sex</dt><dd>Male</dd></div>
             <div><dt>Born</dt><dd>12 Apr 1948</dd></div>
             <div><dt>Weight</dt><dd>74 kg</dd></div>
-            <button type="button" class="need" data-act="5"><dt>Height</dt><dd>Missing</dd><Icon name="pencil-simple" size={14} weight="bold" /></button>
+            <button type="button" class="need" data-act="5"><dt>Height</dt><dd>Missing</dd><Ico name="pencil" v="line" size={14} /></button>
           </dl>
         </div>
       </section>
@@ -91,13 +91,13 @@ const bars = Array.from({ length: 5 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7
       <!-- 6 · Say it, or nudge it -->
       <section class="sc sc-6" aria-label="Height">
         <div class="card hgt">
-          <p class="voice"><span class="vi"><Icon name="waveform" size={14} weight="bold" /></span>“His height is five six”</p>
+          <p class="voice"><span class="vi"><Ico name="audio-waveform" v="line" size={14} /></span>“His height is five six”</p>
           <div class="slider"><span class="fill"><b data-ftin>5 ft 6 in</b><i class="grip"></i></span><span class="rest">6 ft 10 in</span></div>
           <div class="lbls"><span>His height</span><span>Tallest</span></div>
           <div class="step-row">
-            <button type="button" class="rb" data-dec aria-label="Shorter"><Icon name="minus" size={20} weight="bold" /></button>
+            <button type="button" class="rb" data-dec aria-label="Shorter"><svg class="ico" viewBox="0 0 24 24" width="20" height="20" fill="none" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg></button>
             <b class="big" data-cm>168 cm</b>
-            <button type="button" class="rb" data-inc aria-label="Taller"><Icon name="plus" size={20} weight="bold" /></button>
+            <button type="button" class="rb" data-inc aria-label="Taller"><Ico name="add" v="line" size={20} /></button>
           </div>
           <button type="button" class="cta" data-act="6">Confirm height</button>
         </div>
@@ -108,30 +108,30 @@ const bars = Array.from({ length: 5 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7
         <div class="stack">
           <p class="ask"><span class="s-a">Ready when Arthur is.</span><span class="s-b">Saved to Arthur's chart.</span></p>
           <div class="card row">
-            <span class="well lg"><Icon name="wind" size={22} weight="bold" class="w-a" /><Icon name="check" size={22} weight="bold" class="w-b" /></span>
+            <span class="well lg"><Ico name="wind" v="line" size={22} class="w-a" /><Ico name="check" v="line" size={22} class="w-b" /></span>
             <span class="rt">
               <strong class="s-a">Breathe in fully, then blow hard and fast</strong><small class="s-a">Until the device beeps · 3 tries, the best one counts</small>
               <strong class="s-b">FEV1 1.92 L · FVC 2.61 L</strong><small class="s-b">Up from 1.84 L · every step can be undone</small>
             </span>
           </div>
-          <div class="acts a-a"><button type="button" class="solid" data-act="7"><Icon name="play" size={14} weight="fill" />Start test</button></div>
+          <div class="acts a-a"><button type="button" class="solid" data-act="7"><Ico name="play" v="fill" size={14} />Start test</button></div>
         </div>
       </section>
 
       <!-- 8 · No match -->
       <section class="sc sc-8" aria-label="No patients found">
         <div class="card nm">
-          <div class="avs"><b class="av">AB</b><b class="av">RL</b><b class="av">OH</b><span class="plus"><Icon name="plus" size={14} weight="bold" /></span></div>
+          <div class="avs"><b class="av">AB</b><b class="av">RL</b><b class="av">OH</b><span class="plus"><Ico name="add" v="line" size={14} /></span></div>
           <strong>No patients found</strong>
           <p>Your search “Anneleise” did not match any patients.<br />Please try again or <u>add a new patient</u>.</p>
-          <div class="acts"><button type="button" class="ghost" data-to="3">Clear search</button><button type="button" class="ghost" data-to="3"><Icon name="plus" size={14} weight="bold" />Add patient</button></div>
+          <div class="acts"><button type="button" class="ghost" data-to="3">Clear search</button><button type="button" class="ghost" data-to="3"><Ico name="add" v="line" size={14} />Add patient</button></div>
         </div>
       </section>
     </div>
 
     <nav class="dots" aria-label="Story steps">
       {[1, 2, 3, 4, 5, 6, 7].map((n) => <button type="button" data-dot={n} aria-label={`Step ${n}`}><i></i></button>)}
-      <button type="button" class="rs" data-reset aria-label="Replay"><Icon name="arrow-counter-clockwise" size={14} weight="bold" /></button>
+      <button type="button" class="rs" data-reset aria-label="Replay"><Ico name="refresh-1" v="line" size={14} /></button>
     </nav>
   </PaintStage>
 </div>
@@ -166,7 +166,7 @@ const bars = Array.from({ length: 5 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7
         [...LINE].forEach((_, i) => timers.push(window.setTimeout(() => (said.textContent = LINE.slice(0, i + 1)), 250 + i * 30)));
         timers.push(window.setTimeout(() => go(3), 250 + LINE.length * 30 + 450));
       }
-      if (n === 4) timers.push(window.setTimeout(() => (root.dataset.sub = "b"), 1100));
+      if (n === 4) timers.push(window.setTimeout(() => (root.dataset.sub = "b"), 1300));
       if (n === 6) {
         cm = 150; paint();
         for (let k = 1; k <= 18; k++) timers.push(window.setTimeout(() => { cm = 150 + k; paint(); }, 350 + k * 28));
@@ -204,18 +204,19 @@ const bars = Array.from({ length: 5 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7
 
   /* Scenes: one on stage; the next enters as the last leaves, in place. */
   .sc { position: absolute; inset: 0; display: grid; place-items: center; opacity: 0; visibility: hidden; transform: scale(0.96) translateY(10px); filter: blur(6px); pointer-events: none;
-    transition: opacity 0.2s ease, transform 0.2s ease, filter 0.2s ease, visibility 0s 0.2s; }
+    transition: opacity 0.26s ease, transform 0.26s ease, filter 0.26s ease, visibility 0s 0.26s; }
   .cp[data-scene="1"] .sc-1, .cp[data-scene="2"] .sc-2, .cp[data-scene="3"] .sc-3, .cp[data-scene="4"] .sc-4, .cp[data-scene="5"] .sc-5, .cp[data-scene="6"] .sc-6, .cp[data-scene="7"] .sc-7, .cp[data-scene="8"] .sc-8 {
     opacity: 1; visibility: visible; transform: none; filter: none; pointer-events: auto;
-    transition: opacity 0.38s var(--ease) 0.08s, transform 0.38s var(--ease) 0.08s, filter 0.38s var(--ease) 0.08s, visibility 0s 0.08s; }
+    transition: opacity 0.5s var(--ease) 0.14s, transform 0.5s var(--ease) 0.14s, filter 0.5s var(--ease) 0.14s, visibility 0s 0.14s; }
 
   .stack { display: grid; gap: 14px; width: min(var(--w), 100%); justify-items: center; }
   .stack > .card, .stack > .bar { width: 100%; box-sizing: border-box; }
   .card { background: #fdfcfa; border-radius: 22px; box-shadow: 0 40px 80px -34px rgb(10 30 60 / 0.55), 0 0 0 1px rgb(255 255 255 / 0.6); }
+  :global(.ico) { display: block; flex: none; }
   strong { font-weight: 500; } b { font-weight: 500; }
   small { display: block; color: var(--mute); font-size: 12.5px; }
   .ask { margin: 0; font-size: 21px; line-height: 1.25; font-weight: 500; letter-spacing: -0.012em; color: #fff; text-align: center; text-shadow: 0 1px 18px rgb(10 40 90 / 0.45); }
-  .well { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: var(--fill); color: var(--ink); box-shadow: inset 0 0 0 1px var(--hair); flex: none; }
+  .well { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #e6f2fd; color: var(--blue); box-shadow: inset 0 0 0 1px rgb(43 139 234 / 0.18); flex: none; }
   .well.lg { width: 52px; height: 52px; position: relative; }
   .av { width: 40px; height: 40px; border-radius: 50%; display: grid; place-items: center; background: #efede8; color: var(--ink2); font: 500 12px/1 var(--font-sans); flex: none; }
   .acts { display: flex; gap: 10px; justify-content: center; }
