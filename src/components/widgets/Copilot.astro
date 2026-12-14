@@ -7,11 +7,11 @@
 import Icon from "../Icon.astro";
 
 const patients = [
-  { i: "AB", n: "Arthur Bell", d: "PT · Room 214", s: "Visit 9:00", tone: "a" },
-  { i: "RL", n: "Rosa Lind", d: "OT · Room 118", s: "Eval due", tone: "b" },
-  { i: "OH", n: "Omar Haddad", d: "RT · Room 302", s: "4 of 12", tone: "c" },
-  { i: "MK", n: "Mei Kato", d: "PT · Room 207", s: "Discharge", tone: "d" },
-  { i: "JS", n: "Jonah Sterne", d: "ST · Room 121", s: "Re-eval", tone: "a" },
+  { i: "AB", n: "Arthur Bell", d: "PT · Room 214", s: "9:00", k: "now" },
+  { i: "RL", n: "Rosa Lind", d: "OT · Room 118", s: "Eval due", k: "due" },
+  { i: "OH", n: "Omar Haddad", d: "RT · Room 302", s: "4 of 12", k: "prog" },
+  { i: "MK", n: "Mei Kato", d: "PT · Room 207", s: "Discharge", k: "plain" },
+  { i: "JS", n: "Jonah Sterne", d: "ST · Room 121", s: "Re-eval", k: "due" },
 ];
 const today = [
   ["9:00", "Arthur Bell", "PT session · 45 min", "now"],
@@ -35,15 +35,16 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
             <span class="brand"><i class="mark"></i>Strand</span>
             <span class="av xs warm">KR</span>
           </div>
-          <h4>Patients</h4>
+          <h4>Patients <small>5</small></h4>
           <div class="search"><Icon name="magnifying-glass" size={14} /><span>Search patients</span></div>
           <div class="seg"><span class="on">My list</span><span>Unit</span><span>All</span></div>
+          <p class="grp">Today</p>
           <ul class="plist">
             {patients.map((p, k) => (
               <li class:list={[{ arthur: k === 0 }]}>
-                <b class:list={["av", p.tone]}>{p.i}</b>
-                <span><strong>{p.n}</strong><small>{p.d}</small></span>
-                <em>{p.s}</em>
+                <b class="av">{p.i}</b>
+                <span class="nm"><strong>{p.n}</strong><small>{p.d}</small></span>
+                <em class={`m ${p.k}`}>{p.s}</em>
               </li>
             ))}
           </ul>
@@ -161,7 +162,7 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
 
         <!-- Listening: a call screen, one orb, one status, two controls. -->
         <div class="call" aria-hidden="true">
-          <span class="timer"><Icon name="phone" size={12} weight="fill" /><span data-timer>0:00</span></span>
+          <span class="timer"><Icon name="waveform" size={13} weight="bold" /><span data-timer>0:00</span></span>
           <div class="mid">
             <div class="orb"><i></i><i></i><span class="core"><Icon name="sparkle" size={34} weight="fill" /></span></div>
             <h5>Strand Copilot</h5>
@@ -170,7 +171,7 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
           </div>
           <div class="ctl">
             <button type="button" class="c-btn" tabindex="-1" aria-label="Microphone on"><Icon name="microphone" size={18} /></button>
-            <button type="button" class="c-btn end" data-close aria-label="End"><Icon name="phone-disconnect" size={18} weight="fill" /></button>
+            <button type="button" class="c-btn end" data-close aria-label="Stop listening"><Icon name="stop" size={16} weight="fill" /></button>
           </div>
         </div>
       </div>
@@ -313,101 +314,32 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
   .side {
     display: flex;
     flex-direction: column;
-    padding: 10px 14px 0;
+    padding: 12px 12px 0;
     background: #fff;
     border-right: 1px solid var(--line);
   }
-  .side-h {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 2px 4px 10px;
-  }
-  .brand {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    font-weight: 650;
-    font-size: 14px;
-    letter-spacing: -0.01em;
-  }
-  .mark {
-    width: 18px;
-    height: 18px;
-    border-radius: 5px;
-    background: linear-gradient(140deg, #4a4a50, #16161a 70%);
-    box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
-  }
-  h4 {
-    margin: 4px 4px 10px;
-    font-size: 22px;
-    font-weight: 650;
-    letter-spacing: -0.02em;
-  }
-  .search {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    height: 32px;
-    padding: 0 10px;
-    border-radius: 9px;
-    background: #f2f2f0;
-    color: var(--mute);
-  }
-  .seg {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    margin: 10px 0 6px;
-    padding: 2px;
-    border-radius: 8px;
-    background: #f2f2f0;
-    font-size: 12px;
-    font-weight: 500;
-    text-align: center;
-    color: var(--ink2);
-  }
-  .seg span {
-    padding: 4px 0;
-    border-radius: 6px;
-  }
-  .seg .on {
-    background: #fff;
-    color: var(--ink);
-    box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
-  }
-  .plist {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-  .plist li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 9px 8px;
-    border-radius: 10px;
-    transition: background 0.35s;
-  }
-  .plist li + li {
-    margin-top: 1px;
-  }
-  .plist span {
-    display: grid;
-    flex: 1;
-    min-width: 0;
-  }
-  .plist strong {
-    font-weight: 550;
-  }
-  .plist small,
-  .plist em {
-    font-size: 11.5px;
-    color: var(--mute);
-    font-style: normal;
-  }
-  .cp:not([data-step="idle"], [data-step="listen"]) .plist .arthur {
-    background: var(--brand-soft);
-  }
+  .side-h { display: flex; align-items: center; justify-content: space-between; padding: 2px 6px 14px; }
+  .brand { display: flex; align-items: center; gap: 7px; font-weight: 500; font-size: 13.5px; letter-spacing: -0.01em; }
+  .mark { width: 16px; height: 16px; border-radius: 5px; background: linear-gradient(140deg, #4a4a50, #16161a 70%); }
+  h4 { display: flex; align-items: baseline; gap: 8px; margin: 4px 6px 14px; font-size: 20px; font-weight: 500; letter-spacing: -0.02em; }
+  h4 small { font-size: 12px; font-weight: 400; color: var(--mute); letter-spacing: 0; }
+  .search { display: flex; align-items: center; gap: 8px; height: 34px; padding: 0 12px; border-radius: 999px; background: #f6f5f1; color: var(--mute); font-size: 12.5px; }
+  .seg { display: flex; gap: 18px; margin: 16px 6px 0; border-bottom: 1px solid var(--line); font-size: 12.5px; color: var(--mute); }
+  .seg span { padding: 0 0 9px; margin-bottom: -1px; border-bottom: 1px solid transparent; }
+  .seg .on { color: var(--ink); border-bottom-color: var(--ink); }
+  .grp { margin: 18px 6px 6px; font-size: 9.5px; letter-spacing: 0.09em; text-transform: uppercase; color: var(--mute); }
+  .plist { list-style: none; margin: 0; padding: 0; }
+  .plist li { display: flex; align-items: center; gap: 11px; padding: 9px 10px; border-radius: 14px; transition: background 0.35s; }
+  .plist .nm { display: grid; flex: 1; min-width: 0; gap: 1px; }
+  .plist strong { font-size: 13px; font-weight: 500; letter-spacing: -0.005em; }
+  .plist small { font-size: 11.5px; color: var(--mute); }
+  .m { display: inline-flex; align-items: center; gap: 6px; font-style: normal; font-size: 11.5px; color: var(--mute); white-space: nowrap; }
+  .m.now, .m.due { color: var(--ink2); }
+  .m.now::before, .m.due::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--ink); }
+  .m.due::before { background: #c27a1a; }
+  .m.prog::after { content: ""; width: 22px; height: 2px; border-radius: 2px; background: linear-gradient(90deg, var(--ink2) 33%, var(--line) 33%); order: -1; }
+  .arthur { background: #f6f5f1; }
+  .cp:not([data-step="idle"], [data-step="listen"]) .plist .arthur { background: #f1efe9; }
   .av {
     display: inline-grid;
     place-items: center;
@@ -415,14 +347,14 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
     width: 32px;
     height: 32px;
     border-radius: 50%;
-    font-size: 11px;
-    font-weight: 600;
+    font-size: 10.5px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
     font-style: normal;
+    background: #f1efe9;
+    color: #55585f;
   }
-  .av.a { background: #efeeea; color: #55585f; }
-  .av.b { background: #efeeea; color: #55585f; }
-  .av.c { background: #efeeea; color: #55585f; }
-  .av.d { background: #efeeea; color: #55585f; }
+  
   .av.xs { width: 24px; height: 24px; font-size: 9.5px; }
   .av.warm { background: #ece6d8; color: #6b5a35; }
   .av.md { width: 38px; height: 38px; font-size: 12px; }
