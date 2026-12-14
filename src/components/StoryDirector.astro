@@ -65,7 +65,6 @@ const { chapters, reset = "", accent = "#2f4bd8", who = "Hassan", address = "", 
         <b><i>{who.slice(0, 1)}</i>{who}</b>
         <span class="s-burst"></span>
       </span>
-      <p class="yours" data-yours hidden><span></span>Your turn. Press play to watch again.</p>
     </div>
   </div>
 
@@ -94,7 +93,6 @@ const { chapters, reset = "", accent = "#2f4bd8", who = "Hassan", address = "", 
     const stage = root.querySelector<HTMLElement>("[data-stage]")!;
     const win = root.querySelector<HTMLElement>(".s-win")!;
     const ghost = root.querySelector<HTMLElement>("[data-ghost]")!;
-    const yours = root.querySelector<HTMLElement>("[data-yours]")!;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
     let idx = 0;
     let run = 0; // bumps on every interruption, so stale loops stop
@@ -191,7 +189,6 @@ const { chapters, reset = "", accent = "#2f4bd8", who = "Hassan", address = "", 
       const my = ++run;
       root.dataset.playing = "true";
       root.querySelector("[data-sd-play]")!.setAttribute("aria-label", "Pause the story");
-      yours.hidden = true;
       if (fresh && !(await replayTo(from, my))) return;
       for (let i = from; ; i = (i + 1) % chapters.length) {
         if (my !== run) return;
@@ -227,14 +224,13 @@ const { chapters, reset = "", accent = "#2f4bd8", who = "Hassan", address = "", 
       }
     };
 
-    const stop = (byHand: boolean) => {
+    const stop = (_byHand: boolean) => {
       run++;
       root.dataset.playing = "false";
       root.classList.remove("tick");
       root.querySelector("[data-sd-play]")!.setAttribute("aria-label", "Play the story");
       ghost.classList.remove("on");
       light(null);
-      if (byHand) yours.hidden = false;
     };
 
     // Any real touch inside the prototype hands it to the person.
@@ -295,42 +291,4 @@ const { chapters, reset = "", accent = "#2f4bd8", who = "Hassan", address = "", 
     padding: 28px 22px;
     background: #f3f2ee;
   }
-
-  .yours {
-    position: absolute;
-    left: 50%;
-    bottom: 14px;
-    z-index: 41;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    margin: 0;
-    padding: 7px 14px;
-    border-radius: 999px;
-    background: #141414;
-    color: #fff;
-    font-size: 12.5px;
-    font-weight: 500;
-    white-space: nowrap;
-    transform: translateX(-50%);
-    box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.5);
-    animation: rise 0.4s var(--ease);
-  }
-  .yours[hidden] {
-    display: none;
-  }
-  .yours span {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--story-accent);
-  }
-  @keyframes rise {
-    from {
-      opacity: 0;
-      transform: translate(-50%, 8px);
-    }
-  }
-
-
 </style>
