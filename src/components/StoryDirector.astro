@@ -59,6 +59,12 @@ const { chapters, reset = "", accent = "#2f4bd8", who = "Hassan", address = "", 
       </div>
       <div class:list={["sd-stage", { pad }]} data-stage>
         <slot />
+        <button type="button" class="s-play in-scene" data-sd-play aria-label="Play the story">
+      <span class="knob">
+        <svg viewBox="0 0 42 42" aria-hidden="true"><circle class="track" cx="21" cy="21" r="19" /><circle class="prog" cx="21" cy="21" r="19" pathLength="100" /></svg>
+        <span class="icon" aria-hidden="true"><i></i><i></i></span>
+      </span>
+    </button>
       </div>
       <span class="s-ghost" data-ghost aria-hidden="true">
         <svg viewBox="0 0 18 20"><path d="M2 1.6 15.4 8.5 9.6 10.2 6.9 16.2Z" /></svg>
@@ -69,12 +75,6 @@ const { chapters, reset = "", accent = "#2f4bd8", who = "Hassan", address = "", 
   </div>
 
   <div class="s-foot">
-    <button type="button" class="s-play" data-sd-play aria-label="Play the story">
-      <span class="knob">
-        <svg viewBox="0 0 42 42" aria-hidden="true"><circle class="track" cx="21" cy="21" r="19" /><circle class="prog" cx="21" cy="21" r="19" pathLength="100" /></svg>
-        <span class="icon" aria-hidden="true"><i></i><i></i></span>
-      </span>
-    </button>
     <div class="s-caps" aria-live="polite">
       {chapters.map((c, i) => <p class:list={["s-cap", { on: i === 0 }]} data-cap={i}><b>{c.title}.</b> {c.note}</p>)}
     </div>
@@ -84,8 +84,8 @@ const { chapters, reset = "", accent = "#2f4bd8", who = "Hassan", address = "", 
 <script>
   type Step = { click?: string; point?: string; run?: string; tab?: boolean; settle?: number };
   type Chapter = { title: string; steps: Step[] };
-  const MOVE = 850;
-  const HOLD = 2600;
+  const MOVE = 600;
+  const HOLD = 1500;
   const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
   document.querySelectorAll<HTMLElement>("[data-sd]").forEach((root) => {
@@ -94,6 +94,12 @@ const { chapters, reset = "", accent = "#2f4bd8", who = "Hassan", address = "", 
     const win = root.querySelector<HTMLElement>(".s-win")!;
     const ghost = root.querySelector<HTMLElement>("[data-ghost]")!;
     const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    // On a painted stage the control floats in the scene; elsewhere it stays under the window.
+    if (!stage.querySelector(".paint-stage")) {
+      const pb = stage.querySelector<HTMLElement>(".s-play");
+      pb?.classList.remove("in-scene");
+      root.querySelector(".s-foot")?.prepend(pb!);
+    }
     let idx = 0;
     let run = 0; // bumps on every interruption, so stale loops stop
     let userStopped = false;
@@ -217,7 +223,7 @@ const { chapters, reset = "", accent = "#2f4bd8", who = "Hassan", address = "", 
           if (my !== run) return;
           if (st.click || st.tab) await tap(el);
           if (st.tab) markTabs(i);
-          await wait(350);
+          await wait(200);
         }
         await wait(HOLD);
         light(null);
@@ -286,6 +292,18 @@ const { chapters, reset = "", accent = "#2f4bd8", who = "Hassan", address = "", 
   }
   .sd-stage {
     position: relative;
+  }
+  .sd-stage > :global(.s-play.in-scene) {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    z-index: 30;
+  }
+  .sd-stage > :global(.s-play.in-scene .knob) {
+    width: 38px;
+    height: 38px;
+    background: rgb(255 255 255 / 0.82);
+    backdrop-filter: blur(10px);
   }
   .sd-stage.pad {
     padding: 28px 22px;

@@ -631,3 +631,6 @@
     transition: none;
   }
 }
+
+/* The painted stage fills the window edge to edge, so its corners follow the window's. */
+.s-win .paint-stage[data-tone] { border-radius: 0; }
