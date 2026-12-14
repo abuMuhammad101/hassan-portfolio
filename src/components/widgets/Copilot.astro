@@ -97,7 +97,20 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
           <!-- patient -->
           <div class="stage st-patient">
             <p class="ask">Is this the right patient?</p>
-            <div class="row"><b class="av md a">AB</b><span><strong>Arthur Bell</strong><small>78 · Room 214 · a breathing test will be added to his chart</small></span></div>
+            <div class="pcard">
+              <div class="pc-top">
+                <b class="av pc">AB</b>
+                <span class="pc-id"><strong>Arthur Bell</strong><small>78 · Male · Room 214</small></span>
+                <span class="pc-match"><Icon name="check" size={11} weight="bold" />Best match</span>
+              </div>
+              <dl class="pc-facts">
+                <div><dt>Discipline</dt><dd>PT</dd></div>
+                <div><dt>Plan</dt><dd><i class="dot"></i>Certified</dd></div>
+                <div><dt>Today</dt><dd>Visit 9:00</dd></div>
+                <div><dt>Last test</dt><dd>1.84 L</dd></div>
+              </dl>
+              <p class="pc-note"><Icon name="wind" size={13} />A breathing test will be added to his chart</p>
+            </div>
             <div class="acts"><button type="button" class="ghost" data-go="listen">Someone else</button><button type="button" class="solid" data-go="device">Yes, that's him</button></div>
           </div>
 
@@ -686,7 +699,7 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
   .row > span:not(.ti, .radar, .tick, .ok-dot) { display: grid; flex: 1; min-width: 0; }
   .row strong { font-size: 13.5px; font-weight: 500; letter-spacing: -0.005em; }
   .row small { color: var(--mute); font-size: 12px; font-weight: 400; }
-  .st-patient .row, .found-it .st-device .row { box-shadow: 0 0 0 1px rgb(22 22 26 / 0.4), var(--soft); }
+  .found-it .st-device .row { box-shadow: 0 0 0 1px rgb(22 22 26 / 0.4), var(--soft); }
   .ti { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: var(--ivory); color: var(--ink); }
   .ti.big { width: 34px; height: 34px; }
   .acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
@@ -732,6 +745,22 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
   .num small, .cm { color: var(--mute); }
   .cm { margin-left: auto; font-size: 12px; }
   .ok { display: grid; place-items: center; width: 30px; height: 30px; border: 0; border-radius: 50%; background: var(--ink); color: var(--paper); cursor: pointer; }
+
+  .pcard { padding: 6px; border-radius: 20px; background: var(--paper); box-shadow: 0 0 0 1px var(--hair), var(--soft); }
+  .pc-top { display: flex; align-items: center; gap: 12px; padding: 10px 10px 12px; }
+  .av.pc { width: 44px; height: 44px; font-size: 13px; background: var(--ivory); }
+  .pc-id { display: grid; flex: 1; min-width: 0; gap: 1px; }
+  .pc-id strong { font-size: 15px; font-weight: 500; letter-spacing: -0.01em; }
+  .pc-id small { font-size: 12px; color: var(--mute); }
+  .pc-match { display: inline-flex; align-items: center; gap: 5px; padding: 4px 9px; border-radius: 999px; background: var(--ivory); color: var(--ink2); font-size: 11px; }
+  .pc-facts { display: grid; grid-template-columns: repeat(4, 1fr); margin: 0; border-radius: 14px; background: #faf9f6; }
+  .pc-facts > div { display: grid; gap: 3px; padding: 10px 12px; }
+  .pc-facts > div + div { box-shadow: -1px 0 0 var(--hair); }
+  .pc-facts dt { font-size: 9px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--mute); }
+  .pc-facts dd { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 12.5px; white-space: nowrap; }
+  .pc-facts .dot { width: 5px; height: 5px; border-radius: 50%; background: #2f8a57; }
+  .pc-note { display: flex; align-items: center; gap: 8px; margin: 0; padding: 11px 12px 8px; font-size: 12px; color: var(--ink2); }
+  .pc-note :global(svg) { color: var(--mute); flex: none; }
 
   .exit { display: grid; gap: 8px; justify-items: center; text-align: center; }
   .exit[hidden] { display: none; }
@@ -814,6 +843,9 @@ const bars = Array.from({ length: 14 }, (_, i) => 0.25 + Math.abs(Math.sin(i * 1
     .acts { flex-wrap: nowrap; }
     .acts button { flex: 1 1 0; padding: 0 12px; font-size: 12.5px; white-space: nowrap; }
     .hint { white-space: normal; text-align: center; }
+    .pc-facts { grid-template-columns: 1fr 1fr; gap: 1px; background: var(--hair); overflow: hidden; }
+    .pc-facts > div { background: #faf9f6; box-shadow: none !important; }
+    .pc-match { display: none; }
     .cp .st-done .undo { font-size: 0; gap: 0; }
     .orb { width: 88px; height: 88px; }
   }
