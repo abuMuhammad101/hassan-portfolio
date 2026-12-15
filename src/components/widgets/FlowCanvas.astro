@@ -165,9 +165,11 @@ const lanes = [
   const root = document.querySelector<HTMLElement>("[data-fc]");
   if (root) {
     const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
-    const set = (n: number) => {
-      const i = (n + 4) % 4;
-      root.dataset.active = String(i);
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const insp = q("aside.fc-insp");
+    let swapT: number | undefined;
+    let first = true;
+    const paint = (i: number) => {
       const d = data[i];
       q("[data-i-id]").textContent = "M" + (i + 1);
       q("[data-i-n]").textContent = String(i + 1);
@@ -176,6 +178,23 @@ const lanes = [
       q("[data-i-after]").textContent = d.after;
       q("[data-i-pr]").textContent = d.pr;
       q("[data-cnt]").textContent = String(i + 1);
+    };
+    const set = (n: number) => {
+      const i = (n + 4) % 4;
+      root.dataset.active = String(i);
+      window.clearTimeout(swapT);
+      if (first || reduce) {
+        first = false;
+        paint(i);
+      } else {
+        // fade the old copy out, swap the words, fade the new copy in (staggered per row)
+        insp.dataset.swap = "out";
+        swapT = window.setTimeout(() => {
+          paint(i);
+          insp.dataset.swap = "in";
+          swapT = window.setTimeout(() => { delete insp.dataset.swap; }, 520);
+        }, 170);
+      }
       // keep the active column in view when the canvas scrolls (narrow screens)
       const el = root.querySelector<HTMLElement>(`.lane.after [data-node="${i}"]`);
       const cv = q("[data-canvas]");
@@ -330,6 +349,15 @@ const lanes = [
   .fc-insp .rw { display: flex; gap: 11px; align-items: flex-start; padding: 12px 12px 14px; }
   .fc-insp .tile { flex: none; width: 28px; height: 28px; border-radius: 8px; background: #f2f1f5; color: #6f6b7d; display: grid; place-items: center; }
   .fc-insp .tile.a { background: var(--purl); color: var(--pur-ink); }
+  .fc-insp .rw { transition: opacity 0.17s ease, transform 0.17s ease; }
+  .fc-insp[data-swap="out"] .rw { opacity: 0; transform: translateY(-4px); }
+  .fc-insp[data-swap="in"] .rw { animation: fc-in 0.34s cubic-bezier(0.22, 0.8, 0.3, 1) both; }
+  .fc-insp[data-swap="in"] .grp:nth-child(2) .rw { animation-delay: 0.05s; }
+  .fc-insp[data-swap="in"] .grp:nth-child(3) .rw { animation-delay: 0.1s; }
+  .fc-insp[data-swap="in"] .grp:nth-child(4) .rw { animation-delay: 0.15s; }
+  @keyframes fc-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .fc-insp .bar em { transition: opacity 0.17s ease; }
+  .fc-insp[data-swap="out"] .bar em { opacity: 0; }
   .fc-insp .tx { display: grid; gap: 1px; min-width: 0; }
   .fc-insp .tx b { font-size: 13px; font-weight: 500; line-height: 1.45; color: var(--ink); }
   .fc-insp .tx small { color: #6f6b7d; font-size: 11.5px; }
@@ -347,5 +375,5 @@ const lanes = [
     .fc-canvas { padding: 18px 16px 74px; }
     .fc-pan { min-width: 760px; }
   }
-  @media (prefers-reduced-motion: reduce) { .node button, .fc-go { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .node button, .fc-go, .fc-insp .rw { transition: none; animation: none !important; } }
 </style>
