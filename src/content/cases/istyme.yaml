@@ -9,7 +9,7 @@ meta:
   - { label: Market, value: "Karachi first, built to travel to the GCC" }
 ndaRecreated: false
 widget: phone-tour
-widgetIntro: "The real screens from the design file, told as two connected stories: Ayesha hires a plumber, then Imran, the plumber, gets verified and finds work. Let it play, or tap the glowing spot where they would tap."
+widgetIntro: "The app itself, rebuilt from its own front end as a phone you can watch: English and Urdu, mirrored right to left. Two connected stories: Ayesha hires a plumber, then Imran, the plumber, gets verified and finds work. Let it play, or tap the glowing spot where they would tap."
 stats:
   - { value: "47", unit: screens, label: "Eight flows, from first open to a finished job, in each language" }
   - { value: "2", unit: languages, label: "English, and Karachi Urdu mirrored right to left" }

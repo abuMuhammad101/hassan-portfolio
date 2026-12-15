@@ -1,0 +1,6 @@
+---
+/* One string in both languages. The phone's language switch shows one. */
+interface Props { en: string; ur: string }
+const { en, ur } = Astro.props;
+---
+<span class="en">{en}</span><span class="ur" lang="ur" dir="rtl">{ur}</span>
