@@ -9,7 +9,7 @@ meta:
   - { label: Domain, value: "Food ordering, Gulf" }
 ndaRecreated: true
 widget: range-audit
-widgetIntro: "The same customer, 4.6 km from the nearest branch, goes through the same four moments twice: before the audit and after it. Let it play, or tap what they would tap."
+widgetIntro: "The same customer, 4.6 km from the nearest branch, goes through the same four moments twice, drawn as a flow: before the audit on top, after it below. Press play, or tap any step to see what changed and which principle is behind it."
 stats:
   - { value: "46", unit: screens, label: "Reviewed across five flows in the customer and rider apps" }
   - { value: "45", unit: findings, label: "16 of them high severity, each tied to a behavioural principle and a fix" }
