@@ -1,19 +1,19 @@
 ---
-/* The home page's opening board: isolated components from different
-   projects on the painted stage. Each is one small piece lifted out of its
-   product, shown whole and never overlapping another: a claims pipeline, an
-   aging summary, a price picker, a vehicle card. No labels. Sized in em off
-   each card's own width. On a phone they sit in a swipeable row. */
+/* The home page's opening board: isolated components from the three projects
+   shown as the real thing — the therapy EMR, the voice copilot and Clicker.
+   Each is one small piece lifted out of its product, shown whole and never
+   overlapping another. No labels. Sized in em off each card's own width. On a
+   phone they sit in a swipeable row. */
 import PaintStage from "../PaintStage.astro";
 import Ico from "../Ico.astro";
 import Icon from "../Icon.astro";
 
-const rows = [
-  { l: "Intake", n: 214, p: 100, i: "inbox" },
-  { l: "Coding", n: 386, p: 100, i: "code" },
-  { l: "Eligibility", n: 301, p: 82, i: "shield" },
-  { l: "Submission", n: 248, p: 64, i: "send" },
-  { l: "Denials", n: 135, p: 34, i: "refresh-2" },
+// EMR: the record chain.
+const chain = [
+  { n: "Initial evaluation", s: "M. Chen, PT · 4 Mar", t: "Signed", k: "g", ok: true },
+  { n: "Plan of care", s: "3× a week · 12 visits", t: "Needs certification", k: "a", ok: true },
+  { n: "Daily notes", s: "Opens when the plan is certified", t: "Locked", k: "m", lock: true },
+  { n: "Progress note", s: "By visit 10", t: "", k: "", ok: false },
 ];
 // Clicker's aging view: Rs crore per age bucket, youngest first.
 const buckets = [
@@ -31,51 +31,72 @@ const shades = ["#d7d1f3", "#c0b7ee", "#a79be6", "#8c7ede", "#6f5fd3", "#4f3fbf"
   <PaintStage tone="sage" pad="0px">
     <div class="board">
       <div class="row">
-        <div class="cell"><a class="card pipe" href="/work/claims-agent-console/" aria-label="Claims Agent Console">
-          {rows.map((r, i) => (
-            <span class="pr" style={`--i:${i};--p:${r.p / 100}`}>
-              <span class="pi"><Ico name={r.i} size={16} /></span>
-              <span class="pl">{r.l}</span>
-              <b>{r.n}</b>
-              {r.p === 100 ? <span class="ck"><Ico name="check" size={11} /></span> : <span></span>}
-              <span class="pb"><i></i></span>
-            </span>
-          ))}
-        </a></div>
-
-        <div class="stack">
-          <div class="cell"><a class="card age" href="/work/clicker/" aria-label="Clicker">
-            <small>Overdue</small>
-            <span class="fig"><em>Rs</em> 278 <em>crore</em></span>
-            <span class="of">of Rs 311 crore outstanding</span>
-            <span class="seg">
-              {buckets.map(([, v], i) => <i style={`flex:${v};background:${shades[i]};--k:${i}`}></i>)}
-            </span>
-            <span class="keys">
-              <span><i style={`background:${shades[0]}`}></i>Not due</span>
-              <span><i style={`background:${shades[3]}`}></i>61–90</span>
-              <span><i style={`background:${shades[5]}`}></i>180+</span>
-            </span>
-          </a></div>
-          <div class="cell"><a class="card toast" href="/work/claims-agent-console/" aria-label="Claims Agent Console">
-            <span class="t-dot"></span>
-            <span class="t-tx"><b>3 denials flagged</b><small>Appeal drafted for review</small></span>
-            <span class="t-btn">Review</span>
-          </a></div>
+        <div class="cell">
+          <a class="card chain" href="/work/therapy-documentation/" aria-label="Therapy EMR">
+            <span class="ch-h"><span class="ch-i"><Ico name="link-2" v="line" size={16} /></span><span><b>Arthur Bell</b><small>PT case TC-2041 · Room 214</small></span></span>
+            <ol>
+              {chain.map((r, i) => (
+                <li style={`--i:${i}`}>
+                  <span class={`pin ${r.lock ? "lk" : r.ok ? "ok" : ""}`}>{r.lock ? <Ico name="lock" v="line" size={11} /> : r.ok ? <Ico name="check" v="line" size={11} /> : null}</span>
+                  <span class="ch-t"><b>{r.n}</b><small>{r.s}</small></span>
+                  {r.t && <em class={`tag ${r.k}`}>{r.t}</em>}
+                </li>
+              ))}
+            </ol>
+          </a>
         </div>
 
-        <div class="cell"><a class="card price" href="/work/istyme/" aria-label="isTyme">
-          <span class="amt"><small>₨</small><b>1,100</b></span>
-          <span class="rg">Plumbers nearby charge <b>₨900 – 1,400</b></span>
-          <span class="pills"><span>₨900</span><span class="on">₨1,100</span><span>₨1,400</span></span>
-          <span class="fee"><small>+ 8% platform fee</small><b>You'll pay a total of ₨1,188</b></span>
-        </a></div>
+        <div class="stack">
+          <div class="cell">
+            <a class="card age" href="/work/clicker/" aria-label="Clicker">
+              <small>Overdue</small>
+              <span class="fig"><em>Rs</em> 278 <em>crore</em></span>
+              <span class="of">of Rs 311 crore outstanding</span>
+              <span class="seg">
+                {buckets.map(([, v], i) => <i style={`flex:${v};background:${shades[i]};--k:${i}`}></i>)}
+              </span>
+              <span class="keys">
+                <span><i style={`background:${shades[0]}`}></i>Not due</span>
+                <span><i style={`background:${shades[3]}`}></i>61–90</span>
+                <span><i style={`background:${shades[5]}`}></i>180+</span>
+              </span>
+            </a>
+          </div>
+          <div class="cell">
+            <a class="card ban" href="/work/therapy-documentation/" aria-label="Therapy EMR">
+              <span class="bi"><Ico name="time" v="line" size={16} /></span>
+              <span class="bt"><b>Plan of care needs certification</b><small>Daily notes stay locked.</small></span>
+              <span class="t-btn">Request</span>
+            </a>
+          </div>
+        </div>
 
-        <div class="cell"><a class="card car" href="/work/pilgrim-transport/" aria-label="Pilgrim Transport">
-          <span class="art"><img src="/media/pilgrim/car-suv.webp" alt="" width="520" height="340" loading="eager" decoding="async" /></span>
-          <span class="cn"><b>Full-size SUV</b><span>SAR 320</span></span>
-          <span class="cap"><span><Icon name="user" size={14} />7</span><span><Icon name="suitcase-rolling" size={14} />6</span><em>Selected</em></span>
-        </a></div>
+        <div class="cell">
+          <a class="card pat" href="/work/clinical-copilot/" aria-label="Clinical Copilot">
+            <p class="ask">Is this the right patient?</p>
+            <span class="pc-top">
+              <b class="av">AB</b>
+              <span class="pc-id"><strong>Arthur Bell</strong><small>78 · Male · Room 214</small></span>
+            </span>
+            <span class="facts">
+              <span><small>Discipline</small>PT</span>
+              <span><small>Plan</small><i class="dot"></i>Certified</span>
+              <span><small>Today</small>Visit 9:00</span>
+              <span><small>Last test</small>1.84 L</span>
+            </span>
+            <span class="note"><Icon name="wind" size={14} />A breathing test will be added to his chart</span>
+          </a>
+        </div>
+
+        <div class="cell">
+          <a class="card hgt" href="/work/clinical-copilot/" aria-label="Clinical Copilot">
+            <span class="voice"><span class="vi"><Ico name="audio-waveform" v="line" size={13} /></span>“His height is five six”</span>
+            <span class="slider"><span class="fill"><b>5 ft 6 in</b><i class="grip"></i></span><span class="rest">6 ft 10 in</span></span>
+            <span class="lbls"><span>His height</span><span>Tallest</span></span>
+            <span class="step"><span class="rb">−</span><b>168 cm</b><span class="rb">+</span></span>
+            <span class="cta">Confirm height</span>
+          </a>
+        </div>
       </div>
     </div>
   </PaintStage>
@@ -95,7 +116,7 @@ const shades = ["#d7d1f3", "#c0b7ee", "#a79be6", "#8c7ede", "#6f5fd3", "#4f3fbf"
   }
   .row {
     display: grid;
-    grid-template-columns: 1fr 1.1fr 1fr 0.9fr;
+    grid-template-columns: 1fr 1.05fr 1fr 0.95fr;
     gap: clamp(16px, 2.4vw, 32px);
     align-items: start;
   }
@@ -129,52 +150,26 @@ const shades = ["#d7d1f3", "#c0b7ee", "#a79be6", "#8c7ede", "#6f5fd3", "#4f3fbf"
      own scale on an inner wrapper. */
   .card { padding: 0; }
 
-  /* ---- Claims: the pipeline ---- */
-  .pipe { display: grid; gap: 1.35em; padding: 2em 1.9em; }
-  .pr {
-    display: grid;
-    grid-template-columns: 2.2em 1fr auto 1.4em;
-    align-items: center;
-    gap: 0 0.7em;
-  }
-  .pi {
-    display: grid;
-    place-items: center;
-    width: 2.2em;
-    height: 2.2em;
-    border-radius: 50%;
-    background: #e6f3ec;
-    color: #1b6b43;
-  }
-  .pl { font-weight: 500; font-size: 1.02em; }
-  .pr b { font-weight: 500; font-size: 1.02em; color: #5d6c64; }
-  .ck {
-    display: grid;
-    place-items: center;
-    width: 1.5em;
-    height: 1.5em;
-    border-radius: 50%;
-    background: #2f9e5f;
-    color: #fff;
-  }
-  .pb {
-    grid-column: 1 / -1;
-    height: 0.36em;
-    margin-top: 0.6em;
-    border-radius: 1em;
-    background: #e9eeeb;
-    overflow: hidden;
-  }
-  .pb i {
-    display: block;
-    height: 100%;
-    border-radius: 1em;
-    background: #5bb04a;
-    transform: scaleX(var(--p));
-    transform-origin: left;
-    animation: hc-fill 1.4s calc(0.35s + var(--i) * 0.16s) var(--e) both;
-  }
-  @keyframes hc-fill { from { transform: scaleX(0); } }
+  /* ---- EMR: the record chain ---- */
+  .chain { display: grid; gap: 1.5em; padding: 2em 1.9em; }
+  .ch-h { display: flex; align-items: center; gap: 0.9em; }
+  .ch-h > span:last-child { display: grid; }
+  .ch-h b { font-weight: 600; font-size: 1.15em; }
+  .ch-h small { color: #7a7468; }
+  .ch-i { display: grid; place-items: center; width: 2.4em; height: 2.4em; border-radius: 0.8em; background: #f1ece2; color: #3b362c; }
+  .chain ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.3em; }
+  .chain li { display: grid; grid-template-columns: 1.7em 1fr auto; align-items: center; gap: 0.9em; opacity: 0; animation: hc-in 0.6s calc(0.3s + var(--i) * 0.14s) var(--e) both; }
+  @keyframes hc-in { from { opacity: 0; transform: translate3d(0, 8px, 0); } to { opacity: 1; } }
+  .pin { display: grid; place-items: center; width: 1.7em; height: 1.7em; border-radius: 50%; border: 1.5px solid #d9d3c6; color: #fff; }
+  .pin.ok { background: #2f9e5f; border-color: #2f9e5f; }
+  .pin.lk { background: #efeadf; border-color: #efeadf; color: #7a7468; }
+  .ch-t { display: grid; min-width: 0; }
+  .ch-t b { font-weight: 600; }
+  .ch-t small { color: #7a7468; font-size: 0.9em; }
+  .tag { font-style: normal; font-weight: 600; font-size: 0.82em; padding: 0.3em 0.8em; border-radius: 2em; white-space: nowrap; }
+  .tag.g { background: #e6f3ec; color: #1b6b43; }
+  .tag.a { background: #fdf0d8; color: #9a5b06; }
+  .tag.m { background: #efeadf; color: #6b6558; }
 
   /* ---- Clicker: the aging summary ---- */
   .age { display: grid; gap: 0.5em; padding: 2em 1.9em; }
@@ -188,70 +183,43 @@ const shades = ["#d7d1f3", "#c0b7ee", "#a79be6", "#8c7ede", "#6f5fd3", "#4f3fbf"
   .keys span { display: inline-flex; align-items: center; gap: 0.45em; }
   .keys i { width: 0.7em; height: 0.7em; border-radius: 0.2em; }
 
-  /* ---- Claims: the toast ---- */
-  .toast {
-    display: flex;
-    align-items: center;
-    gap: 1.1em;
-    padding: 1.2em 1.3em;
-    border-radius: 2em;
-    animation: hc-toast 0.8s 2s var(--e) both;
-  }
-  .t-dot { flex: none; width: 1em; height: 1em; border-radius: 50%; background: #e8860a; }
-  .t-tx { display: grid; flex: 1; min-width: 0; }
-  .t-tx b { font-weight: 600; font-size: 1.08em; }
-  .t-tx small { color: #687b72; }
-  .t-btn {
-    padding: 0.6em 1.2em;
-    border-radius: 2em;
-    background: #143f29;
-    color: #fff;
-    font-weight: 600;
-  }
+  /* ---- EMR: the blocked note, and why ---- */
+  .ban { display: flex; align-items: center; gap: 1em; padding: 1.2em 1.3em; border-radius: 2em; animation: hc-toast 0.8s 2s var(--e) both; }
+  .bi { flex: none; display: grid; place-items: center; width: 2.3em; height: 2.3em; border-radius: 50%; background: #fdf0d8; color: #9a5b06; }
+  .bt { display: grid; flex: 1; min-width: 0; }
+  .bt b { font-weight: 600; font-size: 1em; }
+  .bt small { color: #7a7468; }
+  .t-btn { padding: 0.55em 1.1em; border-radius: 2em; background: #17231d; color: #fff; font-weight: 600; font-size: 0.95em; }
   @keyframes hc-toast { from { opacity: 0; transform: translate3d(0, 16px, 0) scale(0.96); } }
 
-  /* ---- isTyme: the price ---- */
-  .price { display: grid; gap: 0.7em; padding: 2.2em 1.9em; }
-  .amt { display: flex; align-items: baseline; justify-content: center; gap: 0.4em; }
-  .amt small { font-size: 1.7em; font-weight: 600; color: #687b72; }
-  .amt b { font-size: 4em; font-weight: 700; letter-spacing: -0.02em; color: #1b4332; line-height: 1; }
-  .rg { text-align: center; font-size: 0.98em; color: #687b72; }
-  .rg b { color: #141d1a; font-weight: 600; }
-  .pills { display: flex; gap: 0.6em; margin-top: 0.6em; }
-  .pills span {
-    flex: 1;
-    padding: 0.7em 0;
-    border: 1px solid #e2e8e5;
-    border-radius: 2em;
-    text-align: center;
-    font-weight: 600;
-    color: #1b4332;
-  }
-  .pills .on { background: #1b4332; border-color: #1b4332; color: #fff; animation: hc-pick 0.6s 1.2s var(--ease) both; }
-  @keyframes hc-pick { from { background: #fff; color: #1b4332; border-color: #e2e8e5; } }
-  .fee { display: grid; gap: 0.15em; margin-top: 0.7em; padding: 1em 1.2em; border-radius: 1.1em; background: #e6f3ec; }
-  .fee small { color: #687b72; }
-  .fee b { font-weight: 600; color: #1b4332; }
+  /* ---- Copilot: the patient ---- */
+  .pat { display: grid; gap: 1.2em; padding: 2em 1.9em; }
+  .ask { margin: 0; font-size: 1.15em; font-weight: 600; letter-spacing: -0.01em; }
+  .pc-top { display: flex; align-items: center; gap: 1em; }
+  .av { display: grid; place-items: center; width: 3em; height: 3em; border-radius: 50%; background: #dfe9fb; color: #2a5ac0; font-size: 1em; font-weight: 700; }
+  .pc-id { display: grid; }
+  .pc-id strong { font-weight: 600; font-size: 1.1em; }
+  .pc-id small { color: #6b7587; }
+  .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 1em 1.2em; font-weight: 600; }
+  .facts > span { display: block; }
+  .facts small { display: block; margin-bottom: 0.15em; color: #6b7587; font-weight: 500; font-size: 0.85em; }
+  .dot { display: inline-block; width: 0.6em; height: 0.6em; margin-right: 0.4em; border-radius: 50%; background: #2f9e5f; }
+  .note { display: flex; align-items: center; gap: 0.6em; padding: 0.9em 1em; border-radius: 1em; background: #eef3fd; color: #2a5ac0; font-size: 0.92em; font-weight: 500; }
 
-  /* ---- Pilgrim: the vehicle ---- */
-  .car { display: grid; gap: 0.8em; padding: 0 0 1.5em; overflow: hidden; border: 1.5px solid transparent; }
-  .art { display: block; aspect-ratio: 520 / 340; background: #eee; overflow: hidden; }
-  .art img { display: block; width: 100%; height: 100%; object-fit: cover; }
-  .cn { display: flex; justify-content: space-between; padding: 0 1.4em; font-size: 1.1em; }
-  .cn b { font-weight: 600; }
-  .cn span { color: #5d6c64; }
-  .cap { display: flex; align-items: center; gap: 1em; padding: 0 1.4em; color: #5d6c64; }
-  .cap span { display: inline-flex; align-items: center; gap: 0.4em; }
-  .cap em {
-    margin-left: auto;
-    padding: 0.25em 0.8em;
-    border-radius: 2em;
-    background: #e6f3ec;
-    font-size: 0.92em;
-    font-style: normal;
-    font-weight: 700;
-    color: #1b6b43;
-  }
+  /* ---- Copilot: say it, or nudge it ---- */
+  .hgt { display: grid; gap: 1em; padding: 1.9em 1.7em; }
+  .voice { display: flex; align-items: center; gap: 0.7em; font-weight: 600; }
+  .vi { display: grid; place-items: center; width: 2em; height: 2em; border-radius: 50%; background: #dfe9fb; color: #2a5ac0; }
+  .slider { display: flex; height: 3em; border-radius: 1.5em; overflow: hidden; background: #eef1f6; }
+  .fill { position: relative; display: flex; align-items: center; width: 62%; padding-left: 1.2em; background: #2d6cdf; color: #fff; }
+  .fill b { font-weight: 600; font-size: 0.95em; }
+  .grip { position: absolute; right: 0.7em; width: 0.22em; height: 1.2em; border-radius: 1em; background: rgb(255 255 255 / 0.7); }
+  .rest { margin-left: auto; align-self: center; padding-right: 1em; color: #7a8497; font-size: 0.9em; }
+  .lbls { display: flex; justify-content: space-between; color: #6b7587; font-size: 0.88em; margin-top: -0.4em; }
+  .step { display: flex; align-items: center; justify-content: space-between; }
+  .step b { font-size: 2.1em; font-weight: 700; letter-spacing: -0.02em; }
+  .rb { display: grid; place-items: center; width: 2.6em; height: 2.6em; border-radius: 50%; background: #eef1f6; font-size: 1.1em; font-weight: 600; }
+  .cta { padding: 0.9em 0; border-radius: 2em; background: #17231d; color: #fff; text-align: center; font-weight: 600; }
 
   /* ---- Tablet: two across ---- */
   @media (max-width: 1000px) {
@@ -281,11 +249,10 @@ const shades = ["#d7d1f3", "#c0b7ee", "#a79be6", "#8c7ede", "#6f5fd3", "#4f3fbf"
       max-width: 320px;
       scroll-snap-align: center;
     }
-    .toast { display: flex; }
     .stack .cell:nth-child(2) { display: block; }
   }
   @media (prefers-reduced-motion: reduce) {
-    .pb i, .seg i, .toast, .pills .on { animation: none; }
+    .seg i, .ban, .chain li { animation: none; opacity: 1; }
     .card { transition: none; }
   }
 </style>
