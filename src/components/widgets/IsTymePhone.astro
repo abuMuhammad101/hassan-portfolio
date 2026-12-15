@@ -53,15 +53,11 @@ const cats = [
           <button type="button" data-side-btn="hire" aria-pressed="true"><Icon name="house" weight="fill" size={14} /><span>Customer</span></button>
           <button type="button" data-side-btn="work" aria-pressed="false"><Icon name="briefcase" size={14} /><span>Worker</span></button>
         </div>
-        <div class="seg" role="group" aria-label="Language">
-          <button type="button" data-lang-btn="en" aria-pressed="true">English</button>
-          <button type="button" data-lang-btn="ur" aria-pressed="false" lang="ur">اردو</button>
-        </div>
       </div>
 
       {[{ id: "hire", chs: hire }, { id: "work", chs: work }].map((s, si) => (
         <div class="panel" data-panel data-side-panel={s.id} hidden={si !== 0}>
-          <ol class="chips" aria-label="Chapters">
+          <ol class="chips" aria-hidden="true" hidden>
             {s.chs.map((c, ci) => (
               <li data-ch class:list={[{ on: ci === 0 }]}>
                 <button type="button" title={c.title}><Icon name={c.icon} weight="duotone" size={15} /><span class="lbl">{c.tab}</span><span class="fill"></span></button>
@@ -376,13 +372,6 @@ const cats = [
         story.show(0);
       }),
     );
-    root.querySelectorAll<HTMLButtonElement>("[data-lang-btn]").forEach((b) =>
-      b.addEventListener("click", () => {
-        root.dataset.lang = b.dataset.langBtn!;
-        root.querySelectorAll<HTMLElement>("[data-lang-btn]").forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-        requestAnimationFrame(() => refits.forEach((f) => f()));
-      }),
-    );
     void reduce;
   });
 </script>
@@ -479,6 +468,9 @@ const cats = [
   .it .chips button:focus-visible {
     outline: 2px solid var(--green);
     outline-offset: 2px;
+  }
+  .it .chips[hidden] {
+    display: none;
   }
   .it .chips {
     display: flex;
