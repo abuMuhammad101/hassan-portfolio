@@ -4,6 +4,7 @@
    window's tabs are the chapters. Screens are captured from the running
    product with its demo seed. */
 import Icon from "../Icon.astro";
+import PaintStage from "../PaintStage.astro";
 import "../../styles/story.css";
 
 type Ch = { tab: string; icon: string; title: string; note: string; path: string[]; code: string[]; shot: string; dark?: boolean };
@@ -122,9 +123,8 @@ const hl = (line: string) => {
 ---
 
 <div class="ck" data-ck data-mode="light" data-playing="false">
-  <div class="s-canvas canvas">
-    <span class="s-h tl" aria-hidden="true"></span><span class="s-h tr" aria-hidden="true"></span>
-    <span class="s-h bl" aria-hidden="true"></span><span class="s-h br" aria-hidden="true"></span>
+  <PaintStage tone="iris" pad="clamp(14px, 4vw, 48px)">
+  <div class="canvas">
 
     <div class="s-win app">
       <div class="s-bar">
@@ -168,6 +168,7 @@ const hl = (line: string) => {
       </div>
     </div>
   </div>
+  </PaintStage>
 
   <div class="s-foot">
     <button type="button" class="s-play" data-play aria-label="Play the story">
@@ -204,6 +205,15 @@ const hl = (line: string) => {
     --line: #e6e4dc;
   }
 
+  .canvas {
+    position: relative;
+  }
+  @media (max-width: 720px) {
+    .ck :global(.paint-stage) {
+      margin-inline: calc(var(--space-3) * -1);
+      border-radius: 0;
+    }
+  }
   .code-bar {
     display: flex;
     align-items: center;

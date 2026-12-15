@@ -293,46 +293,24 @@
   --paper: #f9f9f8;
   --paper-line: #e8e7e3;
   position: relative;
-  padding: 22px 12px 18px;
-  border: 1px solid var(--paper-line);
-  background: var(--paper);
+  padding: 0;
+  border: 0;
+  background: none;
 }
-@container (min-width: 720px) {
-  .s-canvas {
-    padding: 40px 36px 44px;
-  }
-}
+/* No frame, no handles: the window grows to the room the page gives it. */
 .s-h {
-  position: absolute;
-  width: 7px;
-  height: 7px;
-  border: 1px solid #c9c6bb;
-  background: #fff;
+  display: none;
 }
-.s-h.tl { top: -4px; left: -4px; }
-.s-h.tr { top: -4px; right: -4px; }
-.s-h.bl { bottom: -4px; left: -4px; }
-.s-h.br { bottom: -4px; right: -4px; }
-
-/* Dark site: the canvas dims with the page, so the light product windows
-   sit on it like lit screens instead of a bright slab. */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) .s-canvas {
-    --paper: #1b1a17;
-    --paper-line: #2c2b26;
+/* Phones: the canvas runs edge to edge, past the page gutter. */
+@media (max-width: 720px) {
+  .s-canvas {
+    margin-inline: calc(var(--space-3) * -1);
   }
-  :root:not([data-theme="light"]) .s-h {
-    border-color: #4a4840;
-    background: #121210;
+  .s-canvas > .s-win {
+    border-radius: 0;
+    box-shadow: none;
+    border-block: 1px solid var(--paper-line);
   }
-}
-:root[data-theme="dark"] .s-canvas {
-  --paper: #1b1a17;
-  --paper-line: #2c2b26;
-}
-:root[data-theme="dark"] .s-h {
-  border-color: #4a4840;
-  background: #121210;
 }
 
 .s-win {

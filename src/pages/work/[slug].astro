@@ -199,9 +199,19 @@ const siblings = entry
   .frame {
     position: relative;
     margin: 0;
-    padding: clamp(16px, 4vw, 48px);
-    border: 1px solid var(--rule);
-    background: var(--bg-sunk);
+    padding: 0;
+  }
+  .frame :global(.s-h) {
+    display: none;
+  }
+  @media (max-width: 720px) {
+    .frame {
+      margin-inline: calc(var(--space-3) * -1);
+    }
+    .frame img {
+      border-radius: 0;
+      box-shadow: none;
+    }
   }
   .frame img,
   .prose :global(img) {
