@@ -19,8 +19,9 @@ const ways = [
   { icon: "rocket-launch", title: "Ship in small steps", body: "Reversible changes, and a seat in the architecture conversation." },
   { icon: "signature", title: "Own what ships", body: "Including what goes wrong afterwards." },
 ];
-// Tenure on one axis. Year-only dates cover the whole year; "Present" is
-// the build date.
+// Tenure on one axis, month precision. A role ends where its end month
+// begins, so back-to-back roles (e.g. Feb 2022) meet without overlapping.
+// "Present" is the build date.
 const now = new Date();
 const M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const Y0 = 2021;
@@ -29,7 +30,7 @@ const pos = (y: number, m: number) => `${(((y - Y0) * 12 + m) / ((Y1 - Y0) * 12)
 const parse = (t: string, end: boolean): [number, number] => {
   if (t === "Present") return [now.getFullYear(), now.getMonth() + now.getDate() / 31];
   const [a, b] = t.split(" ");
-  return b ? [Number(b), M.indexOf(a) + (end ? 1 : 0)] : [Number(a), end ? 12 : 0];
+  return b ? [Number(b), M.indexOf(a)] : [Number(a), end ? 12 : 0];
 };
 const nowAt = pos(now.getFullYear(), now.getMonth() + now.getDate() / 31);
 const years = Array.from({ length: Y1 - Y0 }, (_, i) => Y0 + i);

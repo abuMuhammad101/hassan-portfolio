@@ -27,10 +27,10 @@ export const resume = {
       ],
     },
     {
-      role: "Sr. UI/UX Designer",
+      role: "Senior UI UX Designer",
       company: "Tafsol Technologies",
-      start: "2023",
-      end: "May 2026",
+      start: "Apr 2023",
+      end: "Jun 2026",
       bullets: [
         "Led UI/UX strategy for SaaS platforms (LMS, ERP, CRM, dashboards), improving usability and workflow efficiency.",
         "Managed end-to-end design lifecycle — user research, wireframes, prototypes, design systems, developer handoff — within Agile teams.",
@@ -38,17 +38,17 @@ export const resume = {
       ],
     },
     {
-      role: "Sr. UI/UX Designer",
-      company: "Legendesk",
-      start: "2022",
-      end: "2023",
+      role: "Senior Executive UI/UX Designer",
+      company: "Legendesk (Pvt.) Ltd.",
+      start: "Aug 2022",
+      end: "Apr 2023",
       bullets: [
         "Designed high-converting landing pages and contributed to an internal SaaS sales portal, enhancing engagement and operational efficiency.",
         "Delivered wireframes, interactive prototypes, and high-fidelity UI with seamless design-to-development handoff.",
       ],
     },
     {
-      role: "Executive UI/UX Designer",
+      role: "Executive UI/UX Graphics Designer",
       company: "Fossphorus",
       start: "Feb 2022",
       end: "Aug 2022",
@@ -58,10 +58,10 @@ export const resume = {
       ],
     },
     {
-      role: "Jr. Graphics & Web Designer",
-      company: "TRC",
-      start: "2021",
-      end: "2022",
+      role: "Multimedia Designer",
+      company: "Tech Resource Company (TRC)",
+      start: "Jun 2021",
+      end: "Feb 2022",
       bullets: [
         "Created social media creatives and assisted in end-to-end website design, strengthening brand presence and UI consistency.",
         "Built foundational expertise in branding, typography, and responsive web design principles.",
