@@ -1,6 +1,6 @@
 ---
-/* Uzair Ahmed's SEO site: the page as a map of its sections, in scroll
-   order, with the one real way out: open the live site. Section names and
+/* Uzair Ahmed's SEO site: a screen recording of the live page, then the
+   page as a map of its sections, with the one real way out: open the live site. Section names and
    headings are the site's own; the page is not re-drawn here. */
 const sections = [
   { n: "01", name: "Hero", line: "Organic search that turns into pipeline.", note: "The offer in the first screen, with two ways in: see the case studies, or discuss ROI." },
@@ -18,6 +18,7 @@ const sections = [
 <div class="sm" data-sm>
   <figure class="win">
     <span class="bar" aria-hidden="true"><i></i><i></i><i></i><em>uzairahmedseo.com</em></span>
+    <video class="rec" src="/media/uzair/site-scroll.mp4" poster="/media/uzair/poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Screen recording of uzairahmedseo.com scrolling from the hero to the close"></video>
     <ol class="map">
       {sections.map((s, i) => (
         <li>
@@ -81,7 +82,15 @@ const sections = [
     font-style: normal;
     color: #9a978f;
   }
+  .rec {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1280 / 800;
+    background: #111;
+  }
   .map {
+    border-top: 1px solid #ebeae6;
     list-style: none;
     margin: 0;
     padding: 6px 0;
@@ -137,6 +146,11 @@ const sections = [
     font-size: 13px;
     color: var(--ink);
     text-underline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rec {
+      display: none;
+    }
   }
   @media (max-width: 640px) {
     .sm {

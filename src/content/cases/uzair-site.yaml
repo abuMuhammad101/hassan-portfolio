@@ -4,12 +4,12 @@ angle: A personal site for a B2B SEO consultant. It says what he does on the fir
 order: 9
 meta:
   - { label: Role, value: "Design and build" }
-  - { label: Client, value: "Uzair Ahmed, B2B SEO consultant" }
   - { label: Timeline, value: "2 weeks, discovery call to live" }
+  - { label: Stack, value: "Figma, Astro, GSAP" }
   - { label: Status, value: "Live at uzairahmedseo.com" }
 ndaRecreated: false
 widget: site-visit
-widgetIntro: "The live site as a map of its sections, in scroll order. Pick one, or open the site itself."
+widgetIntro: "The live site, scrolled top to bottom, then mapped by section. Pick one, or open the site itself."
 problem:
   - Uzair sells B2B and SaaS SEO. His buyers decide fast, and they judge an SEO consultant by how well his own site gets the point across.
   - "His brief was short: a super intuitive, interactive website."
