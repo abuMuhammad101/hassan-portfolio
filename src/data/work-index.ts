@@ -81,10 +81,10 @@ export const workIndex: WorkRow[] = [
   {
     id: "uzair-site",
     kind: "website",
-    name: "Uzair Ahmed's Website",
-    tags: ["Website", "Built for a client"],
-    angle: "A personal site that says who he is in the first screen, and gives visitors one clear way to get in touch.",
-    // TODO: add `href` with the live URL once Hassan shares it. Until then the card shows "Live link soon".
+    name: "Uzair Ahmed SEO",
+    tags: ["Website", "SEO consultant"],
+    angle: "A personal site for an SEO consultant: who he is and what he does in the first screen, and one clear way to get in touch.",
+    href: "https://www.uzairahmedseo.com/",
   },
 ];
 

@@ -5,6 +5,7 @@ import Footer from "../components/Footer.astro";
 import TwoToneHeading from "../components/TwoToneHeading.astro";
 import CaseThumb from "../components/CaseThumb.astro";
 import Icon from "../components/Icon.astro";
+import SiteCta from "../components/SiteCta.astro";
 import HeroCanvas from "../components/hero/HeroCanvas.astro";
 import { beliefs, workIndex } from "../data/work-index";
 import { resume } from "../data/resume";
@@ -201,6 +202,7 @@ const earlier = [
             </ul>
           </div>
         </div>
+        <SiteCta where="work" />
         {rest.length > 0 && <ol class="rows" start={featured.length + 1}>
           {rest.map((w, i) => (
             <li class="reveal" id={`work-${w.id}`}>
