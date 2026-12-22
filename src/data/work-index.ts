@@ -5,12 +5,17 @@ export interface WorkRow {
   name: string;
   tags: string[];
   angle: string;
+  /** Work-section filter: a website someone visits, or a product someone uses. */
+  kind: "website" | "product";
   page?: string;
+  /** Live site for work that has no case-study page of its own. */
+  href?: string;
 }
 
 export const workIndex: WorkRow[] = [
   {
     id: "pilgrim-transport",
+    kind: "website",
     name: "Pilgrim Transport Booking",
     tags: ["Web", "Travel"],
     angle: "An agent built the site. I gave back what people need from it.",
@@ -18,6 +23,7 @@ export const workIndex: WorkRow[] = [
   },
   {
     id: "therapy-documentation",
+    kind: "product",
     name: "Therapy Documentation Platform",
     tags: ["Healthcare", "Compliance"],
     angle:
@@ -26,6 +32,7 @@ export const workIndex: WorkRow[] = [
   },
   {
     id: "clinical-copilot",
+    kind: "product",
     name: "Clinical Copilot Overlay",
     tags: ["Healthcare", "AI copilot"],
     angle: "A copilot that cuts the noise: it appears when asked, adapts to the flow, and stays out of the way.",
@@ -33,6 +40,7 @@ export const workIndex: WorkRow[] = [
   },
   {
     id: "claims-agent-console",
+    kind: "product",
     name: "Claims Agent Console",
     tags: ["Healthcare", "AI agents"],
     angle: "A multi-agent billing system kept legible and steerable for the people who answer for it.",
@@ -40,6 +48,7 @@ export const workIndex: WorkRow[] = [
   },
   {
     id: "clicker",
+    kind: "product",
     name: "Clicker",
     tags: ["ERP", "Own product"],
     angle: "An ERP that makes sense: dense data in its most digestible shape, owned solo from schema to screen.",
@@ -47,6 +56,7 @@ export const workIndex: WorkRow[] = [
   },
   {
     id: "istyme",
+    kind: "product",
     name: "isTyme",
     tags: ["Marketplace", "Mobile"],
     angle: "The power of minimal, in a marketplace rooted in the local and the human.",
@@ -54,6 +64,7 @@ export const workIndex: WorkRow[] = [
   },
   {
     id: "quick-service-app",
+    kind: "product",
     name: "Quick-Service Ordering App",
     tags: ["Mobile", "UX audit"],
     angle: "A UX audit that gave the team enough context to make the app ready to compete.",
@@ -61,10 +72,19 @@ export const workIndex: WorkRow[] = [
   },
   {
     id: "hh-global",
+    kind: "website",
     name: "HH Global",
     tags: ["E-commerce", "Shipped"],
     angle: "Sketch to ship, solo, for a US wholesale business.",
     page: "hh-global",
+  },
+  {
+    id: "uzair-site",
+    kind: "website",
+    name: "Uzair Ahmed's Website",
+    tags: ["Website", "Built for a client"],
+    angle: "A personal site that says who he is in the first screen, and gives visitors one clear way to get in touch.",
+    // TODO: add `href` with the live URL once Hassan shares it. Until then the card shows "Live link soon".
   },
 ];
 
