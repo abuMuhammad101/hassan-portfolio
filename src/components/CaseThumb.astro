@@ -6,8 +6,13 @@
 import Icon from "./Icon.astro";
 interface Props {
   kind: string;
+  /* Optional, for items without a hand-built peek (a new website, say):
+     an accent colour and a title give a generic browser-window
+     peek in the same style. */
+  accent?: string;
+  title?: string;
 }
-const { kind } = Astro.props;
+const { kind, accent, title } = Astro.props;
 const marks: Record<string, string> = {
   "pilgrim-transport": "van",
   "therapy-documentation": "heartbeat",
@@ -19,14 +24,24 @@ const marks: Record<string, string> = {
   "quick-service-app": "hamburger",
 };
 const known = kind in marks;
+const icon = known ? marks[kind] : "globe";
+const style = accent ? `--acc:${accent}` : undefined;
 ---
 
-<div class={`folder ${kind}`} aria-hidden="true">
+<div class={`folder ${kind}`} style={style} aria-hidden="true">
   <div class="back"><span class="tab"></span></div>
-  {known && (
-    <>
+  <>
       <div class="sheet s1"><i></i><i></i><i></i></div>
+      <div class="sheet s3"><i></i><i></i><i></i></div>
       <div class:list={["sheet", "s2", { glass: kind === "clinical-copilot" }]}>
+        {!known && (
+          <div class="wb">
+            <span class="dots"><i></i><i></i><i></i></span>
+            <p>{title ?? kind}</p>
+            <span class="ln"></span><span class="ln short"></span>
+            <span class="cta">Visit site</span>
+          </div>
+        )}
         {kind === "pilgrim-transport" && (
           <div class="pg">
             <div class="seg"><b>Airport</b><span>Between cities</span></div>
@@ -89,15 +104,18 @@ const known = kind in marks;
           </div>
         )}
       </div>
-    </>
-  )}
-  <div class="front"><span class="seam"></span>{known && <span class="mark"><Icon name={marks[kind]} weight="duotone" size={22} /></span>}</div>
+  </>
+  <span class="chip"><Icon name={icon} weight="fill" size={17} /></span>
+  <div class="front"><span class="seam"></span><span class="cs">[ Case study ]</span><span class="go"><Icon name="arrow-up-right" size={14} weight="bold" /></span></div>
 </div>
 
 <style>
   .folder {
-    --f-back: #26272c;
-    --f-front: linear-gradient(180deg, #3b3d45 0%, #2b2d33 100%);
+    /* Per-product accent: tints the folder's glow, the edge light and the
+       floating badge. Everything else stays neutral so the sheets read. */
+    --acc: #6d7cff;
+    --f-back: #1f2025;
+    --f-front: linear-gradient(180deg, #34363e 0%, #25262c 100%);
     --ink: #1a1a18;
     --mute: #8c8a81;
     --line: #ebe9e3;
@@ -106,15 +124,28 @@ const known = kind in marks;
     margin: 10px 0 0;
     transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  .pilgrim-transport { --acc: #2fb67c; }
+  .therapy-documentation { --acc: #6a6ef0; }
+  .clinical-copilot { --acc: #a78bfa; }
+  .claims-agent-console { --acc: #f0a23b; }
+  .clicker { --acc: #7c6cf6; }
+  .istyme { --acc: #34c274; }
+  .hh-global { --acc: #d9b25a; }
+  .quick-service-app { --acc: #f26a4f; }
   :global(.card:hover) .folder,
   :global(.card:focus-visible) .folder {
     transform: translateY(-4px);
   }
+  /* The back panel carries a soft accent glow from the top right, the way
+     Linear and Vercel tint their feature cards, and a hairline edge light. */
   .back {
     position: absolute;
     inset: 16px 0 0;
     border-radius: 14px;
-    background: var(--f-back);
+    background:
+      radial-gradient(90% 80% at 78% -10%, color-mix(in srgb, var(--acc) 46%, transparent), transparent 70%),
+      var(--f-back);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06) inset, 0 1px 0 color-mix(in srgb, var(--acc) 55%, transparent) inset;
   }
   .tab {
     position: absolute;
@@ -124,95 +155,200 @@ const known = kind in marks;
     height: 26px;
     border-radius: 12px 12px 0 0;
     background: var(--f-back);
+    box-shadow: 0 1px 0 rgb(255 255 255 / 0.06) inset;
   }
   /* Sheets sit straight, so edges and text stay sharp. */
   .sheet {
     position: absolute;
-    width: 62%;
-    height: 156px;
     border-radius: 12px;
     overflow: hidden;
     transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  .s1 {
-    top: 30px;
+  /* Two flanking sheets behind the front one, so the stack fans out and
+     reads as depth (the Cosmos card fan), tinted with the accent. */
+  .s1,
+  .s3 {
+    top: 44px;
+    width: 36%;
+    height: 140px;
     display: grid;
     align-content: start;
     gap: 7px;
-    padding: 16px 14px;
-    background: #4a4c54;
-    /* Whole-pixel positions at rest, so text is never resampled. */
-    left: 6%;
-    left: round(6%, 1px);
+    padding: 16px 10px;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1) inset;
   }
-  .s1 i {
+  .s1 {
+    background: linear-gradient(160deg, color-mix(in srgb, var(--acc) 40%, #2a2b31), color-mix(in srgb, var(--acc) 12%, #2a2b31));
+    left: 3%;
+    left: round(3%, 1px);
+  }
+  .s3 {
+    top: 54px;
+    background: linear-gradient(200deg, color-mix(in srgb, var(--acc) 24%, #2a2b31), color-mix(in srgb, var(--acc) 6%, #2a2b31));
+    right: 3%;
+  }
+  .s1 i,
+  .s3 i {
     height: 5px;
     border-radius: 3px;
-    background: rgb(255 255 255 / 0.12);
+    background: rgb(255 255 255 / 0.16);
   }
-  .s1 i:nth-child(2) {
+  .s1 i:nth-of-type(2),
+  .s3 i:nth-of-type(2) {
     width: 70%;
   }
-  .s1 i:nth-child(3) {
+  .s1 i:nth-of-type(3),
+  .s3 i:nth-of-type(3) {
     width: 45%;
   }
   .s2 {
-    top: 22px;
+    top: 18px;
+    width: 62%;
+    height: 170px;
     padding: 14px;
     background: #fff;
     color: var(--ink);
-    left: 30%;
-    left: round(30%, 1px);
-    box-shadow: 0 12px 28px -12px rgb(0 0 0 / 0.5);
+    left: 19%;
+    left: round(19%, 1px);
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.04),
+      0 18px 34px -14px rgb(0 0 0 / 0.65);
     font: 400 11px/1.35 var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    -webkit-mask-image: linear-gradient(#000 74%, rgb(0 0 0 / 0.35));
+    mask-image: linear-gradient(#000 74%, rgb(0 0 0 / 0.35));
   }
   :global(.card:hover) .s1,
   :global(.card:focus-visible) .s1 {
-    transform: translateY(-10px);
+    transform: translate(-3px, -12px);
+  }
+  :global(.card:hover) .s3,
+  :global(.card:focus-visible) .s3 {
+    transform: translate(3px, -10px);
   }
   :global(.card:hover) .s2,
   :global(.card:focus-visible) .s2 {
-    transform: translateY(-20px);
+    transform: translateY(-18px);
+  }
+  /* A badge pinned across the top-right corner of the front sheet: the
+     product's icon in its accent colour, which lifts a little further. */
+  .chip {
+    position: absolute;
+    z-index: 2;
+    top: -8px;
+    left: 14px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    color: #fff;
+    background: linear-gradient(160deg, color-mix(in srgb, var(--acc) 100%, #fff 18%), color-mix(in srgb, var(--acc) 100%, #000 28%));
+    box-shadow:
+      0 0 0 3px var(--f-back),
+      0 8px 18px -6px color-mix(in srgb, var(--acc) 70%, #000);
+    transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  :global(.card:hover) .chip,
+  :global(.card:focus-visible) .chip {
+    transform: translateY(-8px) rotate(-6deg);
   }
   .front {
     position: absolute;
+    z-index: 1;
     left: 0;
     right: 0;
     bottom: 0;
-    height: 40%;
+    height: 31%;
     border-radius: 14px;
     background: var(--f-front);
     box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.12) inset,
-      0 -6px 14px -10px rgb(0 0 0 / 0.45),
+      0 1px 0 rgb(255 255 255 / 0.14) inset,
+      0 -8px 16px -10px rgb(0 0 0 / 0.5),
       0 16px 20px -12px rgb(20 20 24 / 0.3);
     transition: box-shadow 0.45s;
   }
   :global(.card:hover) .front,
   :global(.card:focus-visible) .front {
     box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.12) inset,
-      0 -6px 14px -10px rgb(0 0 0 / 0.45),
+      0 1px 0 rgb(255 255 255 / 0.14) inset,
+      0 -8px 16px -10px rgb(0 0 0 / 0.5),
       0 24px 28px -14px rgb(20 20 24 / 0.38);
   }
   .seam {
     position: absolute;
     left: 14px;
     right: 14px;
-    top: 12px;
-    border-top: 1px solid rgb(255 255 255 / 0.08);
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--acc) 70%, transparent), transparent);
   }
-  .mark {
+  .cs {
     position: absolute;
-    right: 16px;
+    left: 16px;
     bottom: 14px;
-    color: rgb(255 255 255 / 0.22);
-    transition: color 0.45s;
+    font: 500 10px/1 var(--font-mono);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.55);
   }
-  :global(.card:hover) .mark,
-  :global(.card:focus-visible) .mark {
-    color: rgb(255 255 255 / 0.5);
+  .go {
+    position: absolute;
+    right: 14px;
+    bottom: 11px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    color: rgb(255 255 255 / 0.6);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18) inset;
+    transition: background 0.3s, color 0.3s, transform 0.3s;
+  }
+  :global(.card:hover) .go,
+  :global(.card:focus-visible) .go {
+    background: var(--acc);
+    color: #fff;
+    transform: translate(1px, -1px);
+  }
+  /* Generic website peek, for items without a hand-built one. */
+  .wb {
+    display: grid;
+    gap: 8px;
+  }
+  .dots {
+    display: flex;
+    gap: 4px;
+  }
+  .dots i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #dcdad3;
+  }
+  .wb p {
+    margin: 4px 0 0;
+    font-size: 15px;
+    font-weight: 500;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+  .ln {
+    height: 5px;
+    border-radius: 3px;
+    background: #ecebe6;
+  }
+  .ln.short {
+    width: 60%;
+  }
+  .cta {
+    justify-self: start;
+    padding: 5px 10px;
+    border-radius: 99px;
+    background: var(--acc);
+    color: #fff;
+    font-size: 8.5px;
+    font-weight: 600;
   }
 
   /* One moment per product. */
@@ -527,7 +663,9 @@ const known = kind in marks;
   }
   @media (prefers-reduced-motion: reduce) {
     .folder,
-    .sheet {
+    .sheet,
+    .chip,
+    .go {
       transition: none;
     }
   }
