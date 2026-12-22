@@ -1,0 +1,598 @@
+---
+/* The first screen of hassank.space: a 3D desk whose monitor opens the About
+   story. It sits over the home page and goes away when the visitor enters.
+
+   - Shown on a fresh visit to "/". Skipped once entered (per tab), for links
+     such as /#work or /#contact, and without JavaScript.
+   - /#desk brings it back, /#readme opens it with the story showing.
+   - The 3D code and its files load only while the desk is on screen. */
+import "@fontsource/pixelify-sans/latin-500.css";
+---
+
+<div id="desk" data-lenis-prevent>
+  <section class="stage" aria-label="Welcome">
+    <img
+      class="poster"
+      data-src="/desk/poster.webp"
+      alt="A beige vintage computer on a walnut desk. Its pixel screen shows a large READ ME button."
+    />
+    <canvas class="scene" aria-hidden="true"></canvas>
+    <header class="top">
+      <p class="who">
+        <b>Hassan Khan</b>
+        <span>Senior product designer</span>
+      </p>
+      <a class="px" href="/" data-leave>
+        Enter the site
+      </a>
+    </header>
+    <a class="px open" href="#readme">
+      Read me
+    </a>
+    <p class="hint">Loading the desk</p>
+    <div class="bar"></div>
+  </section>
+
+  <dialog class="doc" aria-labelledby="doc-title">
+    <div class="win">
+      <header>
+        <span>README.TXT</span>
+        <button type="button" class="close" aria-label="Close readme">
+          <i></i>
+        </button>
+      </header>
+      <article class="page" tabindex="-1">
+        <h2 id="doc-title">Less noise. Real products. Owned end to end.</h2>
+        <div class="cols">
+          <div class="story">
+            <p class="lead">
+              I'm Hassan, a senior product designer in Karachi. I take software that asks too much of people and make it
+              carry more of the weight itself.
+            </p>
+
+            <h3>How I got here</h3>
+            <p>
+              I studied mass communication and started out in 2021, making social media graphics and helping on
+              websites. The job was to get one message through and drop the rest.
+            </p>
+            <p>
+              Then the products got heavier. Landing pages led to a sales portal, then to three years on learning, ERP
+              and CRM platforms. Every team adds a field, a tab or a rule, and the person using it has to carry them
+              all. Clearing that up became my work.
+            </p>
+
+            <h3>What I do now</h3>
+            <p>
+              I design a therapy documentation platform for clinics in the US. Medicare decides what a clinician must
+              write, and in what order. Nobody should have to memorise that, so the product holds the rules. When a step
+              is locked, the screen names what's missing and offers the fix.
+            </p>
+            <p>
+              On my own time I'm building Clicker. I also designed isTyme, a local work marketplace, from its wordmark
+              to the screens for when a payment fails.
+            </p>
+
+            <h3>How I work</h3>
+            <ul>
+              <li>I start with the person, and the rules they live under.</li>
+              <li>I map what nobody asked for: empty, error and half-finished.</li>
+              <li>Agents draft at speed. I decide what's right.</li>
+              <li>I ship in small steps that can be undone.</li>
+              <li>I own what ships, including what goes wrong afterwards.</li>
+            </ul>
+
+            <h3>Say hello</h3>
+            <p>
+              If you have a product that needs an owner, I'd like to hear about it:{" "}
+              <a href="mailto:hassank.uiux@gmail.com">hassank.uiux@gmail.com</a>
+            </p>
+          </div>
+
+          <aside aria-label="At a glance">
+            <dl>
+              <dt>Role</dt>
+              <dd>Senior product designer</dd>
+              <dt>Based in</dt>
+              <dd>Karachi, UTC+5</dd>
+              <dt>Designing since</dt>
+              <dd>2021</dd>
+              <dt>Works with teams in</dt>
+              <dd>US, the Gulf, Pakistan</dd>
+              <dt>Speaks</dt>
+              <dd>English, Arabic, Urdu</dd>
+            </dl>
+            <a class="px" href="/#work" data-leave>
+              See the work
+            </a>
+            <a href="/resume/">Read my resume</a>
+          </aside>
+        </div>
+      </article>
+    </div>
+  </dialog>
+</div>
+
+<script is:inline>
+  // Runs before the first paint, and needs nothing else to load: decides whether
+  // to show the desk, and lets the visitor out of it.
+  (function () {
+    var root = document.documentElement,
+      desk = document.getElementById("desk"),
+      hash = location.hash;
+    var bar = document.querySelector('meta[name="theme-color"]'),
+      barWas = bar && bar.content;
+    var entered = false;
+    try {
+      entered = sessionStorage.getItem("entered") === "1";
+    } catch (e) {}
+    function remember() {
+      try {
+        sessionStorage.setItem("entered", "1");
+      } catch (e) {}
+    }
+    addEventListener("hashchange", function () {
+      if (!root.classList.contains("at-desk") && /^#(desk|readme)$/.test(location.hash)) location.reload();
+    });
+    if (hash ? !/^#(desk|readme)$/.test(hash) : entered) return;
+
+    root.classList.add("at-desk");
+    if (bar) bar.content = "#10201f";
+    var poster = desk.querySelector("[data-src]");
+    poster.src = poster.dataset.src;
+
+    desk.addEventListener("click", function (e) {
+      var a = e.target.closest("a");
+      if (!a || e.ctrlKey || e.metaKey || e.shiftKey) return;
+      if (!a.hasAttribute("data-leave")) {
+        if (a.pathname !== location.pathname) remember();
+        return;
+      }
+      e.preventDefault();
+      remember();
+      history.replaceState(null, "", a.pathname + a.hash);
+      if (bar) bar.content = barWas;
+      desk.classList.add("leaving");
+      root.classList.remove("at-desk");
+      document.querySelectorAll("body > [inert]").forEach(function (el) {
+        el.inert = false;
+      });
+      dispatchEvent(new Event("desk:leave"));
+      var to = a.hash && document.querySelector(a.hash);
+      if (to) to.scrollIntoView();
+      else scrollTo(0, 0);
+      setTimeout(
+        function () {
+          var doc = desk.querySelector("dialog");
+          if (doc.open) doc.close();
+          desk.remove();
+          var home = document.querySelector(".site-header a");
+          if (home) home.focus({ preventScroll: true });
+        },
+        matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : 480,
+      );
+    });
+  })();
+</script>
+
+<script>
+  import manifest from "../scripts/desk/manifest.json";
+
+  const desk = document.getElementById("desk")!;
+  if (document.documentElement.classList.contains("at-desk")) {
+    const $ = <T extends HTMLElement>(sel: string) => desk.querySelector<T>(sel)!;
+    const doc = $<HTMLDialogElement>(".doc"),
+      page = $(".page"),
+      hint = $(".hint"),
+      bar = $(".bar"),
+      link = $<HTMLAnchorElement>(".open");
+    const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const touch = matchMedia("(hover: none)").matches;
+    const saveData = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData;
+    type Monitor = Awaited<ReturnType<typeof import("../scripts/desk/scene.js").createMonitor>>;
+    let monitor: Monitor | null = null,
+      timer = 0,
+      left = false;
+
+    // Keep Tab and screen readers on the desk while it covers the page.
+    document.querySelectorAll<HTMLElement>("body > :not(#desk, script, style)").forEach((el) => (el.inert = true));
+
+    const showDoc = () => {
+      clearTimeout(timer);
+      if (!doc.open) doc.showModal();
+      desk.classList.add("reading");
+      requestAnimationFrame(() => doc.classList.add("in"));
+      page.scrollTop = 0;
+      if (location.hash !== "#readme") location.hash = "readme";
+    };
+    const hideDoc = () => {
+      doc.classList.remove("in");
+      desk.classList.remove("reading");
+      monitor?.close();
+      timer = window.setTimeout(() => doc.open && doc.close(), reduced ? 0 : 280);
+      if (location.hash === "#readme") history.replaceState(null, "", location.pathname + location.search);
+    };
+    $(".close").onclick = hideDoc;
+    doc.addEventListener("cancel", (e) => (e.preventDefault(), hideDoc()));
+    link.onclick = (e) => (e.preventDefault(), monitor ? monitor.activate() : showDoc());
+    link.onfocus = () => monitor?.focus(link.matches(":focus-visible"));
+    link.onblur = () => monitor?.focus(false);
+    const onHash = () => {
+      if (location.hash === "#readme") {
+        if (!doc.open) (monitor?.openNow(), showDoc());
+      } else if (doc.open) hideDoc();
+    };
+    addEventListener("hashchange", onHash);
+    addEventListener(
+      "desk:leave",
+      () => {
+        left = true;
+        doc.classList.remove("in");
+        removeEventListener("hashchange", onHash);
+        setTimeout(() => monitor?.dispose(), 500);
+      },
+      { once: true },
+    );
+    if (location.hash === "#readme") showDoc();
+
+    try {
+      if (saveData) throw new Error("data saver is on");
+      const { createMonitor } = await import("../scripts/desk/scene.js");
+      const m = await createMonitor({
+        canvas: $<HTMLCanvasElement>(".scene"),
+        manifest,
+        onProgress: (p: number) => (bar.style.transform = `scaleX(${p})`),
+        onOpen: showDoc,
+      });
+      if (left) m.dispose();
+      else {
+        monitor = m;
+        if (doc.open) m.openNow();
+        m.start();
+        if (import.meta.env.DEV) Object.assign(window, { monitor: m });
+        desk.classList.add("live");
+        hint.textContent = touch
+          ? "Tap READ ME, the lamp or the keys."
+          : "Click READ ME. The lamp, knobs and your keyboard work too.";
+      }
+    } catch (err) {
+      // No WebGL, data saver, or a failed download: the still image and its READ ME link do the job.
+      console.info("Showing the still desk.", err);
+      hint.textContent = "";
+      bar.hidden = true;
+    }
+  }
+</script>
+
+<style>
+  #desk {
+    --navy: #0d182c;
+    --teal: #2ec4b6;
+    --mint: #78ecd6;
+    --ink: #082230;
+    --amber: #ffa81c;
+    --paper: #f0f0dc;
+    --pixel: "Pixelify Sans", ui-monospace, monospace;
+    color-scheme: dark;
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    display: none;
+    overflow: hidden;
+    background: #0b1413;
+    color: var(--paper);
+    font: 400 16px/1.6 var(--font-mono);
+  }
+  :global(html.at-desk) {
+    overflow: hidden;
+  }
+  :global(html.at-desk) #desk,
+  #desk.leaving {
+    display: block;
+  }
+  #desk.leaving {
+    opacity: 0;
+    scale: 1.05;
+    pointer-events: none;
+    transition:
+      opacity 0.45s ease-in,
+      scale 0.45s ease-in;
+  }
+
+  .top {
+    position: absolute;
+    inset: 0 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 16px;
+    padding: clamp(14px, 2.4vw, 28px);
+    pointer-events: none;
+  }
+  .who {
+    margin: 0;
+    padding: 5px 14px 8px;
+    display: grid;
+    background: #0b1413d9;
+    font-size: 14px;
+    line-height: 1.4;
+    white-space: nowrap;
+  }
+  .who b {
+    font: 500 26px/1.1 var(--pixel);
+  }
+  .px {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+    padding: 8px 20px 10px;
+    background: var(--amber);
+    color: #421406;
+    font: 500 22px/1.2 var(--pixel);
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow:
+      inset 3px 3px #ffe282,
+      inset -3px -3px #c4520e;
+    pointer-events: auto;
+  }
+  .px:hover {
+    background: #ffbe4a;
+  }
+  .px:active {
+    box-shadow:
+      inset 3px 3px #c4520e,
+      inset -3px -3px #ffe282;
+  }
+  .stage {
+    position: fixed;
+    inset: 0;
+  }
+  .scene,
+  .poster {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    display: block;
+  }
+  .poster {
+    object-fit: cover;
+    object-position: 48% 50%;
+    transition: opacity 0.7s;
+  }
+  .scene {
+    touch-action: manipulation;
+    opacity: 0;
+    transition: opacity 0.7s;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  .live .scene {
+    opacity: 1;
+  }
+  .live .poster {
+    opacity: 0;
+  }
+
+  /* A real link: visible to screen readers and search, shown on focus, and the way in when 3D can't run. */
+  .open {
+    position: absolute;
+    left: 50%;
+    bottom: 72px;
+    translate: -50% 0;
+  }
+  .live .open:not(:focus-visible) {
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    min-height: 0;
+    padding: 0;
+    overflow: hidden;
+  }
+  .px:focus-visible,
+  .close:focus-visible,
+  .doc a:focus-visible {
+    outline: 3px solid var(--mint);
+    outline-offset: 3px;
+  }
+
+  .hint {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 16px;
+    width: fit-content;
+    max-width: calc(100% - 32px);
+    margin: 0 auto;
+    padding: 7px 14px;
+    background: #0b1413d9;
+    text-align: center;
+    font-size: 14px;
+    color: var(--paper);
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+  .bar {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    height: 4px;
+    width: 100%;
+    background: var(--amber);
+    transform: scaleX(0);
+    transform-origin: 0 0;
+    transition: opacity 0.5s;
+  }
+  .live .bar,
+  .reading .hint,
+  .hint:empty {
+    opacity: 0;
+  }
+
+  .doc {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    border: 0;
+    padding: clamp(10px, 2.4vw, 28px);
+    background: var(--navy) conic-gradient(#122138 25%, #0d182c 0 50%, #122138 0 75%, #0d182c 0) 0 0 / 8px 8px;
+    color: var(--paper);
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+  .doc::backdrop {
+    background: none;
+  }
+  .doc.in {
+    opacity: 1;
+  }
+  .win {
+    height: 100%;
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    border: 4px solid var(--teal);
+    background: var(--navy);
+  }
+  .win header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--teal);
+    color: var(--ink);
+    padding: 2px 4px 6px 14px;
+    font: 500 26px/1 var(--pixel);
+  }
+  .close {
+    width: 48px;
+    height: 44px;
+    border: 0;
+    background: none;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+  }
+  .close i {
+    width: 24px;
+    height: 24px;
+    background: #ff5c3c;
+    border: 4px solid var(--ink);
+  }
+  .close:hover i {
+    background: #ff8a6e;
+  }
+  .page {
+    overflow: auto;
+    padding: clamp(24px, 5vw, 72px);
+    outline: none;
+  }
+  .page h2 {
+    margin: 0 0 0.75em;
+    max-width: 14em;
+    font: 500 clamp(34px, 5.6vw, 68px)/1.02 var(--pixel);
+    color: var(--amber);
+    text-wrap: balance;
+  }
+  .page h3 {
+    margin: 1.9em 0 0.5em;
+    font: 500 26px/1.1 var(--pixel);
+    color: var(--teal);
+  }
+  .cols {
+    display: grid;
+    gap: 40px clamp(40px, 7vw, 112px);
+    max-width: 1120px;
+  }
+  .story {
+    max-width: 37em;
+  }
+  .story p {
+    margin: 0 0 1em;
+  }
+  .story .lead {
+    font-size: clamp(18px, 1.6vw, 21px);
+    line-height: 1.5;
+  }
+  .story ul {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .story li {
+    padding: 0 0 0.55em 26px;
+    position: relative;
+  }
+  .story li::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: 0.5em;
+    width: 10px;
+    height: 10px;
+    background: var(--amber);
+  }
+  .page a {
+    color: var(--mint);
+    text-underline-offset: 4px;
+    overflow-wrap: anywhere;
+  }
+  .page aside dl {
+    margin: 0 0 24px;
+    border-top: 2px solid #22405a;
+  }
+  .page aside dt {
+    padding-top: 12px;
+    font-size: 14px;
+    color: #9fb3b8;
+  }
+  .page aside dd {
+    margin: 0;
+    padding-bottom: 12px;
+    border-bottom: 2px solid #22405a;
+  }
+  .page aside > a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 48px;
+  }
+  .page .px {
+    color: #421406;
+  }
+  @media (min-width: 900px) {
+    .cols {
+      grid-template-columns: minmax(0, 1fr) 264px;
+    }
+    .page aside {
+      position: sticky;
+      top: 0;
+      align-self: start;
+    }
+  }
+  /* Phones: the way in sits at the bottom, under the thumb. */
+  @media (max-width: 600px) {
+    .top {
+      inset: 0;
+      flex-direction: column;
+    }
+    .top .px {
+      align-self: stretch;
+    }
+    .hint {
+      bottom: 74px;
+    }
+    .open {
+      bottom: 128px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before {
+      transition: none !important;
+    }
+  }
+</style>
