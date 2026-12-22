@@ -103,15 +103,13 @@ import "@fontsource/pixelify-sans/latin-500.css";
               <dt>Speaks</dt>
               <dd>English, Arabic, Urdu</dd>
             </dl>
+            <a class="px" href="/" data-leave>
+              Take me to the site
+            </a>
+            <a href="/resume/">Read my resume</a>
           </aside>
         </div>
       </article>
-      <footer>
-        <a href="/resume/">Read my resume</a>
-        <a class="px" href="/" data-leave>
-          Take me to the site
-        </a>
-      </footer>
     </div>
   </dialog>
 </div>
@@ -467,7 +465,7 @@ import "@fontsource/pixelify-sans/latin-500.css";
   .win {
     height: 100%;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
     border: 4px solid var(--teal);
     background: var(--navy);
   }
@@ -554,7 +552,7 @@ import "@fontsource/pixelify-sans/latin-500.css";
     overflow-wrap: anywhere;
   }
   .page aside dl {
-    margin: 0;
+    margin: 0 0 24px;
     border-top: 2px solid #22405a;
   }
   .page aside dt {
@@ -567,19 +565,14 @@ import "@fontsource/pixelify-sans/latin-500.css";
     padding-bottom: 12px;
     border-bottom: 2px solid #22405a;
   }
-  .win footer {
+  .page aside > a {
     display: flex;
-    flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
-    gap: 8px 28px;
-    padding: 12px clamp(12px, 2vw, 20px);
-    border-top: 4px solid var(--teal);
+    justify-content: center;
+    min-height: 48px;
   }
-  .win footer a:not(.px) {
-    padding: 12px 0;
-    color: var(--mint);
-    text-underline-offset: 4px;
+  .page .px {
+    color: #421406;
   }
   @media (min-width: 900px) {
     .cols {
@@ -599,13 +592,6 @@ import "@fontsource/pixelify-sans/latin-500.css";
     }
     .top .px {
       align-self: stretch;
-    }
-    .win footer {
-      flex-direction: column-reverse;
-      align-items: stretch;
-      gap: 0;
-      padding-bottom: 4px;
-      text-align: center;
     }
     .hint {
       bottom: 74px;
