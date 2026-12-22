@@ -7,13 +7,12 @@ import Icon from "./Icon.astro";
 interface Props {
   kind: string;
   /* Optional, for items without a hand-built peek (a new website, say):
-     an accent colour, a short tag and a title give a generic browser-window
+     an accent colour and a title give a generic browser-window
      peek in the same style. */
   accent?: string;
-  tag?: string;
   title?: string;
 }
-const { kind, accent, tag, title } = Astro.props;
+const { kind, accent, title } = Astro.props;
 const marks: Record<string, string> = {
   "pilgrim-transport": "van",
   "therapy-documentation": "heartbeat",
@@ -24,16 +23,6 @@ const marks: Record<string, string> = {
   "hh-global": "t-shirt",
   "quick-service-app": "hamburger",
 };
-const tags: Record<string, string> = {
-  "pilgrim-transport": "Booking",
-  "therapy-documentation": "Compliance",
-  "clinical-copilot": "Copilot",
-  "claims-agent-console": "Agents",
-  clicker: "ERP",
-  istyme: "Marketplace",
-  "hh-global": "Storefront",
-  "quick-service-app": "Ordering",
-};
 const known = kind in marks;
 const icon = known ? marks[kind] : "globe";
 const style = accent ? `--acc:${accent}` : undefined;
@@ -42,7 +31,8 @@ const style = accent ? `--acc:${accent}` : undefined;
 <div class={`folder ${kind}`} style={style} aria-hidden="true">
   <div class="back"><span class="tab"></span></div>
   <>
-      <div class="sheet s1"><b class="kick"><u></u>{known ? tags[kind] : (tag ?? "Website")}</b><i></i><i></i><i></i></div>
+      <div class="sheet s1"><i></i><i></i><i></i></div>
+      <div class="sheet s3"><i></i><i></i><i></i></div>
       <div class:list={["sheet", "s2", { glass: kind === "clinical-copilot" }]}>
         {!known && (
           <div class="wb">
@@ -116,7 +106,7 @@ const style = accent ? `--acc:${accent}` : undefined;
       </div>
   </>
   <span class="chip"><Icon name={icon} weight="fill" size={17} /></span>
-  <div class="front"><span class="seam"></span><span class="cs">Case study</span><span class="go"><Icon name="arrow-up-right" size={14} weight="bold" /></span></div>
+  <div class="front"><span class="seam"></span><span class="cs">[ Case study ]</span><span class="go"><Icon name="arrow-up-right" size={14} weight="bold" /></span></div>
 </div>
 
 <style>
@@ -174,67 +164,67 @@ const style = accent ? `--acc:${accent}` : undefined;
     overflow: hidden;
     transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
   }
-  /* Back sheet: frosted glass in the product's accent, never a grey blank. */
-  .s1 {
-    top: 36px;
-    width: 50%;
-    height: 150px;
+  /* Two flanking sheets behind the front one, so the stack fans out and
+     reads as depth (the Cosmos card fan), tinted with the accent. */
+  .s1,
+  .s3 {
+    top: 44px;
+    width: 36%;
+    height: 140px;
     display: grid;
     align-content: start;
     gap: 7px;
-    padding: 14px 12px;
-    background: linear-gradient(160deg, color-mix(in srgb, var(--acc) 38%, #2a2b31), color-mix(in srgb, var(--acc) 12%, #2a2b31));
+    padding: 16px 10px;
     box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1) inset;
-    color: #fff;
-    left: 4%;
-    left: round(4%, 1px);
   }
-  .kick {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-bottom: 4px;
-    font: 600 8.5px/1 var(--font-sans);
-    letter-spacing: 0.05em;
-    text-transform: uppercase;
-    color: rgb(255 255 255 / 0.85);
+  .s1 {
+    background: linear-gradient(160deg, color-mix(in srgb, var(--acc) 40%, #2a2b31), color-mix(in srgb, var(--acc) 12%, #2a2b31));
+    left: 3%;
+    left: round(3%, 1px);
   }
-  .kick u {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--acc);
-    box-shadow: 0 0 8px var(--acc);
+  .s3 {
+    top: 54px;
+    background: linear-gradient(200deg, color-mix(in srgb, var(--acc) 24%, #2a2b31), color-mix(in srgb, var(--acc) 6%, #2a2b31));
+    right: 3%;
   }
-  .s1 i {
+  .s1 i,
+  .s3 i {
     height: 5px;
     border-radius: 3px;
     background: rgb(255 255 255 / 0.16);
   }
-  .s1 i:nth-of-type(2) {
+  .s1 i:nth-of-type(2),
+  .s3 i:nth-of-type(2) {
     width: 70%;
   }
-  .s1 i:nth-of-type(3) {
+  .s1 i:nth-of-type(3),
+  .s3 i:nth-of-type(3) {
     width: 45%;
   }
   .s2 {
     top: 18px;
-    width: 60%;
+    width: 62%;
     height: 170px;
     padding: 14px;
     background: #fff;
     color: var(--ink);
-    left: 36%;
-    left: round(36%, 1px);
+    left: 19%;
+    left: round(19%, 1px);
     box-shadow:
       0 0 0 1px rgb(0 0 0 / 0.04),
       0 18px 34px -14px rgb(0 0 0 / 0.65);
     font: 400 11px/1.35 var(--font-sans);
     -webkit-font-smoothing: antialiased;
+    -webkit-mask-image: linear-gradient(#000 74%, rgb(0 0 0 / 0.35));
+    mask-image: linear-gradient(#000 74%, rgb(0 0 0 / 0.35));
   }
   :global(.card:hover) .s1,
   :global(.card:focus-visible) .s1 {
-    transform: translateY(-12px);
+    transform: translate(-3px, -12px);
+  }
+  :global(.card:hover) .s3,
+  :global(.card:focus-visible) .s3 {
+    transform: translate(3px, -10px);
   }
   :global(.card:hover) .s2,
   :global(.card:focus-visible) .s2 {
@@ -297,8 +287,8 @@ const style = accent ? `--acc:${accent}` : undefined;
     position: absolute;
     left: 16px;
     bottom: 14px;
-    font: 500 10px/1 var(--font-sans);
-    letter-spacing: 0.08em;
+    font: 500 10px/1 var(--font-mono);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: rgb(255 255 255 / 0.55);
   }

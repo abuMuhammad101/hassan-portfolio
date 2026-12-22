@@ -175,7 +175,7 @@ const earlier = [
               <span class="mb"></span>
               {earlier.slice(0, 3).map(([label], k) => <span class={`ms ms${k}`}>{label}</span>)}
               <span class="mchip"><Icon name="stack" weight="fill" size={17} /></span>
-              <span class="mf"><span class="seam"></span><span class="mcs">Earlier work</span><span class="mgo"><Icon name="arrow-down" size={14} weight="bold" /></span></span>
+              <span class="mf"><span class="seam"></span><span class="mcs">[ Earlier work ]</span><span class="mgo"><Icon name="arrow-down" size={14} weight="bold" /></span></span>
             </div>
             <span class="card-top">
               <span class="card-num">{String(featured.length + 1).padStart(2, "0")}</span>
@@ -596,8 +596,8 @@ const earlier = [
     position: absolute;
     left: 16px;
     bottom: 14px;
-    font: 500 10px/1 var(--font-sans);
-    letter-spacing: 0.08em;
+    font: 500 10px/1 var(--font-mono);
+    letter-spacing: 0.06em;
     text-transform: uppercase;
     color: rgb(255 255 255 / 0.55);
   }
