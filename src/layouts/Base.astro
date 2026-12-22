@@ -24,7 +24,9 @@ const ogImage = new URL("/og.png", Astro.site).href;
 <html lang="en">
   <head>
     <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    {/* minimum-scale: if anything is ever too wide, Android would zoom the page out to fit it and push
+        fixed elements off screen. Visitors can still zoom in. */}
+    <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />

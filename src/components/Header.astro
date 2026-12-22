@@ -22,7 +22,7 @@ const { showBack = false } = Astro.props;
       <a href="/resume/">Resume</a>
       <a href="/#contact">Contact</a>
     </nav>
-    <a class="site-cta" href="#message" data-open-chat data-chat-prefill="Hi Hassan, I'd like a website like the ones you've built. My business: " data-cta="header">Want a site like this?</a>
+    <a class="site-cta" href="#message" data-open-chat data-chat-prefill="Hi Hassan, I'd like a website like the ones you've built. My business: " data-cta="header">Want a site<span class="cta-rest">&nbsp;like this</span>?</a>
     <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme">
       <span class="icon-sun"><Icon name="sun" size={17} /></span>
       <span class="icon-moon"><Icon name="moon" size={17} /></span>
@@ -129,7 +129,14 @@ const { showBack = false } = Astro.props;
     }
   }
   @media (max-width: 430px) {
-    /* The mark gives way too, so the links and the pill fit a 390px phone. */
+    /* The mark and half the button's words give way too. Links plus the short
+       button come to about 315px, so they fit a 360px phone. */
+    .cta-rest {
+      display: none;
+    }
+    .site-header {
+      padding-inline: 8px;
+    }
     .mark {
       display: none;
     }
@@ -175,6 +182,14 @@ const { showBack = false } = Astro.props;
     }
     .nav a {
       padding: 6px 9px;
+    }
+  }
+  @media (max-width: 345px) {
+    .nav a {
+      padding-inline: 6px;
+    }
+    .site-cta {
+      padding-inline: 8px;
     }
   }
   @media print {
