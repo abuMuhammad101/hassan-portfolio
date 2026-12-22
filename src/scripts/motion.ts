@@ -113,6 +113,11 @@ if (!reduced) {
   add(".hero .meta, .early .facts", { y: 14, duration: 0.7 }, 0.55);
   add(".stage .win", { y: 60, scale: 0.94, filter: "blur(6px)", duration: 1.2, stagger: 0.12, ease: "expo.out" }, 0.55);
   add(".hero .facts li", { y: 18, duration: 0.8, stagger: 0.1 }, 0.95);
+  // Behind the desk, the arrival waits until the visitor enters the site.
+  if (document.documentElement.classList.contains("at-desk")) {
+    intro.pause(0);
+    window.addEventListener("desk:leave", () => intro.play(), { once: true });
+  }
 
   // Figures count up and the product dots pop in when they come into view.
   document.querySelectorAll<HTMLElement>("[data-count]").forEach((el) => {
