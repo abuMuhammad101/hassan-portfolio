@@ -10,9 +10,8 @@ export interface WorkRow {
   page?: string;
   /** Live site for work that has no case-study page of its own. */
   href?: string;
-  /** Peek colour and short tag, for items without a hand-built folder peek. */
+  /** Peek colour, for items without a hand-built folder peek. */
   accent?: string;
-  peekTag?: string;
 }
 
 export const workIndex: WorkRow[] = [
@@ -89,7 +88,6 @@ export const workIndex: WorkRow[] = [
     angle: "Designed and built end to end: a personal site for an SEO consultant that says what he does on the first screen and gives one clear way to get in touch.",
     href: "https://www.uzairahmedseo.com/",
     accent: "#16a34a",
-    peekTag: "SEO",
   },
 ];
 
