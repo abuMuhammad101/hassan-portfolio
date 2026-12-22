@@ -12,6 +12,7 @@ import AgentConsole from "./widgets/AgentConsole.astro";
 import DensityTable from "./widgets/DensityTable.astro";
 import ClickerTour from "./widgets/ClickerTour.astro";
 import SiteTour from "./widgets/SiteTour.astro";
+import SiteMap from "./widgets/SiteMap.astro";
 import FlowCanvas from "./widgets/FlowCanvas.astro";
 import IsTymePhone from "./widgets/IsTymePhone.astro";
 import Icon from "./Icon.astro";
@@ -76,6 +77,7 @@ const slug = Astro.url.pathname.split("/").filter(Boolean).pop();
           {data.widget === "density" && <DensityTable />}
           {data.widget === "tour" && <ClickerTour />}
           {data.widget === "site-tour" && <SiteTour />}
+          {data.widget === "site-visit" && <SiteMap />}
           {data.widget === "range-audit" && <FlowCanvas />}
           {data.widget === "phone-tour" && <IsTymePhone />}
         </StoryDirector>
@@ -88,6 +90,7 @@ const slug = Astro.url.pathname.split("/").filter(Boolean).pop();
           {data.widget === "density" && <DensityTable />}
           {data.widget === "tour" && <ClickerTour />}
           {data.widget === "site-tour" && <SiteTour />}
+          {data.widget === "site-visit" && <SiteMap />}
           {data.widget === "range-audit" && <FlowCanvas />}
           {data.widget === "phone-tour" && <IsTymePhone />}
         </>

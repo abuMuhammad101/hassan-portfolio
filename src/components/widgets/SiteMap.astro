@@ -1,0 +1,166 @@
+---
+/* Uzair Ahmed's SEO site: a screen recording of the live page, then the
+   page as a map of its sections, with the one real way out: open the live site. Section names and
+   headings are the site's own; the page is not re-drawn here. */
+const sections = [
+  { n: "01", name: "Hero", line: "Organic search that turns into pipeline.", note: "The offer in the first screen, with two ways in: see the case studies, or discuss ROI." },
+  { n: "02", name: "Case ticker", line: "Swvl, Qureos, Retailo, SAQ Labels", note: "Client results rotate under the hero, so proof is on screen before any scrolling." },
+  { n: "03", name: "Services", line: "B2B, SaaS, technical, programmatic, enterprise", note: "Five kinds of SEO work, each in one line." },
+  { n: "04", name: "Process", line: "Data in. Revenue out.", note: "Four steps from market intelligence to ROI modelling, so a buyer sees how the work runs." },
+  { n: "05", name: "Case studies", line: "Organic that turned into pipeline.", note: "Four cards with their results listed and the search and app listings behind them." },
+  { n: "06", name: "Testimonials", line: "Trusted by growth leaders.", note: "Six quotes from the people he has worked with." },
+  { n: "07", name: "Traffic sources", line: "Google, Bing, ChatGPT, Perplexity", note: "Search now includes AI answers, and the page says so." },
+  { n: "08", name: "FAQ", line: "Common questions", note: "Agency or fractional lead, startup or established: the questions buyers actually ask." },
+  { n: "09", name: "Close", line: "Ready to make organic your #1 lead source?", note: "One last ask: book a strategy call." },
+];
+---
+
+<div class="sm" data-sm>
+  <figure class="win">
+    <span class="bar" aria-hidden="true"><i></i><i></i><i></i><em>uzairahmedseo.com</em></span>
+    <video class="rec" src="/media/uzair/site-scroll.mp4" poster="/media/uzair/poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Screen recording of uzairahmedseo.com scrolling from the hero to the close"></video>
+    <ol class="map">
+      {sections.map((s, i) => (
+        <li>
+          <button type="button" data-i={i} aria-pressed={i === 0 ? "true" : "false"}>
+            <span class="n">{s.n}</span>
+            <span class="name">{s.name}</span>
+            <span class="line">{s.line}</span>
+          </button>
+        </li>
+      ))}
+    </ol>
+    <figcaption class="note" aria-live="polite" data-note>{sections[0].note}</figcaption>
+  </figure>
+  <a class="live" href="https://www.uzairahmedseo.com/" target="_blank" rel="noopener noreferrer">Open the live site, uzairahmedseo.com ↗</a>
+</div>
+
+<script define:vars={{ notes: sections.map((s) => s.note) }}>
+  document.querySelectorAll("[data-sm]").forEach((root) => {
+    const btns = [...root.querySelectorAll("[data-i]")];
+    const note = root.querySelector("[data-note]");
+    btns.forEach((b) =>
+      b.addEventListener("click", () => {
+        btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
+        note.textContent = notes[Number(b.dataset.i)];
+      }),
+    );
+  });
+</script>
+
+<style>
+  .sm {
+    padding: 32px 28px 22px;
+    background: #f5f5f3;
+  }
+  .win {
+    margin: 0;
+    overflow: hidden;
+    border-radius: 10px;
+    background: #fffefb;
+    box-shadow: var(--lift-3);
+  }
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    height: 30px;
+    padding: 0 12px;
+    border-bottom: 1px solid #ebeae6;
+    background: #f7f7f5;
+  }
+  .bar i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #dcdad4;
+  }
+  .bar em {
+    margin: 0 auto;
+    padding-right: 38px;
+    font-size: 11px;
+    font-style: normal;
+    color: #9a978f;
+  }
+  .rec {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1280 / 800;
+    background: #111;
+  }
+  .map {
+    border-top: 1px solid #ebeae6;
+    list-style: none;
+    margin: 0;
+    padding: 6px 0;
+  }
+  .map button {
+    display: grid;
+    grid-template-columns: 34px 120px minmax(0, 1fr);
+    gap: 12px;
+    align-items: baseline;
+    width: 100%;
+    padding: 11px 20px;
+    border: 0;
+    border-left: 3px solid transparent;
+    background: transparent;
+    font: inherit;
+    text-align: left;
+    color: var(--ink-secondary);
+    cursor: pointer;
+    transition: background 0.2s, border-color 0.2s;
+  }
+  .map button:hover {
+    background: #f4f2ec;
+  }
+  .map button[aria-pressed="true"] {
+    border-left-color: #16a34a;
+    background: #f1f7f2;
+    color: var(--ink);
+  }
+  .n {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .name {
+    font-weight: 500;
+  }
+  .line {
+    font-family: var(--font-editorial);
+    font-style: italic;
+    color: var(--ink-secondary);
+  }
+  .note {
+    margin: 0;
+    padding: 14px 20px 16px 37px;
+    border-top: 1px solid #ebeae6;
+    font-size: var(--text-sm);
+    line-height: 1.5;
+    color: var(--ink-secondary);
+  }
+  .live {
+    display: inline-block;
+    margin-top: 18px;
+    font-size: 13px;
+    color: var(--ink);
+    text-underline-offset: 3px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .rec {
+      display: none;
+    }
+  }
+  @media (max-width: 640px) {
+    .sm {
+      padding: 20px 14px 16px;
+    }
+    .map button {
+      grid-template-columns: 26px minmax(0, 1fr);
+    }
+    .line {
+      grid-column: 2;
+    }
+  }
+</style>
