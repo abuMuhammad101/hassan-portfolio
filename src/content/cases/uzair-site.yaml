@@ -5,13 +5,14 @@ order: 9
 meta:
   - { label: Role, value: "Design and build" }
   - { label: Client, value: "Uzair Ahmed, B2B SEO consultant" }
-  - { label: Platform, value: "Web, mobile first" }
+  - { label: Timeline, value: "2 weeks, discovery call to live" }
   - { label: Status, value: "Live at uzairahmedseo.com" }
 ndaRecreated: false
 widget: site-visit
 widgetIntro: "The live site as a map of its sections, in scroll order. Pick one, or open the site itself."
 problem:
   - Uzair sells B2B and SaaS SEO. His buyers decide fast, and they judge an SEO consultant by how well his own site gets the point across.
+  - "His brief was short: a super intuitive, interactive website."
   - So the site has to do what he promises his clients, show the offer at once and back it with proof, then make the next step obvious.
 constraints:
   - One person's practice, so the site has to feel personal, not agency.
@@ -19,6 +20,8 @@ constraints:
   - Search now includes AI answers, and the site should say so.
 decisionsIntro: What shaped it.
 decisions:
+  - title: Tell the SEO story visually
+    body: "The hardest call. SEO is hard to picture, so the page tells it with graphics and motion instead of paragraphs: results that move, a process that unfolds, search sources shown as icons."
   - title: Offer first, in his words
     body: "The hero says it plainly: organic search that turns into pipeline. Two ways in sit under it, see the case studies or discuss ROI."
   - title: Proof before the pitch
@@ -33,6 +36,6 @@ states:
   - { icon: device-mobile, name: On a phone, note: Menu collapses and the hero keeps its two actions }
   - { icon: question, name: Still unsure, note: "An FAQ answers agency vs fractional, and startup vs established" }
 evidence:
-  - Live at uzairahmedseo.com.
+  - Live at uzairahmedseo.com, two weeks from the discovery call.
   - Uzair shared that people are praising the site.
 next: More case studies and a newsletter signup as his client list grows.
