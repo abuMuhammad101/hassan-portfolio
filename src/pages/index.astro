@@ -174,7 +174,8 @@ const earlier = [
             <div class="mfold" aria-hidden="true">
               <span class="mb"></span>
               {earlier.slice(0, 3).map(([label], k) => <span class={`ms ms${k}`}>{label}</span>)}
-              <span class="mf"><span class="seam"></span></span>
+              <span class="mchip"><Icon name="stack" weight="fill" size={17} /></span>
+              <span class="mf"><span class="seam"></span><span class="mcs">Earlier work</span><span class="mgo"><Icon name="arrow-down" size={14} weight="bold" /></span></span>
             </div>
             <span class="card-top">
               <span class="card-num">{String(featured.length + 1).padStart(2, "0")}</span>
@@ -572,7 +573,45 @@ const earlier = [
   .mb {
     inset: 16px 0 0;
     border-radius: 14px;
-    background: #26272c;
+    background:
+      radial-gradient(90% 80% at 78% -10%, rgb(160 168 190 / 0.32), transparent 70%),
+      #1f2025;
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06) inset, 0 1px 0 rgb(190 196 214 / 0.4) inset;
+  }
+  .mchip {
+    position: absolute;
+    z-index: 2;
+    top: -8px;
+    left: 14px;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 11px;
+    color: #fff;
+    background: linear-gradient(160deg, #9aa1b4, #5d6478);
+    box-shadow: 0 0 0 3px #1f2025, 0 8px 18px -6px rgb(0 0 0 / 0.6);
+  }
+  .mcs {
+    position: absolute;
+    left: 16px;
+    bottom: 14px;
+    font: 500 10px/1 var(--font-sans);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: rgb(255 255 255 / 0.55);
+  }
+  .mgo {
+    position: absolute;
+    right: 14px;
+    bottom: 11px;
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    color: rgb(255 255 255 / 0.6);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18) inset;
   }
   .mb::before {
     content: "";
@@ -606,8 +645,9 @@ const earlier = [
   .ms1 { top: 54px; transform: translateX(2%); background: #e9e8e4; }
   .ms2 { top: 78px; }
   .mf {
+    z-index: 1;
     bottom: 0;
-    height: 40%;
+    height: 31%;
     border-radius: 14px;
     background: linear-gradient(180deg, #3b3d45 0%, #2b2d33 100%);
     box-shadow:
@@ -619,8 +659,9 @@ const earlier = [
     position: absolute;
     left: 14px;
     right: 14px;
-    top: 12px;
-    border-top: 1px solid rgb(255 255 255 / 0.08);
+    top: 0;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, rgb(190 196 214 / 0.6), transparent);
   }
   .more:hover .ms0 { transform: translate(-3%, -12px); }
   .more:hover .ms1 { transform: translate(2%, -8px); }
