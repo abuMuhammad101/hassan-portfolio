@@ -37,7 +37,7 @@ export const workIndex: WorkRow[] = [
     kind: "website",
     name: "Uzair Ahmed SEO",
     tags: ["Website", "Design + build"],
-    angle: "Designed and built end to end: a personal site for an SEO consultant that says what he does on the first screen and gives one clear way to get in touch.",
+    angle: "Designed and built end to end: a personal site for a B2B SEO consultant that says what he does on the first screen and gives one clear way to get in touch.",
     page: "uzair-site",
     href: "https://www.uzairahmedseo.com/",
     accent: "#16a34a",
