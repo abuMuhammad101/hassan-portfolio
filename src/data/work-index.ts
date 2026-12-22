@@ -10,6 +10,9 @@ export interface WorkRow {
   page?: string;
   /** Live site for work that has no case-study page of its own. */
   href?: string;
+  /** Peek colour and short tag, for items without a hand-built folder peek. */
+  accent?: string;
+  peekTag?: string;
 }
 
 export const workIndex: WorkRow[] = [
@@ -82,9 +85,11 @@ export const workIndex: WorkRow[] = [
     id: "uzair-site",
     kind: "website",
     name: "Uzair Ahmed SEO",
-    tags: ["Website", "SEO consultant"],
-    angle: "A personal site for an SEO consultant: who he is and what he does in the first screen, and one clear way to get in touch.",
+    tags: ["Website", "Design + build"],
+    angle: "Designed and built end to end: a personal site for an SEO consultant that says what he does on the first screen and gives one clear way to get in touch.",
     href: "https://www.uzairahmedseo.com/",
+    accent: "#16a34a",
+    peekTag: "SEO",
   },
 ];
 
