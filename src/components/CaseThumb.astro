@@ -11,8 +11,10 @@ interface Props {
      peek in the same style. */
   accent?: string;
   title?: string;
+  /* Label on the folder front. Defaults to "Case study"; external sites say "Visit site". */
+  label?: string;
 }
-const { kind, accent, title } = Astro.props;
+const { kind, accent, title, label = "Case study" } = Astro.props;
 const marks: Record<string, string> = {
   "pilgrim-transport": "van",
   "therapy-documentation": "heartbeat",
@@ -106,7 +108,7 @@ const style = accent ? `--acc:${accent}` : undefined;
       </div>
   </>
   <span class="chip"><Icon name={icon} weight="fill" size={17} /></span>
-  <div class="front"><span class="seam"></span><span class="cs">[ Case study ]</span><span class="go"><Icon name="arrow-up-right" size={14} weight="bold" /></span></div>
+  <div class="front"><span class="seam"></span><span class="cs">[ {label} ]</span><span class="go"><Icon name="arrow-up-right" size={14} weight="bold" /></span></div>
 </div>
 
 <style>
