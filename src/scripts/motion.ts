@@ -24,7 +24,8 @@ if (!reduced) {
   // momentum scrolling, which is smoother than anything layered on top of it.
   const touch = window.matchMedia("(hover: none), (pointer: coarse)").matches;
   if (!touch) {
-    const lenis = new Lenis({ duration: 1.05 });
+    // `anchors` makes in-page links (#work, #contact) glide instead of jumping.
+    const lenis = new Lenis({ duration: 1.05, anchors: { offset: -72, duration: 1.3 } });
     lenis.on("scroll", ScrollTrigger.update);
     gsap.ticker.add((time) => lenis.raf(time * 1000));
     gsap.ticker.lagSmoothing(0);
