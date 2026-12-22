@@ -171,7 +171,7 @@ const earlier = [
             const Tag = url ? "a" : "div";
             return (
               <Tag class="card reveal" href={url} id={`work-${w.id}`} data-kind={w.kind} target={w.href && !w.page ? "_blank" : undefined} rel={w.href && !w.page ? "noopener noreferrer" : undefined}>
-                <CaseThumb kind={w.id} />
+                <CaseThumb kind={w.id} accent={w.accent} title={w.name} />
                 <span class="card-top">
                   <span class="card-num" data-num>{String(i + 1).padStart(2, "0")}</span>
                   <span class="card-tags">{w.tags.join(" · ")}</span>
