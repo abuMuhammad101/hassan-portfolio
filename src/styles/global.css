@@ -247,6 +247,13 @@ html.lenis body {
 .lenis.lenis-smooth {
   scroll-behavior: auto !important;
 }
+/* Touch devices run without Lenis: let the browser glide to in-page links. */
+@media (prefers-reduced-motion: no-preference) {
+  html:not(.lenis) {
+    scroll-behavior: smooth;
+    scroll-padding-top: 72px;
+  }
+}
 
 
 /* Page transitions -------------------------------------------------------
