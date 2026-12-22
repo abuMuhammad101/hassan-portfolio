@@ -188,24 +188,15 @@ const earlier = [
               </Tag>
             );
           })}
-          <div class="card more reveal" data-kind="product">
-            <div class="mfold" aria-hidden="true">
-              <span class="mb"></span>
-              {earlier.slice(0, 3).map(([label], k) => <span class={`ms ms${k}`}>{label}</span>)}
-              <span class="mchip"><Icon name="stack" weight="fill" size={17} /></span>
-              <span class="mf"><span class="seam"></span><span class="mcs">[ Earlier work ]</span><span class="mgo"><Icon name="arrow-down" size={14} weight="bold" /></span></span>
-            </div>
-            <span class="card-top">
-              <span class="card-num" data-num>{String(featured.length + 1).padStart(2, "0")}</span>
-              <span class="card-tags">Side projects · Earlier</span>
-            </span>
-            <span class="card-name">Earlier work</span>
-            <ul class="more-links">
-              {earlier.map(([label, href]) => <li><a href={href}>{label}<Icon name="arrow-up-right" size={13} /></a></li>)}
-            </ul>
-          </div>
+          <SiteCta variant="card" where="work" />
         </div>
-        <SiteCta where="work" />
+        <div class="archive reveal" data-archive data-kind="product">
+          <h3>Archive</h3>
+          <p>Earlier and side projects.</p>
+          <ul class="more-links">
+            {earlier.map(([label, href]) => <li><a href={href}>{label}<Icon name="arrow-up-right" size={13} /></a></li>)}
+          </ul>
+        </div>
         {rest.length > 0 && <ol class="rows" start={featured.length + 1}>
           {rest.map((w, i) => (
             <li class="reveal" id={`work-${w.id}`}>
@@ -316,14 +307,14 @@ const earlier = [
     }
     // Work filter: All, Websites, Product. Hides cards and renumbers the rest.
     const chips = document.querySelectorAll<HTMLButtonElement>("[data-chips] [data-filter]");
-    const cards = document.querySelectorAll<HTMLElement>("[data-cards] > .card");
+    const cards = document.querySelectorAll<HTMLElement>("[data-cards] > .card, [data-archive]");
     chips.forEach((c) =>
       c.addEventListener("click", () => {
         const f = c.dataset.filter;
         chips.forEach((o) => o.setAttribute("aria-pressed", String(o === c)));
         let n = 0;
         cards.forEach((card) => {
-          const show = f === "all" || card.dataset.kind === f;
+          const show = f === "all" || !card.dataset.kind || card.dataset.kind === f;
           card.hidden = !show;
           if (show) {
             card.style.opacity = "1"; // filtered-in cards must not wait on a scroll reveal
@@ -642,118 +633,27 @@ const earlier = [
     font-size: var(--text-sm);
     font-weight: 500;
   }
-  /* The ninth folder: paper, holding the earlier projects. */
-  .more {
-    color: var(--ink);
+  /* The archive: earlier projects as a slim list under the cards. */
+  .archive {
+    margin-top: var(--space-6);
   }
-  .mfold {
-    position: relative;
-    height: 212px;
-    margin: 10px 0 0;
+  .archive h3 {
+    margin: 0;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: var(--text-lg);
   }
-  .mb,
-  .mf {
-    position: absolute;
-    left: 0;
-    right: 0;
-    border-radius: 14px;
+  .archive p {
+    margin: 4px 0 0;
+    font-size: var(--text-sm);
+    color: var(--ink-muted);
   }
-  .mb {
-    inset: 16px 0 0;
-    border-radius: 14px;
-    background:
-      radial-gradient(90% 80% at 78% -10%, rgb(160 168 190 / 0.32), transparent 70%),
-      #1f2025;
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.06) inset, 0 1px 0 rgb(190 196 214 / 0.4) inset;
-  }
-  .mchip {
-    position: absolute;
-    z-index: 2;
-    top: -8px;
-    left: 14px;
+  .archive .more-links {
+    margin-top: var(--space-2);
     display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 11px;
-    color: #fff;
-    background: linear-gradient(160deg, #9aa1b4, #5d6478);
-    box-shadow: 0 0 0 3px #1f2025, 0 8px 18px -6px rgb(0 0 0 / 0.6);
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    column-gap: 32px;
   }
-  .mcs {
-    position: absolute;
-    left: 16px;
-    bottom: 14px;
-    font: 500 10px/1 var(--font-mono);
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: rgb(255 255 255 / 0.55);
-  }
-  .mgo {
-    position: absolute;
-    right: 14px;
-    bottom: 11px;
-    display: grid;
-    place-items: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    color: rgb(255 255 255 / 0.6);
-    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.18) inset;
-  }
-  .mb::before {
-    content: "";
-    position: absolute;
-    left: 0;
-    top: -12px;
-    width: 38%;
-    height: 26px;
-    border-radius: 12px 12px 0 0;
-    background: inherit;
-  }
-  .ms {
-    position: absolute;
-    left: 8%;
-    right: 8%;
-    height: 120px;
-    padding: 6px 12px;
-    border-radius: 9px;
-    background: #fff;
-    color: #1a1a18;
-    box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.55);
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    line-height: 14px;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
-  }
-  .ms0 { top: 30px; transform: translateX(-3%); background: #4a4c54; color: rgb(255 255 255 / 0.7); box-shadow: none; }
-  .ms1 { top: 54px; transform: translateX(2%); background: #e9e8e4; }
-  .ms2 { top: 78px; }
-  .mf {
-    z-index: 1;
-    bottom: 0;
-    height: 31%;
-    border-radius: 14px;
-    background: linear-gradient(180deg, #3b3d45 0%, #2b2d33 100%);
-    box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.12) inset,
-      0 -6px 14px -10px rgb(0 0 0 / 0.45),
-      0 16px 20px -12px rgb(20 20 24 / 0.3);
-  }
-  .mf .seam {
-    position: absolute;
-    left: 14px;
-    right: 14px;
-    top: 0;
-    height: 1px;
-    background: linear-gradient(90deg, transparent, rgb(190 196 214 / 0.6), transparent);
-  }
-  .more:hover .ms0 { transform: translate(-3%, -12px); }
-  .more:hover .ms1 { transform: translate(2%, -8px); }
-  .more:hover .ms2 { transform: translateY(-6px); }
   .more-links {
     list-style: none;
     margin: 10px 0 0;

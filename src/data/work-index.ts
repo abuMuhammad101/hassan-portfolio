@@ -16,14 +16,6 @@ export interface WorkRow {
 
 export const workIndex: WorkRow[] = [
   {
-    id: "pilgrim-transport",
-    kind: "website",
-    name: "Pilgrim Transport Booking",
-    tags: ["Web", "Travel"],
-    angle: "An agent built the site. I gave back what people need from it.",
-    page: "pilgrim-transport",
-  },
-  {
     id: "therapy-documentation",
     kind: "product",
     name: "Therapy Documentation Platform",
@@ -39,6 +31,15 @@ export const workIndex: WorkRow[] = [
     tags: ["Healthcare", "AI copilot"],
     angle: "A copilot that cuts the noise: it appears when asked, adapts to the flow, and stays out of the way.",
     page: "clinical-copilot",
+  },
+  {
+    id: "uzair-site",
+    kind: "website",
+    name: "Uzair Ahmed SEO",
+    tags: ["Website", "Design + build"],
+    angle: "Designed and built end to end: a personal site for an SEO consultant that says what he does on the first screen and gives one clear way to get in touch.",
+    href: "https://www.uzairahmedseo.com/",
+    accent: "#16a34a",
   },
   {
     id: "claims-agent-console",
@@ -57,22 +58,6 @@ export const workIndex: WorkRow[] = [
     page: "clicker",
   },
   {
-    id: "istyme",
-    kind: "product",
-    name: "isTyme",
-    tags: ["Marketplace", "Mobile"],
-    angle: "The power of minimal, in a marketplace rooted in the local and the human.",
-    page: "istyme",
-  },
-  {
-    id: "quick-service-app",
-    kind: "product",
-    name: "Quick-Service Ordering App",
-    tags: ["Mobile", "UX audit"],
-    angle: "A UX audit that gave the team enough context to make the app ready to compete.",
-    page: "quick-service-app",
-  },
-  {
     id: "hh-global",
     kind: "website",
     name: "HH Global",
@@ -81,13 +66,28 @@ export const workIndex: WorkRow[] = [
     page: "hh-global",
   },
   {
-    id: "uzair-site",
+    id: "istyme",
+    kind: "product",
+    name: "isTyme",
+    tags: ["Marketplace", "Mobile"],
+    angle: "The power of minimal, in a marketplace rooted in the local and the human.",
+    page: "istyme",
+  },
+  {
+    id: "pilgrim-transport",
     kind: "website",
-    name: "Uzair Ahmed SEO",
-    tags: ["Website", "Design + build"],
-    angle: "Designed and built end to end: a personal site for an SEO consultant that says what he does on the first screen and gives one clear way to get in touch.",
-    href: "https://www.uzairahmedseo.com/",
-    accent: "#16a34a",
+    name: "Pilgrim Transport Booking",
+    tags: ["Web", "Travel"],
+    angle: "An agent built the site. I gave back what people need from it.",
+    page: "pilgrim-transport",
+  },
+  {
+    id: "quick-service-app",
+    kind: "product",
+    name: "Quick-Service Ordering App",
+    tags: ["Mobile", "UX audit"],
+    angle: "A UX audit that gave the team enough context to make the app ready to compete.",
+    page: "quick-service-app",
   },
 ];
 
