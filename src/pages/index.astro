@@ -5,12 +5,14 @@ import Footer from "../components/Footer.astro";
 import TwoToneHeading from "../components/TwoToneHeading.astro";
 import CaseThumb from "../components/CaseThumb.astro";
 import Icon from "../components/Icon.astro";
+import SiteCta from "../components/SiteCta.astro";
 import HeroCanvas from "../components/hero/HeroCanvas.astro";
 import { beliefs, workIndex } from "../data/work-index";
 import { resume } from "../data/resume";
 
 const nameOf = (id: string) => workIndex.find((w) => w.id === id)?.name ?? id;
-const featured = workIndex.filter((w) => w.page);
+const featured = workIndex.filter((w) => w.page || w.href || w.kind === "website");
+const realCount = 4; // Clicker, isTyme, HH Global and Uzair's site are shown as themselves.
 const rest = workIndex.filter((w) => !featured.includes(w));
 const ways = [
   { icon: "user", title: "Start with the person", body: "And the rules they live under, before any screen." },
@@ -51,7 +53,7 @@ const earlier = [
 
 <Base
   title="Muhammad Hassan Khan — Senior Product Designer"
-  description="Less noise. Real products. Owned end to end. Senior product designer in Karachi working on healthcare compliance, AI copilots, dense business software and local marketplaces."
+  description="Less noise. Real products. Owned end to end. Senior product designer in Karachi. Products for healthcare compliance, AI agents and dense business software, and websites that make a business clear in seconds."
 >
   <Header />
 
@@ -61,9 +63,10 @@ const earlier = [
         <TwoToneHeading as="h1" size="hero" lead="Less noise." rest="Real products, owned end to end." />
         <div class="intro">
           <p>
-            I'm Hassan, a senior product designer in Karachi. Healthcare compliance, AI copilots, dense business
-            software and local marketplaces: I decide what's right for the people using them, ship it, and own
-            what happens next.
+            I'm Hassan, a senior product designer in Karachi. I design the product and the website that explains it:
+            healthcare compliance, AI agents and dense business software on one side, fast, clear sites for
+            businesses on the other. I decide what's right for the people using them, ship it, and own what
+            happens next.
           </p>
           <div class="cta">
             <a class="btn" href="#work">See the work <Icon name="arrow-right" size={16} /></a>
@@ -90,10 +93,10 @@ const earlier = [
         </li>
         <li>
           <span class="f-top">
-            <b class="big" data-count="8">8</b><em>products showcased here</em>
-            <span class="dots" aria-hidden="true">{Array.from({ length: 8 }, (_, k) => <i class:list={{ nda: k >= 3 }}></i>)}</span>
+            <b class="big" data-count={workIndex.length}>{workIndex.length}</b><em>projects showcased here</em>
+            <span class="dots" aria-hidden="true">{Array.from({ length: workIndex.length }, (_, k) => <i class:list={{ nda: k >= realCount }}></i>)}</span>
           </span>
-          <p>Three as the real thing. Five under NDA, re-created with stand-in names and data.</p>
+          <p>{realCount} as the real thing, products and sites. {workIndex.length - realCount} under NDA, re-created with stand-in names and data.</p>
         </li>
       </ul>
 
@@ -156,21 +159,34 @@ const earlier = [
 
     <section class="frame wrap-wide" id="work" aria-labelledby="work-h">
       <div class="band">
-        <h2 id="work-h" class="band-title">Eight products, one way of working.</h2>
-        <div class="cards">
-          {featured.map((w, i) => (
-            <a class="card reveal" href={`/work/${w.page}/`} id={`work-${w.id}`}>
-              <CaseThumb kind={w.id} />
-              <span class="card-top">
-                <span class="card-num">{String(i + 1).padStart(2, "0")}</span>
-                <span class="card-tags">{w.tags.join(" · ")}</span>
-              </span>
-              <span class="card-name" style={`view-transition-name: t-${w.page}`}>{w.name}</span>
-              <span class="card-angle">{w.angle}</span>
-              <span class="card-link">Read the case study <Icon name="arrow-up-right" size={15} /></span>
-            </a>
-          ))}
-          <div class="card more reveal">
+        <h2 id="work-h" class="band-title">Products and websites, one way of working.</h2>
+        <div class="chips" role="group" aria-label="Filter the work" data-chips>
+          <button type="button" class="chip" aria-pressed="true" data-filter="all">All <span>{workIndex.length}</span></button>
+          <button type="button" class="chip" aria-pressed="false" data-filter="website">Websites <span>{workIndex.filter((w) => w.kind === "website").length}</span></button>
+          <button type="button" class="chip" aria-pressed="false" data-filter="product">Product <span>{workIndex.filter((w) => w.kind === "product").length}</span></button>
+        </div>
+        <div class="cards" data-cards>
+          {featured.map((w, i) => {
+            const url = w.page ? `/work/${w.page}/` : w.href;
+            const Tag = url ? "a" : "div";
+            return (
+              <Tag class="card reveal" href={url} id={`work-${w.id}`} data-kind={w.kind} target={w.href && !w.page ? "_blank" : undefined} rel={w.href && !w.page ? "noopener noreferrer" : undefined}>
+                <CaseThumb kind={w.id} accent={w.accent} title={w.name} />
+                <span class="card-top">
+                  <span class="card-num" data-num>{String(i + 1).padStart(2, "0")}</span>
+                  <span class="card-tags">{w.tags.join(" · ")}</span>
+                </span>
+                <span class="card-name" style={w.page ? `view-transition-name: t-${w.page}` : undefined}>{w.name}</span>
+                <span class="card-angle">{w.angle}</span>
+                {url ? (
+                  <span class="card-link">{w.page ? "Read the case study" : "Visit the site"} <Icon name="arrow-up-right" size={15} /></span>
+                ) : (
+                  <span class="card-link soon">Live link soon</span>
+                )}
+              </Tag>
+            );
+          })}
+          <div class="card more reveal" data-kind="product">
             <div class="mfold" aria-hidden="true">
               <span class="mb"></span>
               {earlier.slice(0, 3).map(([label], k) => <span class={`ms ms${k}`}>{label}</span>)}
@@ -178,7 +194,7 @@ const earlier = [
               <span class="mf"><span class="seam"></span><span class="mcs">[ Earlier work ]</span><span class="mgo"><Icon name="arrow-down" size={14} weight="bold" /></span></span>
             </div>
             <span class="card-top">
-              <span class="card-num">{String(featured.length + 1).padStart(2, "0")}</span>
+              <span class="card-num" data-num>{String(featured.length + 1).padStart(2, "0")}</span>
               <span class="card-tags">Side projects · Earlier</span>
             </span>
             <span class="card-name">Earlier work</span>
@@ -187,6 +203,7 @@ const earlier = [
             </ul>
           </div>
         </div>
+        <SiteCta where="work" />
         {rest.length > 0 && <ol class="rows" start={featured.length + 1}>
           {rest.map((w, i) => (
             <li class="reveal" id={`work-${w.id}`}>
@@ -256,7 +273,7 @@ const earlier = [
         <span class="end-h tl" aria-hidden="true"></span><span class="end-h tr" aria-hidden="true"></span>
         <span class="end-h bl" aria-hidden="true"></span><span class="end-h br" aria-hidden="true"></span>
         <div class="end-copy">
-          <h2 id="contact-h" class="end-title"><span>Have a product that needs an owner?</span> <span class="rest">Let's talk.</span></h2>
+          <h2 id="contact-h" class="end-title"><span>Have a product or a website that needs an owner?</span> <span class="rest">Let's talk.</span></h2>
           <p class="end-time">Karachi <b data-clock>—</b> · UTC+5</p>
         </div>
         <div class="end-act">
@@ -295,6 +312,26 @@ const earlier = [
       );
       items.forEach((el) => io.observe(el));
     }
+    // Work filter: All, Websites, Product. Hides cards and renumbers the rest.
+    const chips = document.querySelectorAll<HTMLButtonElement>("[data-chips] [data-filter]");
+    const cards = document.querySelectorAll<HTMLElement>("[data-cards] > .card");
+    chips.forEach((c) =>
+      c.addEventListener("click", () => {
+        const f = c.dataset.filter;
+        chips.forEach((o) => o.setAttribute("aria-pressed", String(o === c)));
+        let n = 0;
+        cards.forEach((card) => {
+          const show = f === "all" || card.dataset.kind === f;
+          card.hidden = !show;
+          if (show) {
+            card.style.opacity = "1"; // filtered-in cards must not wait on a scroll reveal
+            card.style.transform = "none";
+            const num = card.querySelector<HTMLElement>("[data-num]");
+            if (num) num.textContent = String(++n).padStart(2, "0");
+          }
+        });
+      }),
+    );
     // Karachi time, to the minute.
     const clock = document.querySelector<HTMLElement>("[data-clock]");
     const tick = () => {
@@ -506,6 +543,55 @@ const earlier = [
     .rule::after {
       display: none;
     }
+  }
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: var(--space-3) 0 var(--space-4);
+  }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+    background: transparent;
+    color: var(--ink-secondary);
+    font: inherit;
+    font-size: var(--text-sm);
+    cursor: pointer;
+    transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+  }
+  .chip span {
+    font-size: 12px;
+    color: var(--ink-muted);
+    font-variant-numeric: tabular-nums;
+  }
+  .chip:hover {
+    border-color: var(--ink);
+    color: var(--ink);
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--bg);
+  }
+  .chip[aria-pressed="true"] span {
+    color: inherit;
+    opacity: 0.7;
+  }
+  .chip:focus-visible {
+    outline: 2px solid var(--accent-site);
+    outline-offset: 2px;
+  }
+  .card[hidden] {
+    display: none;
+  }
+  .card-link.soon {
+    color: var(--ink-muted);
+    font-weight: 400;
   }
   .cards {
     display: grid;

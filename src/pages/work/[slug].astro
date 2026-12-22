@@ -3,6 +3,7 @@ import { getCollection } from "astro:content";
 import Base from "../../layouts/Base.astro";
 import Header from "../../components/Header.astro";
 import Footer from "../../components/Footer.astro";
+import SiteCta from "../../components/SiteCta.astro";
 
 import CaseStudy from "../../components/CaseStudy.astro";
 import Icon from "../../components/Icon.astro";
@@ -46,6 +47,7 @@ const siblings = entry
   <Base title={`${[study.title, study.titleRest].filter(Boolean).join(" ")} — Hassan Khan`} description={study.angle}>
     <Header showBack wide />
     <CaseStudy data={study} next={next} />
+    <div class="wrap-wide cta-wrap"><SiteCta where="case" /></div>
     <Footer />
   </Base>
 ) : (

@@ -9,6 +9,7 @@ const email = "hassank.uiux@gmail.com";
 const starts = [
   ["I'm hiring", "Hi Hassan, I'm hiring for a role: "],
   ["I have a product", "Hi Hassan, I have a product that needs a designer: "],
+  ["I need a website", "Hi Hassan, I'd like a website like the ones you've built. My business: "],
   ["Just saying hi", "Hi Hassan, "],
 ];
 ---
@@ -84,6 +85,13 @@ const starts = [
       a.addEventListener("click", (e) => {
         e.preventDefault();
         set(true);
+        // A call to action can arrive with its first line already written.
+        const pre = a.dataset.chatPrefill;
+        if (pre && !input.value.trim() && root.dataset.step === "message") {
+          input.value = pre;
+          fit();
+          input.setSelectionRange(pre.length, pre.length);
+        }
       }),
     );
 
