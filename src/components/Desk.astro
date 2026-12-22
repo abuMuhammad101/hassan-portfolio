@@ -2,8 +2,10 @@
 /* The first screen of hassank.space: a 3D desk whose monitor opens the About
    story. It sits over the home page and goes away when the visitor enters.
 
-   - Shown on a fresh visit to "/". Skipped once entered (per tab), for links
-     such as /#work or /#contact, and without JavaScript.
+   - Shown on every arrival at "/" and every reload, whatever the link. Only
+     moving around inside the site (a link or the back button from another page
+     here) goes straight to the home page. Without JavaScript it never shows.
+   - A link such as /#work still lands on the work, once the visitor enters.
    - /#desk brings it back, /#readme opens it with the story showing.
    - The 3D code and its files load only while the desk is on screen. */
 import "@fontsource/pixelify-sans/latin-500.css";
@@ -23,7 +25,7 @@ import "@fontsource/pixelify-sans/latin-500.css";
         <span>Senior product designer</span>
       </p>
       <a class="px" href="/" data-leave>
-        Enter the site
+        Take me to the site
       </a>
     </header>
     <a class="px open" href="#readme">
@@ -101,13 +103,15 @@ import "@fontsource/pixelify-sans/latin-500.css";
               <dt>Speaks</dt>
               <dd>English, Arabic, Urdu</dd>
             </dl>
-            <a class="px" href="/#work" data-leave>
-              See the work
-            </a>
-            <a href="/resume/">Read my resume</a>
           </aside>
         </div>
       </article>
+      <footer>
+        <a href="/resume/">Read my resume</a>
+        <a class="px" href="/" data-leave>
+          Take me to the site
+        </a>
+      </footer>
     </div>
   </dialog>
 </div>
@@ -121,10 +125,13 @@ import "@fontsource/pixelify-sans/latin-500.css";
       hash = location.hash;
     var bar = document.querySelector('meta[name="theme-color"]'),
       barWas = bar && bar.content;
-    var entered = false;
-    try {
-      entered = sessionStorage.getItem("entered") === "1";
-    } catch (e) {}
+    var nav = performance.getEntriesByType("navigation")[0],
+      how = nav ? nav.type : "navigate",
+      inside = document.referrer.indexOf(location.origin + "/") === 0;
+    if (how === "back_forward")
+      try {
+        inside = sessionStorage.getItem("entered") === "1";
+      } catch (e) {}
     function remember() {
       try {
         sessionStorage.setItem("entered", "1");
@@ -133,7 +140,13 @@ import "@fontsource/pixelify-sans/latin-500.css";
     addEventListener("hashchange", function () {
       if (!root.classList.contains("at-desk") && /^#(desk|readme)$/.test(location.hash)) location.reload();
     });
-    if (hash ? !/^#(desk|readme)$/.test(hash) : entered) return;
+    var asked = /^#(desk|readme)$/.test(hash);
+    if (how === "reload") {
+      // A reload starts over: the desk first, then the top of the page.
+      if (hash) history.replaceState(null, "", location.pathname + location.search);
+      hash = "";
+    } else if (inside && !asked) return;
+    var target = asked ? "" : hash;
 
     root.classList.add("at-desk");
     if (bar) bar.content = "#10201f";
@@ -149,7 +162,7 @@ import "@fontsource/pixelify-sans/latin-500.css";
       }
       e.preventDefault();
       remember();
-      history.replaceState(null, "", a.pathname + a.hash);
+      history.replaceState(null, "", a.pathname + target);
       if (bar) bar.content = barWas;
       desk.classList.add("leaving");
       root.classList.remove("at-desk");
@@ -157,7 +170,7 @@ import "@fontsource/pixelify-sans/latin-500.css";
         el.inert = false;
       });
       dispatchEvent(new Event("desk:leave"));
-      var to = a.hash && document.querySelector(a.hash);
+      var to = target && document.getElementById(target.slice(1));
       if (to) to.scrollIntoView();
       else scrollTo(0, 0);
       setTimeout(
@@ -454,7 +467,7 @@ import "@fontsource/pixelify-sans/latin-500.css";
   .win {
     height: 100%;
     display: grid;
-    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-rows: auto minmax(0, 1fr) auto;
     border: 4px solid var(--teal);
     background: var(--navy);
   }
@@ -541,7 +554,7 @@ import "@fontsource/pixelify-sans/latin-500.css";
     overflow-wrap: anywhere;
   }
   .page aside dl {
-    margin: 0 0 24px;
+    margin: 0;
     border-top: 2px solid #22405a;
   }
   .page aside dt {
@@ -554,14 +567,19 @@ import "@fontsource/pixelify-sans/latin-500.css";
     padding-bottom: 12px;
     border-bottom: 2px solid #22405a;
   }
-  .page aside > a {
+  .win footer {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: center;
-    min-height: 48px;
+    justify-content: flex-end;
+    gap: 8px 28px;
+    padding: 12px clamp(12px, 2vw, 20px);
+    border-top: 4px solid var(--teal);
   }
-  .page .px {
-    color: #421406;
+  .win footer a:not(.px) {
+    padding: 12px 0;
+    color: var(--mint);
+    text-underline-offset: 4px;
   }
   @media (min-width: 900px) {
     .cols {
@@ -581,6 +599,13 @@ import "@fontsource/pixelify-sans/latin-500.css";
     }
     .top .px {
       align-self: stretch;
+    }
+    .win footer {
+      flex-direction: column-reverse;
+      align-items: stretch;
+      gap: 0;
+      padding-bottom: 4px;
+      text-align: center;
     }
     .hint {
       bottom: 74px;
