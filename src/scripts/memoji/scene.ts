@@ -97,7 +97,7 @@ export async function createMemoji(canvas: HTMLCanvasElement, src: string): Prom
   root.add(wrist);
   wrist.updateWorldMatrix(true, false);
   wrist.attach(hand);
-  const raised = new THREE.Vector3(mid.x - 1.42, mid.y - 0.28, 0.35),
+  const raised = new THREE.Vector3(mid.x - 1.3, mid.y - 0.42, 0.35),
     tucked = new THREE.Vector3(mid.x - 0.35, mid.y - 0.75, -1);
   wrist.visible = false;
 
@@ -143,8 +143,8 @@ export async function createMemoji(canvas: HTMLCanvasElement, src: string): Prom
     }
     wrist.visible = lift > 0.01;
     wrist.position.lerpVectors(tucked, raised, lift);
-    wrist.rotation.z = swing + (1 - lift) * -0.9;
-    wrist.scale.setScalar(1.3 * (0.35 + 0.65 * lift));
+    wrist.rotation.z = swing + lift * 0.4 + (1 - lift) * -0.9; // raised, the fingers lean outwards
+    wrist.scale.setScalar(1.38 * (0.35 + 0.65 * lift));
 
     let shut = 0;
     if (blinking >= 0) {
