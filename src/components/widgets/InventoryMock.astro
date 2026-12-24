@@ -41,7 +41,7 @@ const sheet = [
         <ol class="s-tabs" aria-label="Screens">
           {tabs.map((t, i) => (
             <li class:list={[{ on: i === 0 }]} data-tab-btn={t.k}>
-              <button type="button"><Icon name={t.i} weight="duotone" size={16} /><span class="lbl">{t.t}</span></button>
+              <button type="button" aria-label={t.t}><Icon name={t.i} weight="duotone" size={16} /><span class="lbl">{t.t}</span></button>
             </li>
           ))}
         </ol>
@@ -61,7 +61,7 @@ const sheet = [
 
         <!-- Parts -->
         <section class="pane" data-pane="parts" aria-label="Parts inventory">
-          <header class="ph"><div><small>Inventory</small><h4>Parts</h4></div><span class="btn dark"><Icon name="plus" size={12} weight="bold" />Add part</span></header>
+          <header class="ph"><div><small>Inventory</small><h4 aria-level="2">Parts</h4></div><span class="btn dark"><Icon name="plus" size={12} weight="bold" />Add part</span></header>
           <div class="kpis">
             <div><small>Stock value</small><b>$48,920</b></div>
             <div><small>Parts in stock</small><b>3,184</b></div>
@@ -87,7 +87,7 @@ const sheet = [
 
         <!-- POS -->
         <section class="pane" data-pane="pos" aria-label="Point of sale invoice" hidden>
-          <header class="ph"><div><small>Point of sale</small><h4>New invoice</h4></div><span class="mute">Customer: Walk-in</span></header>
+          <header class="ph"><div><small>Point of sale</small><h4 aria-level="2">New invoice</h4></div><span class="mute">Customer: Walk-in</span></header>
           <div class="pos">
             <div>
               <span class="field"><Icon name="magnifying-glass" size={13} />brake</span>
@@ -115,7 +115,7 @@ const sheet = [
 
         <!-- Job -->
         <section class="pane" data-pane="job" aria-label="Job card" hidden>
-          <header class="ph"><div><small>Jobs · #1042</small><h4>2019 Corolla · brake service</h4></div><span class="status">In progress</span></header>
+          <header class="ph"><div><small>Jobs · #1042</small><h4 aria-level="2">2019 Corolla · brake service</h4></div><span class="status">In progress</span></header>
           <div class="jt"><span>Overview</span><span>Parts</span><span>Quotes</span><span class="on">Timesheet</span><span>Invoice</span></div>
           <div class="job">
             <div class="timer">
@@ -158,7 +158,7 @@ const sheet = [
     --story-accent: #2e8c96;
     --ink: #17191c;
     --ink2: #4f555d;
-    --mute: #8b9097;
+    --mute: #666b72;
     --line: #ebecee;
     --soft: #f7f7f8;
     --acc: #1f6f78;

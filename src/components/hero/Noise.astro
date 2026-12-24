@@ -1,0 +1,587 @@
+---
+/* "Less noise", as something a visitor can do. The hero board arrives buried
+   under the clutter most software ships with; the dial takes it away and
+   leaves the pieces that have a job.
+
+   - On arrival it turns itself down once. After that it is the visitor's:
+     each thing cut by hand says why it went.
+   - The board at rest is the calm one, so nothing depends on this script.
+   - With reduced motion, or when coming back from another page here, it
+     starts calm and moves only by hand.
+   - The clutter is decoration: hidden from screen readers, never clickable.
+
+   Two parts, one file: `dial` is the strip above the board, `clutter` is the
+   layer over it. Items are cut top to bottom. `at` is left, top and width in
+   percent on a wide screen; `m` is the same on a phone, and an item without
+   it stays off phones. */
+interface Props {
+  part: "dial" | "clutter";
+}
+const { part } = Astro.props;
+
+interface Item {
+  k: string;
+  at: [number, number, number];
+  m?: [number, number, number];
+  why: string;
+}
+const items: Item[] = [
+  { k: "news", at: [36, 15, 25], m: [22, 25, 62], why: "News about the software, in the middle of someone's work." },
+  { k: "survey", at: [71, 60, 26], why: "A survey, before the work is done." },
+  { k: "tip", at: [19, 30, 17], m: [48, 56, 46], why: "Tip 3 of 12. If it needs a tour, the screen isn't finished." },
+  { k: "ask", at: [80, 7, 18], m: [3, 60, 42], why: "A chat box to explain the screen. I'd rather fix the screen." },
+  { k: "toast", at: [51, 4, 19], m: [44, 4, 52], why: "A message to say nothing went wrong." },
+  { k: "sure", at: [25, 52, 22], m: [14, 68, 58], why: "“Are you sure?” An undo is kinder." },
+  { k: "timer", at: [2, 8, 20], m: [3, 7, 48], why: "A countdown. Saving as they type is calmer." },
+  { k: "badge", at: [66, 42, 7], m: [82, 38, 15], why: "A number nobody will ever get to zero." },
+  { k: "status", at: [49, 78, 23], why: "Four words for waiting." },
+  { k: "error", at: [4, 74, 25], m: [32, 86, 64], why: "An error code. Say what's missing, and offer the fix." },
+  { k: "form", at: [73, 26, 21], m: [56, 14, 40], why: "Five fields the record already knew." },
+  { k: "rows", at: [3, 34, 27], m: [2, 30, 56], why: "4,182 rows. They came for one person." },
+  { k: "tabs", at: [30, 0, 44], why: "Every team's menu, shown to everyone." },
+  { k: "cookie", at: [0, 90, 100], m: [0, 0, 100], why: "Last one. Nobody came here for this." },
+];
+const v = (a?: number[], p = "") => (a ? `--${p}x:${a[0]}%;--${p}y:${a[1]}%;--${p}w:${a[2]}%;` : "");
+---
+
+{part === "dial" ? (
+  <div class="dial" data-dial>
+    <p class="say"><b data-say>Five things on screen.</b>{" "}<span data-why>Each one has a job.</span></p>
+    <div class="ctl">
+      <span class="hint" data-hand-note aria-hidden="true">Turn it up</span>
+      <label for="noise">Noise</label>
+      <div class="gauge">
+        <span class="ticks" aria-hidden="true">{Array.from({ length: 41 }, (_, i) => <i style={`--i:${i}`}></i>)}</span>
+        <span class="knob" aria-hidden="true"></span>
+        <input id="noise" type="range" min="0" max="100" step="1" value="0" autocomplete="off" data-noise />
+      </div>
+      <output for="noise" data-out>0</output>
+    </div>
+  </div>
+  <noscript><style>.dial { display: none !important; }</style></noscript>
+) : (
+  <div class="clutter" aria-hidden="true" data-clutter>
+    {items.map((it) => (
+      <div class:list={["it", it.k, { wide: !it.m }]} style={v(it.at) + v(it.m, "m")} data-why={it.why}>
+        {it.k === "news" && (<><b class="tt">What's new in 9.2.1</b><ul><li>Improved the improvements</li><li>New ribbon for the ribbon</li><li>31 more settings</li></ul><u>Remind me later</u></>)}
+        {it.k === "survey" && (<><b>How likely are you to recommend us?</b><span class="nps">{Array.from({ length: 11 }, (_, i) => <i>{i}</i>)}</span></>)}
+        {it.k === "tip" && (<><b>Tip 3 of 12</b><span>Did you know you can right-click the header?</span></>)}
+        {it.k === "ask" && (<><b>Need help?</b><span>Ask our assistant anything!</span></>)}
+        {it.k === "toast" && (<span>✓ Autosave completed successfully (3)</span>)}
+        {it.k === "sure" && (<><b class="tt">Confirm</b><span>Are you sure you want to continue?</span><span class="bt"><i>OK</i><i>Cancel</i><i>Apply</i></span></>)}
+        {it.k === "timer" && (<span>⏱ Your session expires in <b>04:59</b></span>)}
+        {it.k === "badge" && (<b>99+</b>)}
+        {it.k === "status" && (<span class="st"><i>Pending</i><i>Pending review</i><i>In review</i><i>Reviewed (pending)</i></span>)}
+        {it.k === "error" && (<><b>Error 0x80070057</b><span>Field 47 is invalid. Contact your administrator.</span></>)}
+        {it.k === "form" && (<>{["Patient ID *", "Sex *", "Birth date *", "Weight (lb) *", "Payer code *"].map((f) => <label><span>{f}</span><i></i></label>)}</>)}
+        {it.k === "rows" && (<><span class="th"><i>ID</i><i>Name</i><i>Stat</i><i>Upd.</i></span>{["88120", "88121", "88122", "88123", "88124"].map((r) => <span class="tr"><i>{r}</i><i>BELL, A.</i><i>PND</i><i>03/04</i></span>)}<em>1–50 of 4,182</em></>)}
+        {it.k === "tabs" && (<span class="tb">{["File", "Edit", "Modules", "Billing", "Reports", "Tools", "Admin", "Help"].map((t) => <i>{t}</i>)}</span>)}
+        {it.k === "cookie" && (<><span>We value your privacy. Manage 214 partners.</span><i>Accept all</i></>)}
+      </div>
+    ))}
+  </div>
+)}
+
+<style>
+  /* The strip: what's going on, on the left; the dial, on the right. */
+  .dial {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px 32px;
+    min-height: 68px;
+    padding: 12px var(--rail);
+    font-size: var(--text-sm);
+    line-height: 1.45;
+  }
+  .say {
+    margin: 0;
+    color: var(--ink-secondary);
+    text-wrap: pretty;
+  }
+  .say b {
+    font-weight: 500;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+  .ctl {
+    position: relative;
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+  .ctl label {
+    font-weight: 500;
+  }
+  .ctl output {
+    width: 3ch;
+    text-align: right;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .hint {
+    margin-right: 8px;
+    white-space: nowrap;
+    color: var(--ink-muted);
+    opacity: 0;
+    transition: opacity 0.5s;
+  }
+  .hint[data-on] {
+    opacity: 1;
+  }
+  /* The gauge: a row of fine marks that rise around the reading. The real
+     slider lies over it, unseen, so touch and keyboard work as they should. */
+  .gauge {
+    --v: 0;
+    position: relative;
+    width: 224px;
+    height: 36px;
+    border-radius: 8px;
+  }
+  .ticks {
+    position: absolute;
+    inset: 0 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+  }
+  .ticks i {
+    /* --d: how far this mark is from the reading, in marks. */
+    --at: calc(var(--v) * 0.4);
+    --d: max(var(--i) - var(--at), var(--at) - var(--i));
+    --near: max(0, 1 - var(--d) / 5);
+    --lit: clamp(0, var(--at) - var(--i) + 1, 1);
+    width: 1.5px;
+    height: 28px;
+    margin: 0 -0.75px;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--accent-warm) calc(clamp(0, 1 - var(--d) * 1.6, 1) * 100%), var(--ink));
+    opacity: calc(0.22 + 0.78 * max(var(--lit), var(--near) * var(--near)));
+    transform: scaleY(calc(0.3 + 0.7 * var(--near) * var(--near)));
+    transition: transform 0.18s ease-out, opacity 0.18s;
+  }
+  .gauge:hover .ticks i {
+    opacity: calc(0.34 + 0.66 * max(var(--lit), var(--near) * var(--near)));
+  }
+  /* At rest, a small wave says it can move. */
+  .hint[data-on] ~ .gauge .ticks i {
+    animation: wave 3.6s calc(var(--i) * 22ms) ease-in-out 3;
+  }
+  @keyframes wave {
+    0%, 24%, 100% { translate: 0 0; scale: 1 1; }
+    12% { scale: 1 1.8; }
+  }
+  /* The knob: a small lit dot. It breathes until someone takes hold of it,
+     and burns brighter as the noise goes up. */
+  .knob {
+    --glow: color-mix(in srgb, var(--accent-warm) calc(38% + var(--v) * 0.4%), transparent);
+    position: absolute;
+    left: calc(12px + (100% - 24px) * var(--v) / 100);
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle at 36% 30%, #ffe3d4 0%, #ff9a6e 28%, #e4572e 66%, #c8431d 100%);
+    box-shadow:
+      0 0 0 3px var(--bg),
+      0 0 calc(10px + var(--v) * 0.14px) calc(4px + var(--v) * 0.05px) var(--glow);
+    transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .knob::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent-warm);
+    opacity: 0;
+  }
+  .gauge:not([data-held]) .knob::before {
+    animation: ring 2.4s ease-out infinite;
+  }
+  @keyframes ring {
+    0% { transform: scale(1); opacity: 0.7; }
+    70%, 100% { transform: scale(2.3); opacity: 0; }
+  }
+  .gauge:hover .knob {
+    scale: 1.15;
+  }
+  .gauge:active .knob {
+    scale: 0.95;
+  }
+  .gauge input {
+    appearance: none;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: grab;
+    touch-action: pan-y;
+  }
+  .gauge input:active {
+    cursor: grabbing;
+  }
+  .gauge input::-webkit-slider-thumb {
+    appearance: none;
+    width: 24px;
+    height: 36px;
+  }
+  .gauge input::-moz-range-thumb {
+    width: 24px;
+    height: 36px;
+    border: 0;
+  }
+  .gauge:has(input:focus-visible) {
+    outline: 2px solid var(--accent-site);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticks i,
+    .knob,
+    .knob::before {
+      transition: none;
+      animation: none !important;
+    }
+  }
+
+  /* The clutter. Deliberately the look this site avoids: bevels, title bars,
+     five colours at once. --p runs 1 (in the way) to 0 (gone). */
+  .clutter {
+    display: none;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    font: 400 11px/1.4 Tahoma, Verdana, Arial, sans-serif;
+    color: #222;
+  }
+  :global([data-hc][data-noisy]) .clutter {
+    display: block;
+  }
+  .it {
+    --p: 1;
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+    display: grid;
+    gap: 6px;
+    align-content: start;
+    padding: 8px 10px;
+    border: 1px solid #9a9a94;
+    background: #f3f2ec;
+    box-shadow: 2px 3px 0 rgb(0 0 0 / 0.16);
+    opacity: var(--p);
+    transform: translateY(calc((1 - var(--p)) * 14px)) scale(calc(0.94 + var(--p) * 0.06));
+  }
+  .it[data-gone] {
+    visibility: hidden;
+  }
+  .it i,
+  .it em {
+    font-style: normal;
+  }
+  .it ul {
+    margin: 0;
+    padding-left: 16px;
+  }
+  .tt {
+    margin: -8px -10px 2px;
+    padding: 4px 10px;
+    background: #2b579a;
+    color: #fff;
+  }
+  .it u {
+    color: #1a4fc4;
+  }
+  .nps {
+    display: grid;
+    grid-template-columns: repeat(11, 1fr);
+    gap: 2px;
+  }
+  .nps i {
+    padding: 2px 0;
+    border: 1px solid #b5b4ac;
+    background: #fff;
+    text-align: center;
+    font-size: 10px;
+  }
+  .tip {
+    background: #fffbd1;
+    border-color: #c9b94a;
+  }
+  .ask {
+    border: 0;
+    border-radius: 16px 16px 2px 16px;
+    background: #6d28d9;
+    color: #fff;
+  }
+  .toast {
+    border: 0;
+    background: #2e7d32;
+    color: #fff;
+  }
+  .bt {
+    display: flex;
+    gap: 6px;
+    justify-content: flex-end;
+  }
+  .bt i {
+    padding: 2px 10px;
+    border: 1px solid #8b8b85;
+    background: linear-gradient(#fff, #dddcd4);
+  }
+  .timer {
+    border-color: #c77700;
+    background: #ffe3b3;
+  }
+  .it.badge {
+    place-items: center;
+    aspect-ratio: 1;
+    max-width: 48px;
+    padding: 0;
+    border: 3px solid #fff;
+    border-radius: 50%;
+    background: #d32f2f;
+    color: #fff;
+    align-content: center;
+  }
+  .st {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+  }
+  .st i {
+    padding: 2px 7px;
+    background: #fbc02d;
+  }
+  .st i:nth-child(2) { background: #ffab91; }
+  .st i:nth-child(3) { background: #90caf9; }
+  .st i:nth-child(4) { background: #ce93d8; }
+  .error {
+    border-color: #b71c1c;
+    background: #ffd9d6;
+    color: #8c1010;
+  }
+  .form label {
+    display: grid;
+    grid-template-columns: 1fr 1.1fr;
+    align-items: center;
+    gap: 6px;
+  }
+  .form label i {
+    height: 15px;
+    border: 1px solid #8b8b85;
+    background: #fff;
+  }
+  .rows {
+    gap: 0;
+    padding: 0;
+    background: #fff;
+    font-size: 10px;
+  }
+  .rows .th,
+  .rows .tr {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr 0.8fr 0.9fr;
+  }
+  .rows i {
+    padding: 2px 5px;
+    border: solid #cfcec6;
+    border-width: 0 1px 1px 0;
+    overflow: hidden;
+    white-space: nowrap;
+  }
+  .rows .th {
+    background: #dfe6f2;
+    font-weight: 700;
+  }
+  .rows .tr:nth-child(odd) {
+    background: #eef3fb;
+  }
+  .rows em {
+    padding: 3px 5px;
+    background: #f3f2ec;
+  }
+  .tabs {
+    padding: 0;
+    border-top: 0;
+  }
+  .tb {
+    display: flex;
+  }
+  .tb i {
+    flex: 1;
+    padding: 4px 6px;
+    border-right: 1px solid #c4c3bb;
+    text-align: center;
+  }
+  .tb i:nth-child(3) {
+    background: #fff;
+    font-weight: 700;
+  }
+  .cookie {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    height: 10%;
+    min-height: 34px;
+    padding: 0 12px;
+    border-width: 1px 0 0;
+    background: #1f2937;
+    color: #fff;
+    box-shadow: none;
+  }
+  .cookie i {
+    padding: 2px 10px;
+    background: #38bdf8;
+    color: #06283d;
+    font-weight: 700;
+  }
+  @media (max-width: 1000px) {
+    .hint {
+      display: none;
+    }
+  }
+  @media (max-width: 760px) {
+    .dial {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 4px;
+      padding: 14px var(--space-3) 8px;
+    }
+    /* Two lines, always, so the page never shifts as the words change. */
+    .say {
+      min-height: 2.9em;
+    }
+    .ctl {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+    }
+    .gauge {
+      width: 100%;
+      height: 44px;
+    }
+    .gauge input::-webkit-slider-thumb {
+      height: 44px;
+    }
+    .clutter {
+      font-size: 10px;
+    }
+    .it {
+      left: var(--mx);
+      top: var(--my);
+      width: var(--mw);
+    }
+    .it.wide {
+      display: none;
+    }
+    .it.cookie {
+      top: auto;
+      bottom: 0;
+    }
+  }
+</style>
+
+<script>
+  const board = document.querySelector<HTMLElement>("[data-hc]");
+  const input = board?.querySelector<HTMLInputElement>("[data-noise]");
+  if (board && input) {
+    const $ = <T extends HTMLElement>(s: string) => board.querySelector<T>(s)!;
+    const say = $("[data-say]"),
+      why = $("[data-why]"),
+      out = $("[data-out]"),
+      note = $("[data-hand-note]");
+    const all = [...board.querySelectorAll<HTMLElement>("[data-clutter] > *")];
+    const cards = [...board.querySelectorAll<HTMLElement>(".card")];
+    const words = ["No", "One", "Two", "Three", "Four", "Five", "Six"];
+    let left = -1; // clutter still showing, to tell when something has just been cut
+
+    /* One number runs everything: the dial, the items, the painting's colour. */
+    function set(v: number, byHand: boolean) {
+      board!.toggleAttribute("data-noisy", v > 0);
+      board!.style.setProperty("--noise", String(v / 100));
+      input!.value = String(Math.round(v));
+      input!.parentElement!.style.setProperty("--v", String(v));
+      out.textContent = String(Math.round(v));
+      const items = all.filter((el) => v === 0 || getComputedStyle(el).display !== "none"),
+        n = items.length;
+      let showing = 0,
+        lastCut: HTMLElement | undefined;
+      items.forEach((el, i) => {
+        const p = Math.min(1, Math.max(0, (v / 100) * n - (n - 1 - i)));
+        el.style.setProperty("--p", p.toFixed(3));
+        el.toggleAttribute("data-gone", p < 0.02);
+        if (p > 0.5) showing++;
+        else lastCut = el;
+      });
+      const kept = cards.filter((c) => c.offsetParent).length;
+      const total = showing + kept;
+      input!.setAttribute("aria-valuetext", `${total} things on screen`);
+      if (v === 0) {
+        say.textContent = `${words[kept] ?? kept} things left.`;
+        why.textContent = byHand ? "Each one has a job. Making it so is mine." : "Each one has a job.";
+      } else {
+        say.textContent = `${total} things want your attention.`;
+        if (!byHand) why.textContent = "";
+        else if (!lastCut) why.textContent = "Most software stops here.";
+        else if (showing !== left) why.textContent = `Cut: ${lastCut.dataset.why}`;
+      }
+      left = showing;
+    }
+
+    /* The arrival: buried, a breath, then the noise turns itself down. */
+    let frame = 0,
+      wait = 0;
+    const stop = () => {
+      cancelAnimationFrame(frame);
+      clearTimeout(wait);
+      watch?.disconnect();
+    };
+    const play = () => {
+      const from = performance.now(),
+        ms = 3600;
+      const step = (now: number) => {
+        const t = Math.min(1, (now - from) / ms),
+          e = t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2;
+        set(t === 1 ? 0 : 100 * (1 - e), false);
+        if (t < 1) frame = requestAnimationFrame(step);
+        else note.dataset.on = "";
+      };
+      frame = requestAnimationFrame(step);
+    };
+    let watch: IntersectionObserver | undefined;
+    const arriving = document.documentElement.classList.contains("at-desk");
+    const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (arriving && !still) {
+      set(100, false);
+      watch = new IntersectionObserver(
+        ([e]) => {
+          if (!e.isIntersecting) return;
+          watch!.disconnect();
+          wait = window.setTimeout(play, 1100);
+        },
+        { threshold: 0.35 },
+      );
+      const stage = board.querySelector(".paint-stage")!;
+      addEventListener("desk:leave", () => watch!.observe(stage), { once: true });
+    } else {
+      set(0, false);
+      note.dataset.on = "";
+    }
+
+    input.addEventListener("pointerdown", stop);
+    input.addEventListener("input", () => {
+      stop();
+      input.parentElement!.dataset.held = "";
+      delete note.dataset.on;
+      set(Number(input.value), true);
+    });
+  }
+</script>

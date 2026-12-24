@@ -12,11 +12,17 @@ import LandlordMock from "../../components/widgets/LandlordMock.astro";
 import ExamMock from "../../components/widgets/ExamMock.astro";
 import MealWalletMock from "../../components/widgets/MealWalletMock.astro";
 import CookiyaMock from "../../components/widgets/CookiyaMock.astro";
+import { workIndex } from "../../data/work-index";
 import "../../styles/story.css";
 
 export async function getStaticPaths() {
   const work = await getCollection("work");
-  const cases = (await getCollection("cases")).sort((x, y) => x.data.order - y.data.order);
+  // "Next case" follows the order of the cards on the home page.
+  const at = (id: string) => {
+    const i = workIndex.findIndex((w) => w.page === id);
+    return i < 0 ? workIndex.length : i;
+  };
+  const cases = (await getCollection("cases")).sort((x, y) => at(x.id) - at(y.id));
   return [
     ...work.map((entry) => ({ params: { slug: entry.slug }, props: { entry, study: null, next: null } })),
     ...cases.map((c, i) => {
@@ -37,6 +43,29 @@ const { entry, study, next } = Astro.props as any;
 const rendered = entry ? await entry.render() : null;
 const Content = rendered?.Content;
 const { title, kicker, highlight, accentVar, status, stack, link, linkLabel, image, imageAlt, nda, widget } = entry?.data ?? {};
+const { slug } = Astro.params;
+const name = study ? [study.title, study.titleRest].filter(Boolean).join(" ") : title;
+const about = study ? study.angle : highlight;
+const kind = workIndex.find((w) => w.page === slug)?.kind;
+const abs = (path: string) => new URL(path, Astro.site).href;
+const share = study ? `/og/${slug}.jpg` : undefined;
+const schema = [
+  {
+    "@type": "CreativeWork",
+    name,
+    description: about,
+    url: abs(`/work/${slug}/`),
+    ...(share && { image: abs(share) }),
+    author: { "@type": "Person", "@id": abs("/#hassan"), name: "Muhammad Hassan Khan", url: abs("/") },
+  },
+  {
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Work", item: abs("/#work") },
+      { "@type": "ListItem", position: 2, name },
+    ],
+  },
+];
 // The other earlier projects, for the way out at the bottom.
 const siblings = entry
   ? (await getCollection("work")).filter((w) => w.slug !== entry.slug && w.slug !== "motions").sort((x, y) => x.data.order - y.data.order)
@@ -44,21 +73,21 @@ const siblings = entry
 ---
 
 {study ? (
-  <Base title={`${[study.title, study.titleRest].filter(Boolean).join(" ")} — Hassan Khan`} description={study.angle}>
+  <Base title={`${name}: ${kind === "website" ? "website" : "UX"} case study | Hassan Khan`} description={about} image={share} type="article" schema={schema}>
     <Header showBack wide />
     <CaseStudy data={study} next={next} />
-    <div class="wrap-wide cta-wrap"><SiteCta where="case" /></div>
+    <aside class="wrap-wide cta-wrap" aria-label="Contact"><SiteCta where="case" kind={kind} /></aside>
     <Footer />
   </Base>
 ) : (
-  <Base title={`${title} — Hassan Khan`} description={highlight}>
+  <Base title={`${title} | Hassan Khan`} description={about} type="article" schema={schema}>
     <Header showBack wide />
-    <main class="wrap-wide early" style={`--accent: var(${accentVar})`}>
+    <main id="main" class="wrap-wide early" style={`--accent: var(${accentVar})`}>
       <header class="hero">
         <nav class="crumbs" aria-label="Breadcrumb">
           <a href="/#work"><Icon name="arrow-left" size={14} /><span>Work</span></a>
           <span class="slash" aria-hidden="true">/</span>
-          <span>Earlier work</span>
+          <span>Archive</span>
           {nda
             ? <span class="badge"><Icon name="lock-simple" size={12} />Under NDA, re-created</span>
             : <span class="badge"><i></i>Side project</span>}
@@ -92,8 +121,8 @@ const siblings = entry
         <Content />
       </div>
 
-      <nav class="more" aria-label="More earlier work">
-        <p>More earlier work</p>
+      <nav class="more" aria-label="More from the archive">
+        <p>More from the archive</p>
         <ul>
           {siblings.map((w) => (
             <li><a href={`/work/${w.slug}/`}><span>{w.data.title}</span><small>{w.data.kicker}</small><Icon name="arrow-up-right" size={14} /></a></li>

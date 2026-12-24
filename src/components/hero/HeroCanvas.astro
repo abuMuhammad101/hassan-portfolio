@@ -7,6 +7,7 @@
 import PaintStage from "../PaintStage.astro";
 import Ico from "../Ico.astro";
 import Icon from "../Icon.astro";
+import Noise from "./Noise.astro";
 
 // EMR: the record chain.
 const chain = [
@@ -27,7 +28,9 @@ const buckets = [
 const shades = ["#d7d1f3", "#c0b7ee", "#a79be6", "#8c7ede", "#6f5fd3", "#4f3fbf"];
 ---
 
-<div class="hc">
+<div class="hc" data-hc>
+  <Noise part="dial" />
+  <span class="rule" aria-hidden="true"></span>
   <PaintStage tone="sage" pad="0px">
     <div class="board">
       <div class="row">
@@ -98,6 +101,7 @@ const shades = ["#d7d1f3", "#c0b7ee", "#a79be6", "#8c7ede", "#6f5fd3", "#4f3fbf"
           </a>
         </div>
       </div>
+      <Noise part="clutter" />
     </div>
   </PaintStage>
 </div>
@@ -107,6 +111,15 @@ const shades = ["#d7d1f3", "#c0b7ee", "#a79be6", "#8c7ede", "#6f5fd3", "#4f3fbf"
     --e: cubic-bezier(0.32, 0.72, 0, 1);
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     margin: 0 calc(-1 * var(--rail));
+  }
+  .rule {
+    display: block;
+    height: 1px;
+    background: var(--rule);
+  }
+  /* The colour comes back as the noise goes (see Noise.astro). */
+  .hc[data-noisy] :global(:is(.art, .veil)) {
+    filter: grayscale(calc(var(--noise, 0) * 0.85));
   }
   .hc :global(.paint-stage) {
     border-radius: 0;
@@ -175,7 +188,7 @@ const shades = ["#d7d1f3", "#c0b7ee", "#a79be6", "#8c7ede", "#6f5fd3", "#4f3fbf"
   .age { display: grid; gap: 0.5em; padding: 2em 1.9em; }
   .age small { font-size: 1em; color: #6d6a80; }
   .fig { font-size: 4em; font-weight: 600; letter-spacing: -0.02em; color: #c0392b; line-height: 1.05; }
-  .fig em { font-size: 0.45em; font-style: normal; font-weight: 500; color: #8a879b; }
+  .fig em { font-size: 0.45em; font-style: normal; font-weight: 500; color: #6c697d; }
   .of { font-size: 1em; color: #6d6a80; margin-bottom: 0.9em; }
   .seg { display: flex; gap: 0.2em; height: 0.8em; }
   .seg i { display: block; border-radius: 0.3em; transform-origin: left; animation: hc-fill 1.2s calc(0.4s + var(--k) * 0.1s) var(--e) both; }
@@ -214,7 +227,7 @@ const shades = ["#d7d1f3", "#c0b7ee", "#a79be6", "#8c7ede", "#6f5fd3", "#4f3fbf"
   .fill { position: relative; display: flex; align-items: center; width: 62%; padding-left: 1.2em; background: #2d6cdf; color: #fff; }
   .fill b { font-weight: 600; font-size: 0.95em; }
   .grip { position: absolute; right: 0.7em; width: 0.22em; height: 1.2em; border-radius: 1em; background: rgb(255 255 255 / 0.7); }
-  .rest { margin-left: auto; align-self: center; padding-right: 1em; color: #7a8497; font-size: 0.9em; }
+  .rest { margin-left: auto; align-self: center; padding-right: 1em; color: #5c6679; font-size: 0.9em; }
   .lbls { display: flex; justify-content: space-between; color: #6b7587; font-size: 0.88em; margin-top: -0.4em; }
   .step { display: flex; align-items: center; justify-content: space-between; }
   .step b { font-size: 2.1em; font-weight: 700; letter-spacing: -0.02em; }

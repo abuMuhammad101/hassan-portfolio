@@ -27,8 +27,8 @@ const review = [
       <div class="s-bar">
         <span class="s-lights" aria-hidden="true"><i></i><i></i><i></i></span>
         <ol class="s-tabs" aria-label="Screens">
-          <li class="on" data-tab-btn="test"><button type="button"><Icon name="timer" weight="duotone" size={16} /><span class="lbl">Timed test</span></button></li>
-          <li data-tab-btn="review"><button type="button"><Icon name="chart-bar" weight="duotone" size={16} /><span class="lbl">Review</span></button></li>
+          <li class="on" data-tab-btn="test"><button type="button" aria-label="Timed test"><Icon name="timer" weight="duotone" size={16} /><span class="lbl">Timed test</span></button></li>
+          <li data-tab-btn="review"><button type="button" aria-label="Review"><Icon name="chart-bar" weight="duotone" size={16} /><span class="lbl">Review</span></button></li>
         </ol>
         <span class="s-addr">app.prepwell.example</span>
       </div>
@@ -43,7 +43,7 @@ const review = [
         <div class="body">
           <div class="q">
             <p class="qn">Question 7 of 20 <em>Multiple choice</em></p>
-            <h5>What does the standard deviation of a data set tell you?</h5>
+            <h5 aria-level="2">What does the standard deviation of a data set tell you?</h5>
             <ul class="opts">
               {options.map(([k, t, s]) => (
                 <li class={s}><b>{k}</b><span>{t}</span>{s && <Icon name="check-circle" size={16} weight="fill" />}</li>
@@ -103,7 +103,7 @@ const review = [
     --story-accent: #a23e6b;
     --ink: #18181b;
     --ink2: #52525b;
-    --mute: #8b8b93;
+    --mute: #6a6a72;
     --line: #ececef;
     --soft: #f7f7f9;
     --acc: #3b4fd8;

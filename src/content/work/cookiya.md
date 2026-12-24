@@ -1,7 +1,7 @@
 ---
-title: "Cookiya — Mobile App Scaffold"
+title: "Cookiya: Mobile App Scaffold"
 kicker: "Mobile · Expo / React Native"
-highlight: "A cross-platform Expo/React Native app scaffold — iOS, Android, and web from one codebase."
+highlight: "A cross-platform Expo/React Native app scaffold: iOS, Android and web from one codebase."
 accentVar: "--cookiya"
 status: "Early-stage · working app tour"
 stack: ["Expo 54", "React Native", "TypeScript", "React 19"]

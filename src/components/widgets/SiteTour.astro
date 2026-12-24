@@ -50,6 +50,11 @@ const screens = [
     container-type: inline-size;
     padding: 32px 28px 22px;
     background: #f5f5f3;
+    /* This surface is always paper, so its text stays dark in both themes. */
+    --ink: #1a1a18;
+    --ink-secondary: #55534c;
+    --ink-muted: #6b6960;
+    --rule: #e8e7e3;
   }
   .chips {
     display: flex;
@@ -109,7 +114,7 @@ const screens = [
     padding-right: 38px;
     font-size: 11px;
     font-style: normal;
-    color: #9a978f;
+    color: #6b6860;
   }
   /* Screens cross-fade in one box, so the frame never changes height. */
   .shots {

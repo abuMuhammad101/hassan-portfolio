@@ -1,126 +1,116 @@
 ---
-/* "Want a site like this? Contact me." One offer, one action, said the same
-   way wherever it appears: it opens the message box with a first line already
-   written, so the visitor only has to add their business. Variants change the
-   form, never the wording or the action.
-   - strip: a ruled band that closes the work section and case pages.
-   - card: the last cell of the work grid.
-   - link: a quiet inline line, for use inside a card or the footer. */
+/* The offer, said the same way wherever it appears: tell me what you need
+   designed. It opens the message box with a first line already written, and
+   that line follows whichever word is showing.
+   - panel: the full-width ask that closes the work grid and case pages. The
+     word is a selected layer on a canvas, and the frame refits as it changes.
+   - link: a quiet inline line, for the footer.
+   The words change through src/scripts/swap.ts; without it, or with reduced
+   motion, the first one stands. */
 import Icon from "./Icon.astro";
 interface Props {
-  variant?: "strip" | "link" | "card";
+  variant?: "panel" | "link";
   where?: string;
+  kind?: "website" | "product";
 }
-const { variant = "strip", where = "site" } = Astro.props;
-const prefill = "Hi Hassan, I'd like a website like the ones you've built. My business: ";
+const { variant = "panel", where = "site", kind = "website" } = Astro.props;
+
+const product = "Hi Hassan, I have a product that needs a designer: ";
+const site = "Hi Hassan, I'd like a website like the ones you've built. My business: ";
+const all: [string, string][] = [
+  ["product", product],
+  ["website", site],
+  ["mobile app", "Hi Hassan, I have a mobile app to design: "],
+  ["dashboard", "Hi Hassan, I have a dashboard that needs a designer: "],
+  ["rough idea", "Hi Hassan, I have a rough idea: "],
+];
+// After a website case, the website goes first.
+const words = kind === "website" && where === "case" ? [all[1], all[0], ...all.slice(2)] : all;
+const lines: [string, string][] = [
+  ["Want a site like this?", site],
+  ["Have a product to design?", product],
+  ["Got an app to fix?", "Hi Hassan, I have an app that needs work: "],
+];
+const longest = lines.reduce((a, [t]) => (t.length > a.length ? t : a), "");
 ---
 
-{variant === "card" ? (
-  <a class="cta-card reveal" href="#message" data-open-chat data-chat-prefill={prefill} data-cta={where}>
-    <span class="cc-eyebrow">Your turn</span>
-    <span class="cc-title">Want a site like this? <em>Contact me.</em></span>
-    <span class="cc-note">One line about your business is enough to start. I'll write back by email with what I'd do first.</span>
-    <span class="cc-go">Tell me about your business <Icon name="arrow-right" size={16} /></span>
+{variant === "panel" ? (
+  <a class="cta-panel reveal" href="/#contact" aria-label={`Have a ${words[0][0]} in mind? Start with one line`} data-open-chat data-chat-prefill={words[0][1]} data-prefills={JSON.stringify(words.map((w) => w[1]))} data-cta={where}>
+    <span class="big" aria-hidden="true">
+      <span>Have a</span>{" "}
+      <span class="sel"><span data-swap={JSON.stringify(words.map((w) => w[0]))}>{words[0][0]}</span><i></i><i></i><i></i><i></i></span>{" "}
+      <span>in mind?</span>
+    </span>
+    <span class="row">
+      <span class="note">One line is enough. I'll write back by email with what I'd do first.</span>
+      <span class="go">Start with one line <span class="disc"><Icon name="arrow-right" size={16} /><Icon name="arrow-right" size={16} /></span></span>
+    </span>
   </a>
-) : variant === "strip" ? (
-  <aside class="cta-strip" aria-label="Website enquiry">
-    <div class="copy">
-      <h3>Want a site like this? <span>Contact me.</span></h3>
-      <p>One line about your business is enough to start. I'll write back by email with what I'd do first.</p>
-    </div>
-    <a class="go" href="#message" data-open-chat data-chat-prefill={prefill} data-cta={where}>
-      Tell me about your business <Icon name="arrow-right" size={16} />
-    </a>
-  </aside>
 ) : (
-  <a class="cta-link" href="#message" data-open-chat data-chat-prefill={prefill} data-cta={where}>
-    Want a site like this? Contact me <Icon name="arrow-up-right" size={14} />
+  <a class="cta-link" href="/#contact" aria-label="Want a site or a product designed? Contact me" data-open-chat data-chat-prefill={lines[0][1]} data-prefills={JSON.stringify(lines.map((l) => l[1]))} data-cta={where}>
+    <span class="slot" data-longest={longest} aria-hidden="true"><span class="txt"><span data-swap={JSON.stringify(lines.map((l) => l[0]))}>{lines[0][0]}</span><b>Contact me</b><Icon name="arrow-up-right" size={14} /></span></span>
   </a>
 )}
 
 <style>
-  .cta-card {
+  .cta-panel {
+    grid-column: 1 / -1;
     display: flex;
     flex-direction: column;
-    gap: 10px;
-    min-height: 212px;
-    padding: clamp(22px, 3vw, 30px);
+    justify-content: space-between;
+    gap: clamp(40px, 6vw, 72px);
+    padding: clamp(28px, 4.4vw, 52px) clamp(20px, 4vw, 48px) clamp(20px, 3vw, 36px);
     border-radius: 18px;
+    color: var(--ink);
     text-decoration: none;
-    color: #fff;
-    background:
-      radial-gradient(120% 90% at 100% 0%, color-mix(in srgb, var(--accent-site) 70%, transparent), transparent 65%),
-      #17181c;
-    transition: transform 0.25s ease, box-shadow 0.25s ease;
+    background: radial-gradient(circle, color-mix(in srgb, var(--ink) 11%, transparent) 0.9px, transparent 1.6px) 9px 9px / 18px 18px var(--bg-sunk);
   }
-  .cta-card:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 18px 40px -22px color-mix(in srgb, var(--accent-site) 80%, #000);
-  }
-  .cc-eyebrow {
-    font: 500 11px/1 var(--font-sans);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: rgb(255 255 255 / 0.6);
-  }
-  .cc-title {
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: clamp(1.5rem, 2.4vw, 1.9rem);
-    line-height: 1.12;
-    letter-spacing: -0.02em;
-  }
-  .cc-title em {
-    font-style: normal;
-    color: #c7d0ff;
-  }
-  .cc-note {
-    font-size: var(--text-sm);
-    line-height: 1.5;
-    color: rgb(255 255 255 / 0.72);
-    max-width: 40ch;
-  }
-  .cc-go {
-    margin-top: auto;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: var(--text-sm);
-    font-weight: 500;
-  }
-  .cta-card:focus-visible {
+  .cta-panel:focus-visible,
+  .cta-link:focus-visible {
     outline: 2px solid var(--accent-site);
     outline-offset: 3px;
   }
-  .cta-strip {
+  .big {
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(min(2rem, 8.3vw), 5.6vw, 3.9rem);
+    line-height: 1.24;
+    letter-spacing: -0.035em;
+  }
+  .big > span {
+    white-space: nowrap;
+  }
+  /* The word, as a selected layer. */
+  .sel {
+    position: relative;
+    display: inline-block;
+    margin: 0 0.1em;
+    padding: 0 0.14em;
+    color: var(--accent-site);
+    box-shadow: 0 0 0 1.5px var(--accent-site);
+    background: color-mix(in srgb, var(--accent-site) 7%, transparent);
+  }
+  .sel > i {
+    position: absolute;
+    width: 9px;
+    height: 9px;
+    border: 1.5px solid var(--accent-site);
+    background: var(--bg);
+  }
+  .sel > i:nth-of-type(1) { left: -5px; top: -5px; }
+  .sel > i:nth-of-type(2) { right: -5px; top: -5px; }
+  .sel > i:nth-of-type(3) { left: -5px; bottom: -5px; }
+  .sel > i:nth-of-type(4) { right: -5px; bottom: -5px; }
+
+  .row {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
-    gap: 20px 40px;
-    margin: var(--space-6) 0 0;
-    padding: clamp(24px, 3.2vw, 36px);
-    border: 1px solid var(--rule);
-    border-radius: 18px;
-    background:
-      radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--accent-site) 14%, transparent), transparent 60%),
-      var(--bg-raised);
+    gap: 20px 32px;
   }
-  h3 {
-    margin: 0;
-    font-family: var(--font-display);
-    font-weight: 500;
-    font-size: clamp(1.4rem, 2.6vw, 1.9rem);
-    line-height: 1.15;
-    letter-spacing: -0.02em;
-    color: var(--ink);
-  }
-  h3 span {
-    color: var(--accent-site);
-  }
-  p {
-    margin: 8px 0 0;
-    max-width: 46ch;
+  .note {
+    max-width: 38ch;
     font-size: var(--text-sm);
     line-height: 1.55;
     color: var(--ink-secondary);
@@ -128,35 +118,76 @@ const prefill = "Hi Hassan, I'd like a website like the ones you've built. My bu
   .go {
     display: inline-flex;
     align-items: center;
-    gap: 10px;
-    padding: 12px 20px;
+    gap: 16px;
+    padding: 6px 6px 6px 22px;
     border-radius: 999px;
     background: var(--ink);
     color: var(--bg);
-    font-size: var(--text-sm);
+    font-size: 15px;
     font-weight: 500;
-    text-decoration: none;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    white-space: nowrap;
   }
-  .go:hover {
-    transform: translateY(-1px);
-    box-shadow: 0 10px 24px -12px color-mix(in srgb, var(--ink) 60%, transparent);
+  .disc {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: var(--bg);
+    color: var(--ink);
+    overflow: hidden;
   }
-  .go:focus-visible,
-  .cta-link:focus-visible {
-    outline: 2px solid var(--accent-site);
-    outline-offset: 3px;
+  /* The arrow leaves on the right as another arrives from the left. */
+  .disc :global(svg) {
+    grid-area: 1 / 1;
+    transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
   }
+  .disc :global(svg:first-child) {
+    transform: translateX(-40px);
+  }
+  .cta-panel:is(:hover, :focus-visible) .disc :global(svg:first-child) {
+    transform: none;
+  }
+  .cta-panel:is(:hover, :focus-visible) .disc :global(svg:last-child) {
+    transform: translateX(40px);
+  }
+
   .cta-link {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
     color: var(--accent-site);
     font-size: var(--text-sm);
     font-weight: 500;
     text-decoration: none;
   }
-  .cta-link:hover {
+  /* Holds room for the longest line, so its neighbours never move. */
+  .slot {
+    display: inline-grid;
+    white-space: nowrap;
+  }
+  .slot > *,
+  .slot::before {
+    grid-area: 1 / 1;
+  }
+  .slot::before {
+    content: attr(data-longest) " Contact me";
+    visibility: hidden;
+    padding-right: 26px;
+  }
+  .txt b {
+    margin: 0 4px 0 0.35em;
+    font-weight: 500;
     text-decoration: underline;
+    text-decoration-color: color-mix(in srgb, var(--accent-site) 35%, transparent);
+    text-underline-offset: 3px;
+  }
+  .cta-link:hover b {
+    text-decoration-color: currentColor;
+  }
+  .txt :global(svg) {
+    vertical-align: -2px;
   }
 </style>
+
+<script>
+  import "../scripts/swap";
+</script>

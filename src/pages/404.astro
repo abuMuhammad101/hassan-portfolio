@@ -1,0 +1,36 @@
+---
+import Base from "../layouts/Base.astro";
+import Header from "../components/Header.astro";
+import Footer from "../components/Footer.astro";
+import TwoToneHeading from "../components/TwoToneHeading.astro";
+import Icon from "../components/Icon.astro";
+---
+
+<Base title="Page not found | Hassan Khan" description="This page doesn't exist." noindex>
+  <Header showBack />
+  <main id="main" class="wrap-wide lost">
+    <TwoToneHeading as="h1" size="hero" lead="No noise here." rest="No page either." />
+    <p>The link is old or mistyped. The work is still where it was.</p>
+    <div class="cta">
+      <a class="btn" href="/#work">See the work <Icon name="arrow-right" size={16} /></a>
+      <a class="btn ghost" href="/resume/">Resume</a>
+    </div>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .lost {
+    padding-top: clamp(64px, 14vh, 160px);
+    padding-bottom: clamp(48px, 12vh, 140px);
+  }
+  p {
+    margin: 24px 0;
+    color: var(--ink-secondary);
+  }
+  .cta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+</style>

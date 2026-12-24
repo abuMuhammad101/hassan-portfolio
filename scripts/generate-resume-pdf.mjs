@@ -38,7 +38,7 @@ const server = createServer(async (req, res) => {
 await new Promise((resolve) => server.listen(PORT, resolve));
 
 try {
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH });
   const page = await browser.newPage();
   await page.goto(URL, { waitUntil: "networkidle" });
 

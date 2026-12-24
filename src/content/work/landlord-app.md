@@ -1,7 +1,7 @@
 ---
 title: "Landlord Mobile App"
 kicker: "Mobile · Property management"
-highlight: "A single, clear workflow for maintenance requests — replacing fragmented calls and messages with one system landlords and tenants both trust."
+highlight: "A single, clear workflow for maintenance requests, replacing fragmented calls and messages with one system landlords and tenants both trust."
 accentVar: "--landlord"
 status: "Feb – Apr 2025 · Solo"
 stack: ["Figma", "Design Systems", "Prototyping"]
