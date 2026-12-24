@@ -4,6 +4,7 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
+import { LEAN, WAVE, ease, waveAt } from "./wave";
 
 export interface Memoji {
   /** Where to look, from -1 to 1 on each axis; 0, 0 is straight at the visitor. */
@@ -16,13 +17,11 @@ export interface Memoji {
   tilt(angle: number): void;
   /** Stop drawing while nobody can see it. */
   sleep(asleep: boolean): void;
-  /** Draw one frame at a given moment. For stills. */
-  still(): void;
+  /** Draw one frame of the resting head, or of the raised hand alone. For the pictures in public/memoji. */
+  still(part?: "head" | "hand"): void;
 }
 
 const { clamp, damp } = THREE.MathUtils;
-const ease = (t: number) => t * t * (3 - 2 * t);
-const WAVE = 2.5;
 /** The canvas in CSS pixels, with the head's centre and height inside it. Matches .me canvas in ChatWidget. */
 const W = 176,
   H = 132,
@@ -131,20 +130,13 @@ export async function createMemoji(canvas: HTMLCanvasElement, src: string): Prom
 
   /** Move everything on by dt seconds. Returns whether anything is still moving. */
   function step(dt: number) {
-    let lift = 0,
-      swing = 0;
-    if (waving >= 0) {
-      waving += dt;
-      if (waving > WAVE) waving = -1;
-      else {
-        lift = ease(clamp(waving / 0.4, 0, 1)) * (1 - ease(clamp((waving - WAVE + 0.4) / 0.4, 0, 1)));
-        swing = Math.sin((waving - 0.3) * 11) * 0.34 * lift;
-      }
-    }
+    if (waving >= 0) waving += dt;
+    if (waving > WAVE) waving = -1;
+    const { lift, swing, turn, size } = waveAt(waving < 0 ? 0 : waving);
     wrist.visible = lift > 0.01;
     wrist.position.lerpVectors(tucked, raised, lift);
-    wrist.rotation.z = swing + lift * 0.4 + (1 - lift) * -0.9; // raised, the fingers lean outwards
-    wrist.scale.setScalar(1.38 * (0.35 + 0.65 * lift));
+    wrist.rotation.z = turn;
+    wrist.scale.setScalar(1.38 * size);
 
     let shut = 0;
     if (blinking >= 0) {
@@ -221,9 +213,17 @@ export async function createMemoji(canvas: HTMLCanvasElement, src: string): Prom
       blinkLater();
       if (!value) start();
     },
-    still() {
+    still(part = "head") {
       step(0);
+      if (part === "hand") {
+        head.visible = false;
+        wrist.visible = true;
+        wrist.position.copy(raised);
+        wrist.rotation.z = LEAN;
+        wrist.scale.setScalar(1.38);
+      }
       draw();
+      head.visible = true;
     },
   };
 }

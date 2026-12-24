@@ -1,14 +1,20 @@
 /* What the memoji on the message button does, and when.
 
-   - It watches the pointer, and waves when the visitor reaches for the button.
+   - It waves every so often on its own, and when the visitor reaches for the button.
+     It rests between waves, and while the visitor scrolls, types or has the window open.
+   - It watches the pointer.
    - It speaks up by itself once per visit at most: only after real interest, only
      in a pause, and never again for a month once it has been waved away.
    - When the window opens it moves up into the header and looks at what is being
      written, so the visitor's eye goes to the same place.
    - It reacts to "chat:state" events (sending, sent, error) from the form.
-   - A still picture stands in until the 3D code arrives, and for good when the
-     visitor prefers reduced motion or is saving data. */
+   - Two still pictures, head and hand, stand in until the 3D code arrives, and for
+     good when the visitor is saving data. Phones wave with the pictures and fetch
+     the 3D only when the window opens.
+   - With reduced motion there is no waving: the raised hand fades in and out, and
+     only when the visitor reaches for the button. */
 import type { Memoji } from "./scene";
+import { LEAN, WAVE, waveAt } from "./wave";
 
 const root = document.querySelector<HTMLElement>("[data-chat]");
 if (root) setUp(root);
@@ -17,6 +23,7 @@ function setUp(chat: HTMLElement) {
   const $ = <T extends HTMLElement>(s: string) => chat.querySelector<T>(s)!;
   const me = $("[data-me]"),
     canvas = $<HTMLCanvasElement>("[data-me] canvas"),
+    hand = $("[data-hand]"),
     fab = $("[data-chat-open]"),
     launch = $("[data-launch]"),
     seat = $("[data-seat]"),
@@ -25,6 +32,9 @@ function setUp(chat: HTMLElement) {
   const calm = matchMedia("(prefers-reduced-motion: reduce)"),
     mouse = matchMedia("(hover: hover) and (pointer: fine)"),
     saving = (navigator as { connection?: { saveData?: boolean } }).connection?.saveData === true;
+  let lastMove = 0;
+  addEventListener("scroll", () => (lastMove = performance.now()), { passive: true });
+  const typing = () => !!document.activeElement?.matches("input, textarea, select, [contenteditable]");
   const isOpen = () => chat.dataset.state === "open",
     atDesk = () => document.documentElement.classList.contains("at-desk");
 
@@ -34,7 +44,8 @@ function setUp(chat: HTMLElement) {
     if (calm.matches || saving) return Promise.resolve(undefined);
     loading ??= import("./scene")
       .then((m) => m.createMemoji(canvas, "/memoji/memoji.glb"))
-      .then((m) => {
+      .then(async (m) => {
+        await handPlaying?.finished.catch(() => {}); // never swap hands in the middle of a wave
         memoji = m;
         me.classList.add("live");
         rest();
@@ -52,6 +63,42 @@ function setUp(chat: HTMLElement) {
   const rest = () => memoji?.sleep(document.hidden || atDesk());
   document.addEventListener("visibilitychange", rest);
   addEventListener("desk:leave", rest);
+
+  // ---- waving: with the 3D hand once it is there, with the picture of it until then
+  let handPlaying: Animation | undefined,
+    lastWave = performance.now();
+  function wave() {
+    lastWave = performance.now();
+    if (memoji) return memoji.wave();
+    if (handPlaying?.playState === "running") return;
+    const steps = 60,
+      frames = Array.from({ length: steps + 1 }, (_, i): Keyframe => {
+        const { lift, turn, size } = waveAt((i / steps) * WAVE);
+        // From behind the head (32px right, 8px down) out to its raised place.
+        return {
+          opacity: lift > 0.01 ? 1 : 0,
+          transform: `translate(${(1 - lift) * 32}px, ${(1 - lift) * 8}px) rotate(${LEAN - turn}rad) scale(${size})`,
+        };
+      });
+    const fade: Keyframe[] = [{ opacity: 0 }, { opacity: 1, offset: 0.12 }, { opacity: 1, offset: 0.88 }, { opacity: 0 }];
+    handPlaying = hand.animate(calm.matches ? fade : frames, { duration: WAVE * 1000 });
+  }
+
+  // On its own: soon after arriving, then with a good rest between waves.
+  const FIRST = 2500,
+    REST = 9000;
+  let waves = 0,
+    hushed = false;
+  setInterval(() => {
+    const now = performance.now(),
+      since = now - Math.max(lastWave, arrived);
+    if (since < (waves ? WAVE * 1000 + REST : FIRST)) return;
+    if (calm.matches || hushed || document.hidden || atDesk() || isOpen() || typing() || now - lastMove < 700) return;
+    waves++;
+    wave();
+  }, 500);
+  let arrived = performance.now();
+  addEventListener("desk:leave", () => (arrived = performance.now()));
 
   // ---- where it looks
   const lookAt = (x: number, y: number) => {
@@ -96,9 +143,9 @@ function setUp(chat: HTMLElement) {
     if (hello.matches(":focus-within")) return;
     delete hello.dataset.on;
   };
-  const wave = () => load().then((m) => m?.wave());
   launch.addEventListener("pointerenter", (e) => {
     if (e.pointerType !== "mouse" || isOpen()) return;
+    load();
     wave();
     say();
   });
@@ -131,15 +178,14 @@ function setUp(chat: HTMLElement) {
     clearInterval(watch);
   };
   $("[data-hello-close]").addEventListener("click", () => {
+    hushed = true; // no more waving on this page either, unless they reach for it
     always.set(QUIET, String(Date.now()));
     quiet();
     delete hello.dataset.on;
     fab.focus({ preventScroll: true });
   });
 
-  let seconds = 0,
-    lastMove = 0;
-  addEventListener("scroll", () => (lastMove = performance.now()), { passive: true });
+  let seconds = 0;
   const watch = window.setInterval(() => {
     if (document.hidden || atDesk()) return;
     seconds++;
@@ -148,7 +194,7 @@ function setUp(chat: HTMLElement) {
       reading = mouse.matches && read > 0.35 && scrollY > 200 && seconds >= 30;
     if (!nearEnd && !reading) return;
     // Wait for a pause, and never talk over something the visitor is doing.
-    const busy = document.activeElement?.matches("input, textarea, select") || !!getSelection()?.toString() || !!document.querySelector("dialog[open]");
+    const busy = typing() || !!getSelection()?.toString() || !!document.querySelector("dialog[open]");
     // One ask at a time: stay quiet while a contact card or button is already in view.
     const asked = [...document.querySelectorAll("main [data-open-chat], .cta-card, .cta-strip")].some((el) => {
       const r = el.getBoundingClientRect();
@@ -156,7 +202,8 @@ function setUp(chat: HTMLElement) {
     });
     if (busy || asked || isOpen() || performance.now() - lastMove < 900) return;
     quiet();
-    wave().then(() => say(8000));
+    wave();
+    say(8000);
   }, 1000);
   if (visit.get(QUIET) || Date.now() - Number(always.get(QUIET) ?? 0) < MONTH) clearInterval(watch);
 
@@ -201,7 +248,7 @@ function setUp(chat: HTMLElement) {
     else memoji?.look(0, 0);
     if (state === "sent") {
       always.set(QUIET, String(Date.now()));
-      memoji?.wave();
+      wave();
       setTimeout(() => memoji?.smile(0), 4000);
     }
   });

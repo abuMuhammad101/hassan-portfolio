@@ -76,10 +76,11 @@ Direct, factual, first person, short sentences. States what was built and what i
 
 Hassan's 3D memoji lives in the "Message me" button on every page (`ChatWidget.astro`, `src/scripts/memoji/`). It is there to make one person visible at the moment of asking, not to collect clicks.
 
+- **It waves now and then.** Once shortly after arriving, then with nine seconds of rest after each wave, on desktop and phones. It rests while someone scrolls, types or has the window open, and for the rest of the page once the greeting is dismissed.
 - **It speaks up once, and only when it's likely to be welcome.** After 12 seconds and most of a page, or 30 seconds of reading on a desktop, and only in a pause. It stays quiet while a contact card is in view, while someone is typing, and for a month after being dismissed.
 - **It asks for little.** The line is "Bring me the messy problem. I like those.", the step is "half a sentence", and the first words are already in the box.
 - **It looks where the visitor should look.** The eyes follow the pointer, then the line being written, then come back up when the writing stops.
 - **It ends well.** A sent message gets a wave and a wider smile. An error gets a tilted head and no smile.
-- **It costs little.** The page ships a 4 KB still. The 3D code and the 640 KB model load when the browser is idle on a desktop, and on a phone only when they're about to be used. It draws only while something moves. Reduced motion and data saver keep the still.
+- **It costs little.** The page ships two small pictures, head and hand, 6 KB together, and phones wave with those. The 3D code and the 640 KB model load when the browser is idle on a desktop, and on a phone only when the window opens. It draws only while something moves. Data saver keeps the pictures. With reduced motion nothing waves: the raised hand fades in and out, and only when someone reaches for the button.
 
-The model is built in Blender from scripts kept outside this repo; `public/memoji/memoji.glb` is the light copy (900 beard strands, meshopt compressed). `still.webp` is the same view at rest.
+The model is built in Blender from scripts kept outside this repo; `public/memoji/memoji.glb` is the light copy (900 beard strands, meshopt compressed). `still.webp` is the same view at rest, and `hand.webp` the raised hand on its own.

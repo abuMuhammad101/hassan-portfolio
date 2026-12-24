@@ -59,6 +59,7 @@ const starts = [
     </div>
     <button type="button" class="fab" data-chat-open aria-expanded="false" aria-controls="chat-panel" aria-label="Message me">
       <span class="me" data-me aria-hidden="true">
+        <img class="hand" src="/memoji/hand.webp" alt="" width="176" height="132" decoding="async" data-hand />
         <img src="/memoji/still.webp" alt="" width="176" height="132" decoding="async" />
         <canvas width="352" height="264"></canvas>
       </span>
@@ -435,6 +436,12 @@ const starts = [
     width: 176px;
     height: 132px;
     max-width: none;
+  }
+  /* The picture of the hand, for waving before or without the 3D one. It turns
+     at the heel of the palm, where the 3D hand turns too. */
+  .me .hand {
+    opacity: 0;
+    transform-origin: 86.2px 90.5px;
   }
   .me canvas {
     opacity: 0;
