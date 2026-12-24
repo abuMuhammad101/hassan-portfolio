@@ -17,7 +17,7 @@ const starts = [
 <div class="chat" data-chat data-state="closed" data-step="message" data-key={key} data-email={email}>
   <section class="panel" id="chat-panel" role="dialog" aria-modal="false" aria-labelledby="chat-h" hidden>
     <header class="ph">
-      <span class="av" aria-hidden="true">H<i></i></span>
+      <span class="seat" data-seat aria-hidden="true"></span>
       <div class="who">
         <h2 id="chat-h">Hassan Khan</h2>
         <p><i aria-hidden="true"></i>Replies by email</p>
@@ -28,7 +28,7 @@ const starts = [
     <div class="thread" data-thread role="log" aria-live="polite">
       <p class="day">Today</p>
       <div class="msg in">
-        <p>Hi, I'm Hassan.</p>
+        <p>Hi, I'm Hassan. Bring me the messy problem. I like those.</p>
         <p>Tell me about the role, the product or the question. It goes straight to my inbox and I answer by email.</p>
       </div>
       <div class="starts" data-starts>
@@ -45,12 +45,29 @@ const starts = [
     <p class="foot" data-foot>Enter to send · Shift + Enter for a new line</p>
   </section>
 
-  <button type="button" class="fab" data-chat-open aria-expanded="false" aria-controls="chat-panel">
-    <span class="av sm" aria-hidden="true">H<i></i></span>
-    <span class="lbl">Message me</span>
-  </button>
+  {/* The memoji. It lives in the button, and moves up into the header while the window is open. */}
+  <div class="launch" data-launch>
+    <div class="hello" data-hello>
+      <button type="button" class="line" data-open-chat data-cta="memoji greeting" data-chat-prefill="Hi Hassan, here's the messy problem: ">
+        <b>Bring me the messy problem. I like those.</b>
+        <span>Start with half a sentence <Icon name="arrow-right" size={13} /></span>
+      </button>
+      <button type="button" class="hush" data-hello-close aria-label="Dismiss"><Icon name="x" size={12} /></button>
+    </div>
+    <button type="button" class="fab" data-chat-open aria-expanded="false" aria-controls="chat-panel" aria-label="Message me">
+      <span class="me" data-me aria-hidden="true">
+        <img src="/memoji/still.webp" alt="" width="176" height="132" decoding="async" />
+        <canvas width="352" height="264"></canvas>
+      </span>
+      <span class="lbl">Message me</span>
+      <span class="shut" aria-hidden="true"><Icon name="x" size={18} /></span>
+    </button>
+  </div>
 </div>
 
+<script>
+  import "../scripts/memoji/index";
+</script>
 <script>
   document.querySelectorAll<HTMLElement>("[data-chat]").forEach((root) => {
     const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
@@ -273,8 +290,9 @@ const starts = [
     display: inline-flex;
     align-items: center;
     gap: 9px;
-    height: 44px;
-    padding: 0 16px 0 6px;
+    position: relative;
+    height: 52px;
+    padding: 0 20px 0 3px;
     border: 0;
     border-radius: 999px;
     background: var(--ink);
@@ -300,6 +318,8 @@ const starts = [
     box-shadow: var(--lift-3);
   }
   .fab:focus-visible,
+  .line:focus-visible,
+  .hush:focus-visible,
   .x:focus-visible,
   .send:focus-visible,
   .thread :global(.starts button:focus-visible) {
@@ -310,39 +330,140 @@ const starts = [
     display: none;
   }
   .chat[data-state="open"] .fab {
-    padding: 0 6px;
+    justify-content: center;
+    width: 52px;
+    padding: 0;
   }
-  .av {
-    position: relative;
-    display: grid;
+  .shut {
+    display: none;
     place-items: center;
+  }
+  .chat[data-state="open"] .fab .shut {
+    display: grid;
+  }
+  /* The memoji: a round seat with the head standing out of the top of it. The
+     picture is wider than the seat so the raised hand has somewhere to go. */
+  .me {
+    position: relative;
+    display: block;
     flex: none;
-    width: 36px;
-    height: 36px;
+    width: 46px;
+    height: 46px;
     border-radius: 50%;
     background: #f1e3c8;
-    color: #6b4a10;
-    font-family: var(--font-hand);
-    font-size: 20px;
-    font-weight: 600;
+    pointer-events: none;
   }
-  .av.sm {
-    width: 32px;
-    height: 32px;
-    font-size: 18px;
-  }
-  .av i {
+  .me img,
+  .me canvas {
     position: absolute;
-    right: -1px;
-    bottom: -1px;
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: #2f9e5b;
-    box-shadow: 0 0 0 2px var(--ink);
+    right: -25px;
+    bottom: -18px;
+    width: 176px;
+    height: 132px;
+    max-width: none;
   }
-  .panel .av i {
-    box-shadow: 0 0 0 2px var(--bg-raised);
+  .me canvas {
+    opacity: 0;
+  }
+  .me.live canvas {
+    opacity: 1;
+  }
+  .me.live img {
+    opacity: 0;
+  }
+  .launch {
+    position: relative;
+  }
+
+  /* What it says. */
+  .hello {
+    position: absolute;
+    right: 0;
+    bottom: calc(100% + 32px);
+    width: 232px;
+    border-radius: 18px;
+    background: var(--bg-raised);
+    color: var(--ink);
+    box-shadow:
+      0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent),
+      0 18px 40px -16px rgb(20 18 12 / 0.32);
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(6px) scale(0.94);
+    transform-origin: 30% 100%;
+    transition:
+      opacity 0.18s,
+      transform 0.34s cubic-bezier(0.3, 1.4, 0.5, 1),
+      visibility 0.18s;
+  }
+  .hello[data-on] {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+  }
+  .hello::before {
+    /* the tail, and a bridge so the pointer can cross the gap */
+    content: "";
+    position: absolute;
+    inset: 100% 0 auto;
+    height: 34px;
+  }
+  .hello::after {
+    content: "";
+    position: absolute;
+    bottom: -6px;
+    right: var(--tail, 120px);
+    width: 14px;
+    height: 14px;
+    border-radius: 0 0 4px 0;
+    background: inherit;
+    transform: rotate(45deg);
+  }
+  .line {
+    display: grid;
+    gap: 6px;
+    width: 100%;
+    padding: 13px 36px 13px 15px;
+    border: 0;
+    border-radius: inherit;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+  }
+  .line b {
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.32;
+    text-wrap: balance;
+  }
+  .line span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 13px;
+    color: var(--ink-secondary);
+  }
+  .line:hover span {
+    color: var(--ink);
+  }
+  .hush {
+    position: absolute;
+    top: 0;
+    right: 0;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
+    border: 0;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--ink-muted);
+    cursor: pointer;
+  }
+  .hush:hover {
+    color: var(--ink);
   }
 
   /* The window. */
@@ -358,7 +479,6 @@ const starts = [
       0 0 0 1px color-mix(in srgb, var(--ink) 7%, transparent),
       0 24px 60px -20px rgb(20 18 12 / 0.35),
       0 8px 20px -10px rgb(20 18 12 / 0.18);
-    overflow: hidden;
     transform-origin: 100% 100%;
     animation: pop 0.32s cubic-bezier(0.22, 1, 0.36, 1);
   }
@@ -377,6 +497,11 @@ const starts = [
     gap: 11px;
     padding: 14px 14px 12px 16px;
     border-bottom: 1px solid var(--rule);
+  }
+  .seat {
+    flex: none;
+    width: 46px;
+    height: 46px;
   }
   .who {
     flex: 1;
@@ -630,7 +755,12 @@ const starts = [
       display: none;
     }
     .fab {
-      padding: 0 6px;
+      width: 52px;
+      padding: 0 3px;
+    }
+    .hello {
+      --tail: 19px;
+      transform-origin: 90% 100%;
     }
     .composer textarea {
       font-size: 16px;
@@ -657,6 +787,7 @@ const starts = [
       animation: none;
     }
     .fab,
+    .hello,
     .send {
       transition: none;
     }

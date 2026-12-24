@@ -71,3 +71,15 @@ Direct, factual, first person, short sentences. States what was built and what i
 ## The resume page — an intentional exception
 
 `/resume` doesn't use the system above. It's built to match Hassan's own existing resume design instead: **Playfair Display** (italic, `--resume-accent` violet `#7C3AED`) for the name, **Lora** for everything else, a light violet-tinted contact band with inline icons (envelope, LinkedIn, pin, phone), and a two-column body with a dashed divider — Work Experience on the left, Education/Portfolio/Skills/Languages on the right, running paragraphs rather than bullet lists. The one deliberate override for print: the two-column layout flattens to one column in the generated PDF, since a genuine multi-column layout is the one pattern ATS parsers reliably get reading-order wrong on. Everything else (color, type, icons) carries through unchanged — none of it touches text extraction.
+
+## The memoji on the message button
+
+Hassan's 3D memoji lives in the "Message me" button on every page (`ChatWidget.astro`, `src/scripts/memoji/`). It is there to make one person visible at the moment of asking, not to collect clicks.
+
+- **It speaks up once, and only when it's likely to be welcome.** After 12 seconds and most of a page, or 30 seconds of reading on a desktop, and only in a pause. It stays quiet while a contact card is in view, while someone is typing, and for a month after being dismissed.
+- **It asks for little.** The line is "Bring me the messy problem. I like those.", the step is "half a sentence", and the first words are already in the box.
+- **It looks where the visitor should look.** The eyes follow the pointer, then the line being written, then come back up when the writing stops.
+- **It ends well.** A sent message gets a wave and a wider smile. An error gets a tilted head and no smile.
+- **It costs little.** The page ships a 4 KB still. The 3D code and the 640 KB model load when the browser is idle on a desktop, and on a phone only when they're about to be used. It draws only while something moves. Reduced motion and data saver keep the still.
+
+The model is built in Blender from scripts kept outside this repo; `public/memoji/memoji.glb` is the light copy (900 beard strands, meshopt compressed). `still.webp` is the same view at rest.
