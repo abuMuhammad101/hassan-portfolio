@@ -391,14 +391,14 @@
   font-size: 13px;
   font-weight: 500;
   letter-spacing: -0.005em;
-  color: #7d7a72;
+  color: #6b6860;
   white-space: nowrap;
   cursor: pointer;
   transition: color 0.2s, background 0.2s;
 }
 .s-tabs button svg {
   flex: none;
-  color: #9c988f;
+  color: #6b6860;
   transition: color 0.2s;
 }
 .s-tabs li:not(.on) button:hover {
@@ -463,7 +463,7 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 11.5px;
-  color: #9c988f;
+  color: #6b6860;
 }
 .s-tool {
   align-self: center;

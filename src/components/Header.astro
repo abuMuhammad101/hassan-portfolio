@@ -22,8 +22,8 @@ const { showBack = false } = Astro.props;
       <a href="/resume/">Resume</a>
       <a href="/#contact">Contact</a>
     </nav>
-    <a class="site-cta" href="#message" data-open-chat data-chat-prefill="Hi Hassan, I'd like a website like the ones you've built. My business: " data-cta="header">Want a site<span class="cta-rest">&nbsp;like this</span>?</a>
-    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Toggle color theme">
+    <a class="site-cta" href="/#contact" data-open-chat data-chat-prefill="Hi Hassan, I'd like a website like the ones you've built. My business: " data-cta="header">Want a site<span class="cta-rest">&nbsp;like this</span>?</a>
+    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between light and dark">
       <span class="icon-sun"><Icon name="sun" size={17} /></span>
       <span class="icon-moon"><Icon name="moon" size={17} /></span>
     </button>
@@ -103,7 +103,7 @@ const { showBack = false } = Astro.props;
   }
   .site-cta:hover {
     background: var(--accent-site);
-    color: #fff;
+    color: var(--bg);
   }
   @media (max-width: 640px) {
     /* Phones keep every link; the name gives way so the pill still fits. */
@@ -209,7 +209,7 @@ const { showBack = false } = Astro.props;
         root.getAttribute("data-theme") ||
         (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
       var next = current === "dark" ? "light" : "dark";
-      root.setAttribute("data-theme", next);
+      window.setTheme(next);
       try {
         localStorage.setItem("theme", next);
       } catch (e) {}

@@ -14,10 +14,17 @@ interface Props {
   title: string;
   description?: string;
   chat?: boolean;
+  /** Share picture, from public/. */
+  image?: string;
+  type?: "website" | "article";
+  noindex?: boolean;
+  /** schema.org objects for this page. */
+  schema?: Record<string, unknown>[];
 }
-const { title, description = "Muhammad Hassan Khan — Senior Product Designer.", chat = true } = Astro.props;
+const { title, description = "Muhammad Hassan Khan — Senior Product Designer.", chat = true, image = "/og.png", type = "website", noindex = false, schema = [] } = Astro.props;
 const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const ogImage = new URL("/og.png", Astro.site).href;
+const ogImage = new URL(image, Astro.site).href;
+const ld = schema.length ? JSON.stringify({ "@context": "https://schema.org", "@graph": schema }).replace(/</g, "\\u003c") : "";
 ---
 
 <!doctype html>
@@ -29,8 +36,8 @@ const ogImage = new URL("/og.png", Astro.site).href;
     <meta name="viewport" content="width=device-width, initial-scale=1, minimum-scale=1" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="canonical" href={canonical} />
-    <meta property="og:type" content="website" />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta property="og:type" content={type} />
     <meta property="og:site_name" content="Hassan Khan" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -38,22 +45,42 @@ const ogImage = new URL("/og.png", Astro.site).href;
     <meta property="og:image" content={ogImage} />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content={title} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
     <meta name="theme-color" content="#ffffff" />
-    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2235%22 cy=%2250%22 r=%2228%22 fill=%22%231a1a18%22/><circle cx=%2268%22 cy=%2250%22 r=%2228%22 fill=%22%231a1a18%22 opacity=%220.55%22/></svg>" />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="icon" href="/favicon.ico" sizes="32x32" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    {ld && <script is:inline type="application/ld+json" set:html={ld} />}
     <script is:inline>
+      // Before first paint: the visitor's own choice, or their system's until they choose.
       (function () {
-        try {
-          var stored = localStorage.getItem("theme");
-          if (stored) document.documentElement.setAttribute("data-theme", stored);
-        } catch (e) {}
+        var root = document.documentElement,
+          bar = document.querySelector('meta[name="theme-color"]'),
+          system = matchMedia("(prefers-color-scheme: dark)");
+        function stored() {
+          try {
+            return localStorage.getItem("theme");
+          } catch (e) {}
+        }
+        window.setTheme = function (t) {
+          root.setAttribute("data-theme", t);
+          // While the desk is up it owns the bar colour, and puts this one back.
+          if (!root.classList.contains("at-desk")) bar.content = t === "dark" ? "#121210" : "#ffffff";
+        };
+        function follow() {
+          setTheme(stored() || (system.matches ? "dark" : "light"));
+        }
+        follow();
+        system.addEventListener("change", follow);
       })();
     </script>
   </head>
   <body>
+    <a class="skip" href="#main">Skip to content</a>
     <slot />
     {chat && <ChatWidget />}
     <script>

@@ -9,6 +9,7 @@
   --construct: #d9d6cc;
   --accent-site: #2f4bd8;
   --accent-warm: #e4572e;
+  --accent-warm-ink: #c33f18; /* the warm accent, dark enough to read */
   --ok: #1f8a4c;
   --warn: #b7791f;
   --bg-sunk: #f4f4f2;
@@ -68,6 +69,7 @@
     --construct: #2e2d28;
     --accent-site: #8fa2ff;
     --accent-warm: #ff7a50;
+  --accent-warm-ink: #ff7a50;
   --ok: #4ecb86;
   --warn: #e3b341;
     --bg-sunk: #0c0c0a;
@@ -86,6 +88,7 @@
   --construct: #2e2d28;
   --accent-site: #8fa2ff;
   --accent-warm: #ff7a50;
+  --accent-warm-ink: #ff7a50;
   --ok: #4ecb86;
   --warn: #e3b341;
   --bg-sunk: #0c0c0a;
@@ -103,6 +106,7 @@
   --construct: #d9d6cc;
   --accent-site: #2f4bd8;
   --accent-warm: #e4572e;
+  --accent-warm-ink: #c33f18; /* the warm accent, dark enough to read */
   --ok: #1f8a4c;
   --warn: #b7791f;
   --bg-sunk: #f4f4f2;
@@ -302,4 +306,36 @@ html.lenis body {
 .sw-mask {
   padding-bottom: 0.14em;
   margin-bottom: -0.14em;
+}
+
+/* First stop for the Tab key. */
+.skip {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 60;
+  padding: 10px 18px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font-size: var(--text-sm);
+  font-weight: 500;
+  text-decoration: none;
+}
+.skip:not(:focus) {
+  clip-path: inset(50%);
+  pointer-events: none;
+}
+#main {
+  scroll-margin-top: 96px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }

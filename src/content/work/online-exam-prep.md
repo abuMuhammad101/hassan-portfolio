@@ -1,7 +1,7 @@
 ---
 title: "Online Exam Preparation Platform"
 kicker: "Web app · EdTech, 0 → 1"
-highlight: "A distraction-free, performance-driven exam prep platform — structured practice, timed mock tests, and analytics students actually trust."
+highlight: "A distraction-free, performance-driven exam prep platform: structured practice, timed mock tests, and analytics students actually trust."
 accentVar: "--exam-prep"
 status: "Feb – Jun 2025 · 0 → 1, end-to-end"
 stack: ["Figma", "Design Systems", "Usability Testing"]

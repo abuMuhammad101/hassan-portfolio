@@ -1,7 +1,7 @@
 ---
 title: "Inventory Management Tool"
 kicker: "SaaS · Car workshop platform"
-highlight: "Modernizing a cluttered legacy inventory platform into a clean, accessible SaaS system — solo, from moodboard to shipped component library."
+highlight: "Modernizing a cluttered legacy inventory platform into a clean, accessible SaaS system. Solo, from moodboard to shipped component library."
 accentVar: "--inventory"
 status: "Sep 2025 → Ongoing · Solo"
 stack: ["Figma", "FigJam", "Design Systems"]

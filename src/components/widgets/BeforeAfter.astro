@@ -43,7 +43,7 @@ const reasons = [
         <div class="shade" aria-hidden="true"></div>
         <div class="copy">
           <p class="eyebrow">Umrah and Hajj transport · Jeddah · Makkah · Madinah</p>
-          <h5>From the airport to the Haram, <em>unhurried.</em></h5>
+          <h5 aria-level="3">From the airport to the Haram, <em>unhurried.</em></h5>
           <p class="sub">A fixed fare, a driver who knows the way, and updates on WhatsApp.</p>
           <p class="cue"><span></span>Scroll to explore</p>
         </div>
@@ -81,7 +81,7 @@ const reasons = [
 
       <!-- Three ways to ride -->
       <section class="sec">
-        <h6 class="h"><em>Three kinds of ride,</em> one booking card</h6>
+        <h6 aria-level="3" class="h"><em>Three kinds of ride,</em> one booking card</h6>
         <div class="routes">
           {routes.map((r) => (
             <button type="button" class="rt ph" data-route-card={r.k} style={`--img:url('/media/pilgrim/${r.k}.webp')`}>
@@ -95,7 +95,7 @@ const reasons = [
 
       <!-- Vehicles, chosen by people and bags -->
       <section class="sec cars-sec">
-        <div class="sec-h"><h6 class="h"><em>Choose by</em> people and bags</h6><span class="link">All vehicles</span></div>
+        <div class="sec-h"><h6 aria-level="3" class="h"><em>Choose by</em> people and bags</h6><span class="link">All vehicles</span></div>
         <div class="cars">
           {fleet.map((f, i) => (
             <article class:list={["car", { pick: i === 1 }]}>

@@ -1,7 +1,7 @@
 ---
-title: "motions — Remotion Starter Kit"
+title: "motions: Remotion Starter Kit"
 kicker: "Tooling · Remotion"
-highlight: "A small reusable motion-graphics starter kit — the base later client animation work was built on."
+highlight: "A small reusable motion-graphics starter kit, the base later client animation work was built on."
 accentVar: "--motions"
 status: "4 starter compositions · reused in production"
 stack: ["Remotion", "TypeScript", "React"]

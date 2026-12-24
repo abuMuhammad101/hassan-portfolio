@@ -8,6 +8,8 @@ export interface WorkRow {
   /** Work-section filter: a website someone visits, or a product someone uses. */
   kind: "website" | "product";
   page?: string;
+  /** What a visitor is looking at, for work shown under its own name. */
+  status?: string;
   /** Live site for work that has no case-study page of its own. */
   href?: string;
   /** Peek colour, for items without a hand-built folder peek. */
@@ -21,7 +23,7 @@ export const workIndex: WorkRow[] = [
     name: "Therapy Documentation Platform",
     tags: ["Healthcare", "Compliance"],
     angle:
-      "A system-driven experience that still feels comfortable, built so the rules stop the slips that cause errors later.",
+      "The product holds Medicare's rules, so clinicians don't have to. A note can't be written out of order.",
     page: "therapy-documentation",
   },
   {
@@ -29,15 +31,16 @@ export const workIndex: WorkRow[] = [
     kind: "product",
     name: "Clinical Copilot Overlay",
     tags: ["Healthcare", "AI copilot"],
-    angle: "A copilot that cuts the noise: it appears when asked, adapts to the flow, and stays out of the way.",
+    angle: "Say one sentence. It finds the patient and the device, and asks only for what it can't know.",
     page: "clinical-copilot",
   },
   {
     id: "uzair-site",
+    status: "Live site",
     kind: "website",
     name: "Uzair Ahmed SEO",
     tags: ["Website", "Design + build"],
-    angle: "Designed and built end to end: a personal site for a B2B SEO consultant that says what he does on the first screen and gives one clear way to get in touch.",
+    angle: "An SEO consultant's own site, designed and built in two weeks. What he does on the first screen, one way to get in touch.",
     page: "uzair-site",
     href: "https://www.uzairahmedseo.com/",
     accent: "#16a34a",
@@ -47,31 +50,34 @@ export const workIndex: WorkRow[] = [
     kind: "product",
     name: "Claims Agent Console",
     tags: ["Healthcare", "AI agents"],
-    angle: "A multi-agent billing system kept legible and steerable for the people who answer for it.",
+    angle: "Five agents move every claim. I designed the moment they stop and a person steps in.",
     page: "claims-agent-console",
   },
   {
     id: "clicker",
+    status: "Working demo",
     kind: "product",
     name: "Clicker",
     tags: ["ERP", "Own product"],
-    angle: "An ERP that makes sense: dense data in its most digestible shape, owned solo from schema to screen.",
+    angle: "Define a model, get the app. My own ERP, where no screen is designed twice.",
     page: "clicker",
   },
   {
     id: "hh-global",
+    status: "Live site",
     kind: "website",
     name: "HH Global",
     tags: ["E-commerce", "Shipped"],
-    angle: "Sketch to ship, solo, for a US wholesale business.",
+    angle: "A wholesale store the owner runs alone. Quotes, not carts. Designed, built and launched solo.",
     page: "hh-global",
   },
   {
     id: "istyme",
+    status: "In testing",
     kind: "product",
     name: "isTyme",
     tags: ["Marketplace", "Mobile"],
-    angle: "The power of minimal, in a marketplace rooted in the local and the human.",
+    angle: "Hire someone nearby, or find work, in one app. Built so two strangers can trust each other.",
     page: "istyme",
   },
   {
@@ -87,7 +93,7 @@ export const workIndex: WorkRow[] = [
     kind: "product",
     name: "Quick-Service Ordering App",
     tags: ["Mobile", "UX audit"],
-    angle: "A UX audit that gave the team enough context to make the app ready to compete.",
+    angle: "An audit of 46 screens. The app was well made; the model around it was leaking orders.",
     page: "quick-service-app",
   },
 ];

@@ -18,6 +18,7 @@ import IsTymePhone from "./widgets/IsTymePhone.astro";
 import Icon from "./Icon.astro";
 import StoryDirector from "./StoryDirector.astro";
 import { stories } from "../data/stories";
+import { workIndex } from "../data/work-index";
 
 interface Props {
   data: any;
@@ -38,9 +39,27 @@ const label = (id: string) => sections.find(([s]) => s === id)![1];
 const n = data.states.length;
 const story = stories[data.widget];
 const slug = Astro.url.pathname.split("/").filter(Boolean).pop();
+const status = workIndex.find((w) => w.page === slug)?.status;
+
+/* Two ways to read the page: all of it, or with the noise turned down. The
+   short one keeps what a busy reader needs (the problem, the calls, the evidence
+   and measures) and hides the rest. Times are counted from the words, at 220 a minute. */
+const count = (...parts: (string | undefined)[]) => parts.join(" ").split(/\s+/).filter(Boolean).length;
+const short = count(data.problem[0], data.decisionsIntro, ...data.decisions.map((d: any) => d.title), ...data.evidence, ...(data.measures ?? []), data.next);
+const full = count(
+  ...data.problem, ...data.constraints, data.decisionsIntro,
+  ...data.decisions.flatMap((d: any) => [d.title, d.body]),
+  ...data.states.flatMap((s: any) => [s.name, s.note]),
+  ...data.evidence, ...(data.measures ?? []), data.next,
+);
+const time = (w: number) => {
+  const s = (w / 220) * 60;
+  return s < 75 ? `${Math.ceil(s / 10) * 10} sec` : `${Math.round(s / 60)} min`;
+};
 ---
 
-<article class="case">
+<main id="main">
+<article class="case" data-case data-read="full">
   <header class="wrap-wide hero">
     <nav class="crumbs" aria-label="Breadcrumb">
       <a href="/#work"><Icon name="arrow-left" size={14} /><span>Work</span></a>
@@ -48,7 +67,7 @@ const slug = Astro.url.pathname.split("/").filter(Boolean).pop();
       <span aria-current="page">{data.title}</span>
       {data.ndaRecreated
         ? <span class="badge nda"><Icon name="lock-simple" size={12} />Under NDA, re-created</span>
-        : <span class="badge real"><i></i>Live product</span>}
+        : status && <span class:list={["badge", "real", { live: status.startsWith("Live") }]}><i></i>{status}</span>}
     </nav>
     <div class="vt-title" style={`view-transition-name: t-${slug}`}><TwoToneHeading as="h1" size="hero" lead={data.title} rest={data.titleRest} /></div>
     <p class="angle">{data.angle}</p>
@@ -61,6 +80,7 @@ const slug = Astro.url.pathname.split("/").filter(Boolean).pop();
 
   <!-- The proof comes first: read it after you've tried it. -->
   <section id="proof" class="wrap-wide proof">
+    <h2 class="sr-only">Try it</h2>
     <div class="proof-head">
       <p class="proof-intro">{data.widgetIntro}</p>
       <p class="hand" aria-hidden="true">go on, try it
@@ -112,6 +132,10 @@ const slug = Astro.url.pathname.split("/").filter(Boolean).pop();
   )}
 
   <div class="wrap-wide body">
+    <div class="read" role="group" aria-label="How much to read" data-reader>
+      <button type="button" data-to="full" aria-pressed="true">Full story <span>{time(full)}</span></button>
+      <button type="button" data-to="short" aria-pressed="false">Less noise <span>{time(short)}</span></button>
+    </div>
 
     <div class="col">
       <section id="problem" class="split">
@@ -121,7 +145,7 @@ const slug = Astro.url.pathname.split("/").filter(Boolean).pop();
         </div>
       </section>
 
-      <section id="constraints" class="split reveal">
+      <section id="constraints" class="split reveal extra">
         <h2 class="sh"><span>{num("constraints")}</span><em>{label("constraints")}</em></h2>
         <div class="note">
           <span class="tape" aria-hidden="true"></span>
@@ -151,7 +175,7 @@ const slug = Astro.url.pathname.split("/").filter(Boolean).pop();
         </div>
       </section>
 
-      <section id="states" class="split reveal">
+      <section id="states" class="split reveal extra">
         <h2 class="sh"><span>{num("states")}</span><em>{label("states")}</em></h2>
         <div class="stack-wrap" data-stack-wrap>
           <p class="stack-note">
@@ -207,8 +231,36 @@ const slug = Astro.url.pathname.split("/").filter(Boolean).pop();
     </div>
   </div>
 </article>
+</main>
 
 <script>
+  import { ScrollTrigger } from "gsap/ScrollTrigger";
+  // Full story or less noise. A link can ask for the short one with ?read=short,
+  // and the choice carries on to the next case.
+  const page = document.querySelector<HTMLElement>("[data-case]");
+  const picks = document.querySelectorAll<HTMLButtonElement>("[data-reader] [data-to]");
+  const calls = document.querySelectorAll<HTMLDetailsElement>(".decisions details");
+  const read = (mode: string, moved = false) => {
+    if (!page) return; // archive pages load this script too
+    page.dataset.read = mode;
+    picks.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.to === mode)));
+    calls.forEach((d, i) => (d.open = mode === "full" && i === 0));
+    if (moved) ScrollTrigger.refresh();
+  };
+  picks.forEach((b) =>
+    b.addEventListener("click", () => {
+      try {
+        sessionStorage.setItem("read", b.dataset.to!);
+      } catch {}
+      read(b.dataset.to!, true);
+    }),
+  );
+  let mode = new URLSearchParams(location.search).get("read");
+  try {
+    mode ??= sessionStorage.getItem("read");
+  } catch {}
+  if (mode === "short") read("short");
+
   // Edge states: a stack of notifications that spreads out on hover or tap.
   document.querySelectorAll<HTMLElement>("[data-stack-wrap]").forEach((wrap) => {
     const stack = wrap.querySelector<HTMLElement>("[data-stack]")!;
@@ -286,6 +338,9 @@ const slug = Astro.url.pathname.split("/").filter(Boolean).pop();
     width: 6px;
     height: 6px;
     border-radius: 50%;
+    background: var(--ink-muted);
+  }
+  .real.live i {
     background: #2f9e5b;
     box-shadow: 0 0 0 3px rgb(47 158 91 / 0.16);
   }
@@ -444,11 +499,63 @@ const slug = Astro.url.pathname.split("/").filter(Boolean).pop();
 
   /* Body ----------------------------------------------------------------- */
   .body {
-    padding-top: var(--space-4);
+    padding-top: var(--space-6);
     padding-bottom: var(--space-8);
   }
   .col {
     min-width: 0;
+  }
+  /* How much to read: two choices in one quiet pill, stated in time. */
+  .read {
+    display: flex;
+    width: fit-content;
+    padding: 4px;
+    border-radius: 999px;
+    background: var(--bg-sunk);
+    box-shadow: inset 0 0 0 1px var(--rule);
+  }
+  .read button {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    min-height: 40px;
+    padding: 8px 18px;
+    border: 0;
+    border-radius: 999px;
+    background: none;
+    color: var(--ink-secondary);
+    font: inherit;
+    font-size: var(--text-sm);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background 0.2s, color 0.2s;
+  }
+  .read button:hover {
+    color: var(--ink);
+  }
+  .read button[aria-pressed="true"] {
+    background: var(--ink);
+    color: var(--bg);
+  }
+  .read button span {
+    font-weight: 400;
+    font-size: 12.5px;
+  }
+  @media (max-width: 400px) {
+    .read button {
+      gap: 6px;
+      padding-inline: 13px;
+    }
+  }
+  [data-read="short"] :is(.extra, .letter p:not(.lede), .sh span, .sign) {
+    display: none;
+  }
+  [data-read="short"] .letter .lede {
+    margin-bottom: 0;
+  }
+  [data-read="short"] .split {
+    padding: var(--space-6) 0;
   }
   section {
     scroll-margin-top: 96px;
@@ -646,7 +753,7 @@ const slug = Astro.url.pathname.split("/").filter(Boolean).pop();
     transform: rotate(0deg);
   }
   details[open] .d-n {
-    color: var(--accent-warm);
+    color: var(--accent-warm-ink);
   }
   details > p {
     max-width: 58ch;

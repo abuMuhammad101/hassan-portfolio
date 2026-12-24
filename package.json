@@ -9,6 +9,7 @@
     "preview": "astro preview",
     "astro": "astro",
     "nda:check": "node scripts/nda-check.mjs",
+    "og": "node scripts/generate-og.mjs",
     "resume:pdf": "node scripts/generate-resume-pdf.mjs"
   },
   "dependencies": {

@@ -84,3 +84,20 @@ Hassan's 3D memoji lives in the "Message me" button on every page (`ChatWidget.a
 - **It costs little.** The page ships two small pictures, head and hand, 6 KB together, and phones wave with those. The 3D code and the 640 KB model load when the browser is idle on a desktop, and on a phone only when the window opens. It draws only while something moves. Data saver keeps the pictures. With reduced motion nothing waves: the raised hand fades in and out, and only when someone reaches for the button.
 
 The model is built in Blender from scripts kept outside this repo; `public/memoji/memoji.glb` is the light copy (900 beard strands, meshopt compressed). `still.webp` is the same view at rest, and `hand.webp` the raised hand on its own.
+
+## The noise dial
+
+The headline is "Less noise", so the home page lets the visitor do it. `src/components/hero/Noise.astro` buries the hero board under the clutter most software ships with, and one dial takes it away.
+
+- **It plays once, on arrival.** After the desk, the board is buried for a breath, then the dial turns itself down. From then on it belongs to the visitor.
+- **The words reward the hand.** On its own it only counts. Turned by hand, each piece says why it was cut. Those lines are the point: they are design decisions in one sentence.
+- **Rest is calm.** The board without the script, with reduced motion, or on the way back from another page is the clean one.
+- **The clutter is the only ugly thing on the site,** and it is built that way on purpose: bevels, title bars, five colours at once. Nothing else may borrow from it.
+
+The same idea carries into the case studies: "Full story" or "Less noise", each with its reading time counted from the words. The choice stays for the visit, and `?read=short` on any case link opens the short one.
+
+## Finding the site
+
+- Canonical links, the sitemap and share pictures use `https://www.hassank.space`, the address that answers. The bare domain redirects there.
+- Each case study has its own share picture in `public/og/`. Run `npm run og` after adding a case or changing its line in `work-index.ts`.
+- A case page's badge comes from `status` in `work-index.ts`. "Live" is only for things a visitor can open.

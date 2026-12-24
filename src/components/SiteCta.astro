@@ -3,6 +3,8 @@
    way wherever it appears: it opens the message box with a first line already
    written, so the visitor only has to add their business. Variants change the
    form, never the wording or the action.
+   After a product case the strip asks about a product instead (kind="product"),
+   because "a site like this" makes no sense under a clinical tool.
    - strip: a ruled band that closes the work section and case pages.
    - card: the last cell of the work grid.
    - link: a quiet inline line, for use inside a card or the footer. */
@@ -10,40 +12,46 @@ import Icon from "./Icon.astro";
 interface Props {
   variant?: "strip" | "link" | "card";
   where?: string;
+  kind?: "website" | "product";
 }
-const { variant = "strip", where = "site" } = Astro.props;
-const prefill = "Hi Hassan, I'd like a website like the ones you've built. My business: ";
+const { variant = "strip", where = "site", kind = "website" } = Astro.props;
+const product = kind === "product";
+const prefill = product
+  ? "Hi Hassan, I have a product that needs a designer: "
+  : "Hi Hassan, I'd like a website like the ones you've built. My business: ";
 ---
 
 {variant === "card" ? (
-  <a class="cta-card reveal" href="#message" data-open-chat data-chat-prefill={prefill} data-cta={where}>
+  <a class="cta-card reveal" href="/#contact" data-open-chat data-chat-prefill={prefill} data-cta={where}>
     <span class="cc-eyebrow">Your turn</span>
     <span class="cc-title">Want a site like this? <em>Contact me.</em></span>
     <span class="cc-note">One line about your business is enough to start. I'll write back by email with what I'd do first.</span>
     <span class="cc-go">Tell me about your business <Icon name="arrow-right" size={16} /></span>
   </a>
 ) : variant === "strip" ? (
-  <aside class="cta-strip" aria-label="Website enquiry">
+  <aside class="cta-strip" aria-label={product ? "Product enquiry" : "Website enquiry"}>
     <div class="copy">
-      <h3>Want a site like this? <span>Contact me.</span></h3>
-      <p>One line about your business is enough to start. I'll write back by email with what I'd do first.</p>
+      <h2>{product ? "Have a product like this?" : "Want a site like this?"} <span>Contact me.</span></h2>
+      <p>One line about your {product ? "product" : "business"} is enough to start. I'll write back by email with what I'd do first.</p>
     </div>
-    <a class="go" href="#message" data-open-chat data-chat-prefill={prefill} data-cta={where}>
-      Tell me about your business <Icon name="arrow-right" size={16} />
+    <a class="go" href="/#contact" data-open-chat data-chat-prefill={prefill} data-cta={where}>
+      Tell me about your {product ? "product" : "business"} <Icon name="arrow-right" size={16} />
     </a>
   </aside>
 ) : (
-  <a class="cta-link" href="#message" data-open-chat data-chat-prefill={prefill} data-cta={where}>
+  <a class="cta-link" href="/#contact" data-open-chat data-chat-prefill={prefill} data-cta={where}>
     Want a site like this? Contact me <Icon name="arrow-up-right" size={14} />
   </a>
 )}
 
 <style>
+  /* Closes the grid as a full row, so it never sits alone beside empty cells. */
   .cta-card {
+    grid-column: 1 / -1;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    min-height: 212px;
+    min-height: 200px;
     padding: clamp(22px, 3vw, 30px);
     border-radius: 18px;
     text-decoration: none;
@@ -106,7 +114,7 @@ const prefill = "Hi Hassan, I'd like a website like the ones you've built. My bu
       radial-gradient(120% 140% at 100% 0%, color-mix(in srgb, var(--accent-site) 14%, transparent), transparent 60%),
       var(--bg-raised);
   }
-  h3 {
+  h2 {
     margin: 0;
     font-family: var(--font-display);
     font-weight: 500;
@@ -115,7 +123,7 @@ const prefill = "Hi Hassan, I'd like a website like the ones you've built. My bu
     letter-spacing: -0.02em;
     color: var(--ink);
   }
-  h3 span {
+  h2 span {
     color: var(--accent-site);
   }
   p {

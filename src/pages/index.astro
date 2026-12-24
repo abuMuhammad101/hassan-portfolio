@@ -18,9 +18,9 @@ const rest = workIndex.filter((w) => !featured.includes(w));
 const ways = [
   { icon: "user", title: "Start with the person", body: "And the rules they live under, before any screen." },
   { icon: "list-checks", title: "Map what nobody asked for", body: "Empty, error, partial failure and the edge cases." },
-  { icon: "steering-wheel", title: "Direct the agents", body: "They draft at speed. I decide what's right." },
+  { icon: "cursor-click", title: "Make it clickable early", body: "People react to a thing, not to a description of one." },
   { icon: "rocket-launch", title: "Ship in small steps", body: "Reversible changes, and a seat in the architecture conversation." },
-  { icon: "signature", title: "Own what ships", body: "Including what goes wrong afterwards." },
+  { icon: "chart-line", title: "Name the numbers", body: "What I'd watch once it's live, and what would prove me wrong." },
 ];
 // Tenure on one axis, month precision. A role ends where its end month
 // begins, so back-to-back roles (e.g. Feb 2022) meet without overlapping.
@@ -42,6 +42,27 @@ const jobs = resume.experience.map((j) => {
   const e0 = parse(j.end, true);
   return { role: j.role, company: j.company, start: j.start, end: j.end, now: j.end === "Present", a: pos(...s0), b: pos(...e0) };
 });
+const schema = [
+  {
+    "@type": "Person",
+    "@id": new URL("/#hassan", Astro.site).href,
+    name: "Muhammad Hassan Khan",
+    alternateName: "Hassan Khan",
+    jobTitle: "Senior Product Designer",
+    url: Astro.site!.href,
+    image: new URL("/og.png", Astro.site).href,
+    address: { "@type": "PostalAddress", addressLocality: "Karachi", addressCountry: "PK" },
+    knowsLanguage: ["en", "ar", "ur"],
+    knowsAbout: ["Product design", "UX design", "Healthcare software", "AI copilots and agents", "ERP", "Design systems", "Website design"],
+    sameAs: resume.links.filter((l) => l.label !== "Portfolio").map((l) => l.url),
+  },
+  {
+    "@type": "WebSite",
+    url: Astro.site!.href,
+    name: "Hassan Khan",
+    author: { "@id": new URL("/#hassan", Astro.site).href },
+  },
+];
 const earlier = [
   ["Inventory Management Tool", "/work/inventory-management/"],
   ["Online Exam Preparation Platform", "/work/online-exam-prep/"],
@@ -53,21 +74,21 @@ const earlier = [
 ---
 
 <Base
-  title="Muhammad Hassan Khan — Senior Product Designer"
-  description="Less noise. Real products. Owned end to end. Senior product designer in Karachi. Products for healthcare compliance, AI agents and dense business software, and websites that make a business clear in seconds."
+  title="Muhammad Hassan Khan, Senior Product Designer: healthcare, AI, B2B"
+  description={`Senior product designer in Karachi, working with teams in the US, the Gulf and Pakistan. ${workIndex.length} case studies in healthcare, AI agents, ERP, marketplaces and websites.`}
+  schema={schema}
 >
   <Desk />
   <Header />
 
-  <section class="hero">
+  <section class="hero" id="main" aria-label="Introduction">
     <div class="frame wrap-wide">
       <div class="top">
         <TwoToneHeading as="h1" size="hero" lead="Less noise." rest="Real products, owned end to end." />
         <div class="intro">
           <p>
-            I'm Hassan, a senior product designer in Karachi. I design the product and the website that explains it:
-            healthcare compliance, AI agents and dense business software on one side, fast, clear sites for
-            businesses on the other. I decide what's right for the people using them, ship it, and own what
+            I'm Hassan, a senior product designer in Karachi. I design healthcare, AI and business software, and the
+            websites that explain it. I decide what's right for the people using them, ship it, and own what
             happens next.
           </p>
           <div class="cta">
@@ -95,7 +116,7 @@ const earlier = [
         </li>
         <li>
           <span class="f-top">
-            <b class="big" data-count={workIndex.length}>{workIndex.length}</b><em>projects showcased here</em>
+            <b class="big" data-count={workIndex.length}>{workIndex.length}</b><em>projects here</em>
             <span class="dots" aria-hidden="true">{Array.from({ length: workIndex.length }, (_, k) => <i class:list={{ nda: k >= realCount }}></i>)}</span>
           </span>
           <p>{realCount} as the real thing, products and sites. {workIndex.length - realCount} under NDA, re-created with stand-in names and data.</p>
@@ -274,7 +295,7 @@ const earlier = [
             <a class="btn" href="mailto:hassank.uiux@gmail.com"><Icon name="envelope-simple" size={16} /> hassank.uiux@gmail.com</a>
             <button type="button" class="btn ghost end-copybtn" data-copy="hassank.uiux@gmail.com" aria-label="Copy email address"><Icon name="copy" size={16} /><span data-copy-label>Copy</span></button>
           </div>
-          <a class="btn ghost" href="#message" data-open-chat><Icon name="chat-circle-text" size={16} /> Send a message</a>
+          <a class="btn ghost" href="/#contact" data-open-chat><Icon name="chat-circle-text" size={16} /> Send a message</a>
           <ul class="end-links">
             <li><a href="/resume/">Resume <Icon name="arrow-up-right" size={13} /></a></li>
             <li><a href="https://www.linkedin.com/in/muhammad-hassan-khan-ui-ux-designer/" target="_blank" rel="noopener noreferrer">LinkedIn <Icon name="arrow-up-right" size={13} /></a></li>
@@ -1228,7 +1249,7 @@ const earlier = [
     padding: 1px 7px 2px;
     border-radius: 999px;
     background: var(--accent-site);
-    color: #fff;
+    color: var(--bg);
     font: 500 10.5px/1.4 var(--font-sans);
     font-style: normal;
     /* Sits just left of today's line, so it never runs past the chart. */
@@ -1266,7 +1287,7 @@ const earlier = [
   .g-who em {
     font-style: normal;
     font-variant-numeric: tabular-nums;
-    color: color-mix(in srgb, var(--ink-muted) 80%, transparent);
+    color: var(--ink-muted);
   }
   .g-row.now .g-who em {
     color: var(--accent-site);

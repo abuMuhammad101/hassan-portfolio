@@ -22,7 +22,7 @@ const sections = [
       <!-- 1 · The record chain -->
       <section class="sc sc-1" aria-label="Record chain">
         <div class="card chain">
-          <header><span class="ic"><Ico name="link-2" v="line" size={18} /></span><div><h4>Arthur Bell</h4><p>PT case TC-2041 · Room 214</p></div></header>
+          <header><span class="ic"><Ico name="link-2" v="line" size={18} /></span><div><h4 aria-level="3">Arthur Bell</h4><p>PT case TC-2041 · Room 214</p></div></header>
           <ol>
             <li class="r r1"><span class="pin ok"><Ico name="check" v="line" size={13} /></span><div><b>Initial evaluation</b><small>M. Chen, PT · 4 Mar</small></div><em class="tag g">Signed</em></li>
             <li class="r r2"><span class="pin ok"><Ico name="check" v="line" size={13} /></span><div><b>Plan of care</b><small>3× a week · 12 visits</small></div><em class="tag a">Needs certification</em></li>
@@ -53,7 +53,7 @@ const sections = [
       <!-- 3 · Request certification -->
       <section class="sc sc-3" aria-label="Request certification">
         <div class="card modal">
-          <header><span class="ic acc"><Ico name="certificate" v="fill" size={20} /></span><div><h4>Request certification</h4><p>The physician signs the plan. Daily notes open as soon as it's done.</p></div></header>
+          <header><span class="ic acc"><Ico name="certificate" v="fill" size={20} /></span><div><h4 aria-level="3">Request certification</h4><p>The physician signs the plan. Daily notes open as soon as it's done.</p></div></header>
           <div class="seg"><i class="on">Electronic</i><i>Fax</i><i>Print</i></div>
           <label class="lab">Certifying physician</label>
           <div class="sel"><i class="av">AR</i><span>Dr. A. Rahman</span><Ico name="down" v="line" size={14} /></div>
@@ -85,7 +85,7 @@ const sections = [
       <!-- 5 · The note, written section by section -->
       <section class="sc sc-5" aria-label="Daily note">
         <div class="card note">
-          <header><span class="ic"><Ico name="edit-2" v="line" size={18} /></span><div><h4>Daily note</h4><p>Visit 1 of 12 · Draft · linked to the certified plan</p></div><span class="ring" data-ring><b data-n>0</b>/4</span></header>
+          <header><span class="ic"><Ico name="edit-2" v="line" size={18} /></span><div><h4 aria-level="3">Daily note</h4><p>Visit 1 of 12 · Draft · linked to the certified plan</p></div><span class="ring" data-ring><b data-n>0</b>/4</span></header>
           <ul>
             {sections.map((s, i) => (
               <li class="sec" data-sec={i}>
@@ -171,7 +171,7 @@ const sections = [
 <style>
   .tc {
     container-type: inline-size;
-    --ink: #1a1a18; --ink2: #5a5b57; --mute: #8e8f8a;
+    --ink: #1a1a18; --ink2: #5a5b57; --mute: #6b6c67;
     --line: #ebebe8; --line2: #dcdcd8; --fill: #f6f6f4;
     --acc: #4b4fd6; --acc-dark: #3d41bd; --green: #2f8a57; --amber: #c27a1a;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);

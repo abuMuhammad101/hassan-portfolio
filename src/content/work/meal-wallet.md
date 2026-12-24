@@ -1,7 +1,7 @@
 ---
-title: "Pure Prep — Meal Purchase E-Wallet"
+title: "Pure Prep: Meal Purchase E-Wallet"
 kicker: "Mobile · Digital wallet, 0 → 1"
-highlight: "A digital wallet bridging online payment and in-store meal pickup for a nutrition chain across Thailand — top up, browse, redeem, in three taps."
+highlight: "A digital wallet bridging online payment and in-store meal pickup for a nutrition chain across Thailand: top up, browse, redeem, in three taps."
 accentVar: "--meal-wallet"
 status: "Mar – Apr 2026 · 0 → 1, end-to-end"
 stack: ["Figma", "Design Systems", "Localization"]
