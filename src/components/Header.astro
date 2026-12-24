@@ -1,18 +1,18 @@
 ---
-/* Sticky glass pill header. */
+/* Sticky glass pill header. On phones it keeps the mark, the changing button
+   and a menu; the links and the light/dark switch fly out from under it. */
 import Icon from "./Icon.astro";
 interface Props {
   showBack?: boolean;
   wide?: boolean;
 }
 const { showBack = false } = Astro.props;
-// The button's words change: [wide, phone, first line of the message].
-const asks: [string, string, string][] = [
-  ["Want a site like this?", "Want a site?", "Hi Hassan, I'd like a website like the ones you've built. My business: "],
-  ["Got a product in mind?", "New product?", "Hi Hassan, I have a product that needs a designer: "],
-  ["Need an app designed?", "App idea?", "Hi Hassan, I have an app to design: "],
+// The button's words change: [phrase, first line of the message].
+const asks: [string, string][] = [
+  ["Want a site like this?", "Hi Hassan, I'd like a website like the ones you've built. My business: "],
+  ["Got a product in mind?", "Hi Hassan, I have a product that needs a designer: "],
+  ["Need an app designed?", "Hi Hassan, I have an app to design: "],
 ];
-const col = (i: 0 | 1) => JSON.stringify(asks.map((a) => a[i]));
 ---
 
 <header class="site-header">
@@ -24,23 +24,27 @@ const col = (i: 0 | 1) => JSON.stringify(asks.map((a) => a[i]));
       </svg>
       <span class:list={["name", { always: showBack }]}>Hassan Khan</span>
     </a>
-    <nav class="nav" aria-label="Main">
+    <nav class="nav" id="site-menu" aria-label="Main" data-menu>
       <a href="/#work">Work</a>
       <a href="/resume/">Resume</a>
       <a href="/#contact">Contact</a>
+      <button class="look" type="button" data-theme-toggle aria-label="Switch between light and dark">
+        <span class="icon-sun"><Icon name="sun" size={18} /> Light</span>
+        <span class="icon-moon"><Icon name="moon" size={18} /> Dark</span>
+        <i aria-hidden="true"></i>
+      </button>
     </nav>
-    <a class="site-cta" href="/#contact" aria-label="Want a site or a product designed? Message me" data-open-chat data-chat-prefill={asks[0][2]} data-prefills={JSON.stringify(asks.map((a) => a[2]))} data-cta="header">
-      {([0, 1] as const).map((i) => (
-        <span class={i ? "ask-s" : "ask-l"} aria-hidden="true">
-          {asks.map((a) => <span class="room">{a[i]}</span>)}
-          <span data-swap={col(i)} data-every="4600">{asks[0][i]}</span>
-        </span>
-      ))}
+    <a class="site-cta" href="/#contact" aria-label="Want a site or a product designed? Message me" data-open-chat data-chat-prefill={asks[0][1]} data-prefills={JSON.stringify(asks.map((a) => a[1]))} data-cta="header">
+      <span class="ask-l" aria-hidden="true">
+        {asks.map(([t]) => <span class="room">{t}</span>)}
+        <span data-swap={JSON.stringify(asks.map(([t]) => t))} data-every="4600">{asks[0][0]}</span>
+      </span>
     </a>
-    <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between light and dark">
+    <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark">
       <span class="icon-sun"><Icon name="sun" size={17} /></span>
       <span class="icon-moon"><Icon name="moon" size={17} /></span>
     </button>
+    <button class="burger" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-menu" data-burger><i></i><i></i></button>
   </div>
 </header>
 
@@ -116,16 +120,11 @@ const col = (i: 0 | 1) => JSON.stringify(asks.map((a) => a[i]));
     white-space: nowrap;
   }
   /* Every phrase holds its room, so the pill never changes width. */
-  .ask-l,
-  .ask-s {
+  .ask-l {
     display: grid;
     justify-items: center;
   }
-  .ask-s {
-    display: none;
-  }
-  .ask-l > *,
-  .ask-s > * {
+  .ask-l > * {
     grid-area: 1 / 1;
   }
   .room {
@@ -134,48 +133,6 @@ const col = (i: 0 | 1) => JSON.stringify(asks.map((a) => a[i]));
   .site-cta:hover {
     background: var(--accent-site);
     color: var(--bg);
-  }
-  @media (max-width: 640px) {
-    /* Phones keep every link; the name gives way so the pill still fits. */
-    .name:not(.always) {
-      display: none;
-    }
-    .pill {
-      gap: 2px;
-      padding-left: 10px;
-    }
-    .mark {
-      margin-right: 4px;
-    }
-    .nav {
-      font-size: 13px;
-    }
-    .nav a {
-      padding: 6px 8px;
-    }
-    .site-cta {
-      padding: 6px 10px;
-      font-size: 13px;
-    }
-  }
-  @media (max-width: 430px) {
-    /* The mark and half the button's words give way too. Links plus the short
-       button come to about 315px, so they fit a 360px phone. */
-    .ask-l {
-      display: none;
-    }
-    .ask-s {
-      display: grid;
-    }
-    .site-header {
-      padding-inline: 8px;
-    }
-    .mark {
-      display: none;
-    }
-    .pill {
-      padding-left: 6px;
-    }
   }
   .theme-toggle {
     background: color-mix(in srgb, var(--ink) 7%, transparent);
@@ -203,27 +160,167 @@ const col = (i: 0 | 1) => JSON.stringify(asks.map((a) => a[i]));
   :global([data-theme="dark"]) .icon-moon {
     display: flex !important;
   }
-  @media (max-width: 480px) {
-    .name:not(.always) {
+  .burger,
+  .look {
+    display: none;
+  }
+  @media (max-width: 640px) {
+    .site-header {
+      padding-inline: 8px;
+    }
+    .pill {
+      position: relative;
+      gap: 6px;
+      padding: 5px 5px 5px 14px;
+    }
+    .mark {
+      margin-right: 6px;
+    }
+    .theme-toggle {
       display: none;
     }
+    .site-cta {
+      display: grid;
+      align-items: center;
+      min-height: 40px;
+      padding: 0 14px;
+    }
+    /* Two lines that cross into a close mark. */
+    .burger {
+      display: grid;
+      place-content: center;
+      gap: 6px;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border: 0;
+      border-radius: 50%;
+      background: color-mix(in srgb, var(--ink) 7%, transparent);
+      color: var(--ink);
+      cursor: pointer;
+    }
+    .burger i {
+      width: 16px;
+      height: 1.5px;
+      border-radius: 1px;
+      background: currentColor;
+      transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .burger[aria-expanded="true"] i:first-child {
+      transform: translateY(3.75px) rotate(45deg);
+    }
+    .burger[aria-expanded="true"] i:last-child {
+      transform: translateY(-3.75px) rotate(-45deg);
+    }
+    .burger:focus-visible,
+    .nav > :focus-visible {
+      outline: 2px solid var(--accent-site);
+      outline-offset: 2px;
+    }
+
+    /* The fly-out grows from the menu button. */
+    .nav {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      left: 0;
+      flex-direction: column;
+      gap: 0;
+      padding: 8px;
+      border-radius: 24px;
+      background: var(--bg-raised);
+      box-shadow: var(--lift-3), 0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent);
+      visibility: hidden;
+      opacity: 0;
+      transform: translateY(-8px) scale(0.96);
+      transform-origin: calc(100% - 26px) 0;
+      transition: opacity 0.2s, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.2s;
+    }
+    .nav[data-open] {
+      visibility: visible;
+      opacity: 1;
+      transform: none;
+    }
+    .nav a {
+      display: flex;
+      align-items: center;
+      min-height: 54px;
+      padding: 0 16px;
+      border-radius: 16px;
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+    .nav > * {
+      opacity: 0;
+      transform: translateY(8px);
+      transition: opacity 0.3s, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .nav[data-open] > * {
+      opacity: 1;
+      transform: none;
+    }
+    .nav[data-open] > :nth-child(1) { transition-delay: 0.05s; }
+    .nav[data-open] > :nth-child(2) { transition-delay: 0.09s; }
+    .nav[data-open] > :nth-child(3) { transition-delay: 0.13s; }
+    .nav[data-open] > :nth-child(4) { transition-delay: 0.17s; }
+    .look {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 52px;
+      margin-top: 8px;
+      padding: 0 16px;
+      border: 0;
+      border-radius: 16px;
+      background: var(--bg-sunk);
+      color: var(--ink);
+      font: inherit;
+      font-size: 15px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .look span {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .look i {
+      position: relative;
+      width: 40px;
+      height: 24px;
+      border-radius: 999px;
+      background: color-mix(in srgb, var(--ink) 18%, transparent);
+    }
+    .look i::after {
+      content: "";
+      position: absolute;
+      left: 3px;
+      top: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--ink);
+      transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    :global([data-theme="dark"]) .look i::after {
+      transform: translateX(16px);
+    }
+  }
+  @media (max-width: 440px) {
+    .name,
     .name.always {
       display: none;
     }
-    .mark {
-      margin-right: 2px;
-    }
-    .nav a {
-      padding: 6px 9px;
-    }
   }
-  @media (max-width: 345px) {
-    .nav a {
-      padding-inline: 6px;
-    }
-    .site-cta {
-      padding-inline: 7px;
-      font-size: 12px;
+  @media (prefers-reduced-motion: reduce) {
+    .nav,
+    .nav > *,
+    .burger i,
+    .look i::after {
+      transition: none !important;
     }
   }
   @media print {
@@ -239,18 +336,41 @@ const col = (i: 0 | 1) => JSON.stringify(asks.map((a) => a[i]));
 
 <script is:inline>
   (function () {
-    var btn = document.getElementById("theme-toggle");
-    if (!btn) return;
-    btn.addEventListener("click", function () {
-      var root = document.documentElement;
-      var current =
-        root.getAttribute("data-theme") ||
-        (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-      var next = current === "dark" ? "light" : "dark";
-      window.setTheme(next);
-      try {
-        localStorage.setItem("theme", next);
-      } catch (e) {}
+    document.querySelectorAll("[data-theme-toggle]").forEach(function (btn) {
+      btn.addEventListener("click", function () {
+        var current =
+          document.documentElement.getAttribute("data-theme") ||
+          (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        var next = current === "dark" ? "light" : "dark";
+        window.setTheme(next);
+        try {
+          localStorage.setItem("theme", next);
+        } catch (e) {}
+      });
+    });
+
+    // The phone menu. A link, a tap outside or Escape closes it.
+    var burger = document.querySelector("[data-burger]");
+    var menu = document.querySelector("[data-menu]");
+    if (!burger || !menu) return;
+    function set(open) {
+      menu.toggleAttribute("data-open", open);
+      burger.setAttribute("aria-expanded", String(open));
+      burger.setAttribute("aria-label", open ? "Close menu" : "Menu");
+    }
+    burger.addEventListener("click", function () {
+      set(!menu.hasAttribute("data-open"));
+    });
+    menu.addEventListener("click", function (e) {
+      if (e.target.closest("a")) set(false);
+    });
+    document.addEventListener("click", function (e) {
+      if (!menu.contains(e.target) && !burger.contains(e.target)) set(false);
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key !== "Escape" || !menu.hasAttribute("data-open")) return;
+      set(false);
+      burger.focus();
     });
   })();
 </script>

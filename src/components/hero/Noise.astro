@@ -52,6 +52,7 @@ const v = (a?: number[], p = "") => (a ? `--${p}x:${a[0]}%;--${p}y:${a[1]}%;--${
       <label for="noise">Noise</label>
       <div class="gauge">
         <span class="ticks" aria-hidden="true">{Array.from({ length: 41 }, (_, i) => <i style={`--i:${i}`}></i>)}</span>
+        <span class="knob" aria-hidden="true"></span>
         <input id="noise" type="range" min="0" max="100" step="1" value="0" autocomplete="off" data-noise />
       </div>
       <output for="noise" data-out>0</output>
@@ -172,6 +173,45 @@ const v = (a?: number[], p = "") => (a ? `--${p}x:${a[0]}%;--${p}y:${a[1]}%;--${
     0%, 24%, 100% { translate: 0 0; scale: 1 1; }
     12% { scale: 1 1.8; }
   }
+  /* The knob: a small lit dot. It breathes until someone takes hold of it,
+     and burns brighter as the noise goes up. */
+  .knob {
+    --glow: color-mix(in srgb, var(--accent-warm) calc(38% + var(--v) * 0.4%), transparent);
+    position: absolute;
+    left: calc(12px + (100% - 24px) * var(--v) / 100);
+    top: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border-radius: 50%;
+    pointer-events: none;
+    background: radial-gradient(circle at 36% 30%, #ffe3d4 0%, #ff9a6e 28%, #e4572e 66%, #c8431d 100%);
+    box-shadow:
+      0 0 0 3px var(--bg),
+      0 0 calc(10px + var(--v) * 0.14px) calc(4px + var(--v) * 0.05px) var(--glow);
+    transition: scale 0.25s cubic-bezier(0.3, 1.6, 0.5, 1);
+  }
+  .knob::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.5px solid var(--accent-warm);
+    opacity: 0;
+  }
+  .gauge:not([data-held]) .knob::before {
+    animation: ring 2.4s ease-out infinite;
+  }
+  @keyframes ring {
+    0% { transform: scale(1); opacity: 0.7; }
+    70%, 100% { transform: scale(2.3); opacity: 0; }
+  }
+  .gauge:hover .knob {
+    scale: 1.15;
+  }
+  .gauge:active .knob {
+    scale: 0.95;
+  }
   .gauge input {
     appearance: none;
     position: absolute;
@@ -180,8 +220,11 @@ const v = (a?: number[], p = "") => (a ? `--${p}x:${a[0]}%;--${p}y:${a[1]}%;--${
     height: 100%;
     margin: 0;
     opacity: 0;
-    cursor: ew-resize;
+    cursor: grab;
     touch-action: pan-y;
+  }
+  .gauge input:active {
+    cursor: grabbing;
   }
   .gauge input::-webkit-slider-thumb {
     appearance: none;
@@ -198,7 +241,9 @@ const v = (a?: number[], p = "") => (a ? `--${p}x:${a[0]}%;--${p}y:${a[1]}%;--${
     outline-offset: 2px;
   }
   @media (prefers-reduced-motion: reduce) {
-    .ticks i {
+    .ticks i,
+    .knob,
+    .knob::before {
       transition: none;
       animation: none !important;
     }
@@ -534,6 +579,7 @@ const v = (a?: number[], p = "") => (a ? `--${p}x:${a[0]}%;--${p}y:${a[1]}%;--${
     input.addEventListener("pointerdown", stop);
     input.addEventListener("input", () => {
       stop();
+      input.parentElement!.dataset.held = "";
       delete note.dataset.on;
       set(Number(input.value), true);
     });

@@ -45,13 +45,23 @@ const status = workIndex.find((w) => w.page === slug)?.status;
    short one keeps what a busy reader needs (the problem, the calls, the evidence
    and measures) and hides the rest. Times are counted from the words, at 220 a minute. */
 const count = (...parts: (string | undefined)[]) => parts.join(" ").split(/\s+/).filter(Boolean).length;
-const short = count(data.problem[0], data.decisionsIntro, ...data.decisions.map((d: any) => d.title), ...data.evidence, ...(data.measures ?? []), data.next);
-const full = count(
-  ...data.problem, ...data.constraints, data.decisionsIntro,
-  ...data.decisions.flatMap((d: any) => [d.title, d.body]),
-  ...data.states.flatMap((s: any) => [s.name, s.note]),
-  ...data.evidence, ...(data.measures ?? []), data.next,
-);
+/* The page as bars: one per paragraph, as long as its words. `keep` is what
+   the short read leaves. The switch draws itself from this, so its picture and
+   its numbers are the real page. */
+const bar = (keep: boolean) => (t: string) => ({ w: count(t), keep });
+const outline = [
+  { id: "problem", bars: data.problem.map((t: string, i: number) => bar(i === 0)(t)) },
+  { id: "constraints", bars: data.constraints.map(bar(false)) },
+  { id: "decisions", bars: [...(data.decisionsIntro ? [bar(true)(data.decisionsIntro)] : []), ...data.decisions.flatMap((d: any) => [bar(true)(d.title), bar(false)(d.body)])] },
+  { id: "states", bars: data.states.map((s: any) => bar(false)(`${s.name} ${s.note}`)) },
+  { id: "evidence", bars: data.evidence.map(bar(true)) },
+  { id: "measure", bars: [...(data.measures ?? []), ...(data.measures?.length && data.next ? [data.next] : [])].map(bar(true)) },
+].filter((s) => s.bars.length) as { id: string; bars: { w: number; keep: boolean }[] }[];
+const sum = (all: { w: number }[]) => all.reduce((n, x) => n + x.w, 0);
+const every = outline.flatMap((s) => s.bars);
+const full = sum(every);
+const short = sum(every.filter((x) => x.keep));
+const widest = Math.max(...outline.map((s) => sum(s.bars)));
 const time = (w: number) => {
   const s = (w / 220) * 60;
   return s < 75 ? `${Math.ceil(s / 10) * 10} sec` : `${Math.round(s / 60)} min`;
@@ -132,9 +142,27 @@ const time = (w: number) => {
   )}
 
   <div class="wrap-wide body">
-    <div class="read" role="group" aria-label="How much to read" data-reader>
-      <button type="button" data-to="full" aria-pressed="true">Full story <span>{time(full)}</span></button>
-      <button type="button" data-to="short" aria-pressed="false">Less noise <span>{time(short)}</span></button>
+    <div class="read" data-reader data-full={full} data-short={short}>
+      <div class="r-ask">
+        <p class="r-q" id="read-q">How long have you got?</p>
+        <p class="r-time" aria-hidden="true"><span>{time(full)}</span><span>{time(short)}</span></p>
+        <div class="r-switch" role="group" aria-labelledby="read-q">
+          <button type="button" data-to="full" aria-pressed="true">Full story<span class="sr-only">, {time(full)}</span></button>
+          <button type="button" data-to="short" aria-pressed="false">Less noise<span class="sr-only">, {time(short)}</span></button>
+        </div>
+        <p class="r-say" aria-live="polite"><b data-words>{full}</b> words. <span data-say>All of it, limits and edge cases included.</span></p>
+      </div>
+      {/* The page in miniature. Turning the noise down cuts it here first. */}
+      <ol class="r-page" aria-hidden="true">
+        {outline.map((s, r) => (
+          <li class:list={[{ gone: !s.bars.some((x) => x.keep) }]}>
+            <span class="r-l"><span>{label(s.id)}</span></span>
+            <span class="r-b">
+              {s.bars.map((x, i) => <i class:list={[{ cut: !x.keep }]} style={`--w:${((x.w / widest) * 100).toFixed(2)};--k:${r * 2 + i}`}></i>)}
+            </span>
+          </li>
+        ))}
+      </ol>
     </div>
 
     <div class="col">
@@ -245,8 +273,42 @@ const time = (w: number) => {
     page.dataset.read = mode;
     picks.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.to === mode)));
     calls.forEach((d, i) => (d.open = mode === "full" && i === 0));
+    tell(mode, moved);
     if (moved) ScrollTrigger.refresh();
   };
+  // The word count runs down (or back up) as the miniature loses its bars.
+  const reader = document.querySelector<HTMLElement>("[data-reader]");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let tick = 0;
+  function tell(mode: string, moved: boolean) {
+    if (!reader) return;
+    const words = reader.querySelector<HTMLElement>("[data-words]")!;
+    const to = Number(mode === "short" ? reader.dataset.short : reader.dataset.full);
+    reader.querySelector("[data-say]")!.textContent =
+      mode === "short" ? "The problem, the calls and the evidence. The rest is folded away." : "All of it, limits and edge cases included.";
+    cancelAnimationFrame(tick);
+    const from = Number(words.textContent),
+      start = performance.now();
+    if (!moved || still) return void (words.textContent = String(to));
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / 900);
+      words.textContent = String(Math.round(from + (to - from) * (1 - (1 - t) ** 3)));
+      if (t < 1) tick = requestAnimationFrame(step);
+    };
+    tick = requestAnimationFrame(step);
+  }
+  if (reader && !still) {
+    reader.dataset.wait = "";
+    const io = new IntersectionObserver(
+      ([e]) => {
+        if (!e.isIntersecting) return;
+        delete reader.dataset.wait;
+        io.disconnect();
+      },
+      { threshold: 0.4 },
+    );
+    io.observe(reader);
+  }
   picks.forEach((b) =>
     b.addEventListener("click", () => {
       try {
@@ -505,47 +567,211 @@ const time = (w: number) => {
   .col {
     min-width: 0;
   }
-  /* How much to read: two choices in one quiet pill, stated in time. */
+  /* How much to read. On the left the question, the time and the switch; on
+     the right the page itself in miniature, which loses its noise first. */
   .read {
-    display: flex;
-    width: fit-content;
-    padding: 4px;
-    border-radius: 999px;
-    background: var(--bg-sunk);
-    box-shadow: inset 0 0 0 1px var(--rule);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: var(--space-4) clamp(32px, 6vw, 80px);
+    padding: clamp(22px, 3.4vw, 40px);
+    border-radius: 18px;
+    background: radial-gradient(circle, color-mix(in srgb, var(--ink) 11%, transparent) 0.9px, transparent 1.6px) 9px 9px / 18px 18px var(--bg-sunk);
   }
-  .read button {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 8px;
-    min-height: 40px;
-    padding: 8px 18px;
+  .read p {
+    margin: 0;
+  }
+  .r-q {
+    font-size: var(--text-base);
+    font-weight: 500;
+    color: var(--ink);
+  }
+  /* The time rolls from one reading to the other. */
+  .r-time {
+    display: grid;
+    margin: 6px 0 20px !important;
+    overflow: hidden;
+    font-family: var(--font-display);
+    font-weight: 500;
+    font-size: clamp(3rem, 7vw, 4.75rem);
+    line-height: 1.12;
+    letter-spacing: -0.045em;
+    color: var(--ink);
+  }
+  .r-time span {
+    grid-area: 1 / 1;
+    transition: transform 0.7s var(--ease), opacity 0.4s, filter 0.5s;
+  }
+  .r-time span + span {
+    transform: translateY(100%);
+    opacity: 0;
+    filter: blur(6px);
+    color: var(--accent-site);
+  }
+  [data-read="short"] .r-time span {
+    transform: translateY(-100%);
+    opacity: 0;
+    filter: blur(6px);
+  }
+  [data-read="short"] .r-time span + span {
+    transform: none;
+    opacity: 1;
+    filter: none;
+  }
+  .r-switch {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    width: min(100%, 288px);
+    padding: 5px;
+    border-radius: 999px;
+    background: var(--bg-raised);
+    box-shadow: var(--lift-2);
+  }
+  .r-switch::before {
+    content: "";
+    position: absolute;
+    inset: 5px 50% 5px 5px;
+    border-radius: 999px;
+    background: var(--ink);
+    transition: transform 0.5s var(--ease), background 0.3s;
+  }
+  [data-read="short"] .r-switch::before {
+    transform: translateX(100%);
+    background: var(--accent-site);
+  }
+  .r-switch button {
+    position: relative;
+    min-height: 46px;
+    padding: 0 10px;
     border: 0;
     border-radius: 999px;
     background: none;
     color: var(--ink-secondary);
     font: inherit;
-    font-size: var(--text-sm);
+    font-size: 15px;
     font-weight: 500;
     white-space: nowrap;
     cursor: pointer;
-    transition: background 0.2s, color 0.2s;
+    transition: color 0.3s;
   }
-  .read button:hover {
+  .r-switch button:hover {
     color: var(--ink);
   }
-  .read button[aria-pressed="true"] {
-    background: var(--ink);
+  .r-switch button[aria-pressed="true"] {
     color: var(--bg);
   }
-  .read button span {
-    font-weight: 400;
-    font-size: 12.5px;
+  .r-switch button:focus-visible {
+    outline: 2px solid var(--accent-site);
+    outline-offset: 3px;
   }
-  @media (max-width: 400px) {
-    .read button {
-      gap: 6px;
-      padding-inline: 13px;
+  .r-say {
+    min-height: 3.1em;
+    margin-top: 16px !important;
+    max-width: 38ch;
+    font-size: var(--text-sm);
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+  .r-say b {
+    font-weight: 500;
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .r-page {
+    display: grid;
+    gap: 4px;
+    margin: 0;
+    padding: clamp(16px, 2.2vw, 24px);
+    list-style: none;
+    border-radius: 12px;
+    background: var(--bg-raised);
+    box-shadow: var(--lift-2);
+  }
+  .r-page li {
+    display: grid;
+    grid-template-columns: minmax(84px, 0.42fr) 1fr;
+    align-items: center;
+    gap: 14px;
+    min-height: 34px;
+  }
+  .r-l {
+    position: relative;
+    justify-self: start;
+    font-size: 12.5px;
+    line-height: 1.25;
+    color: var(--ink-secondary);
+    transition: color 0.4s;
+  }
+  .r-b {
+    display: flex;
+    gap: 3px;
+  }
+  .r-b i {
+    flex: none;
+    width: calc(var(--w) * 1% - 3px);
+    min-width: 2px;
+    height: 10px;
+    border-radius: 3px;
+    background: color-mix(in srgb, var(--ink) 34%, transparent);
+    transform-origin: left;
+    transition:
+      width 0.6s var(--ease),
+      min-width 0.6s var(--ease),
+      margin 0.6s var(--ease),
+      opacity 0.35s,
+      transform 0.5s var(--ease),
+      background 0.4s;
+    transition-delay: calc(var(--k) * 28ms);
+  }
+  /* A look ahead: pointing at "Less noise" shows what would go. */
+  .read:has([data-to="short"]:hover) i.cut {
+    opacity: 0.35;
+  }
+  .read:has([data-to="short"]:hover) i:not(.cut),
+  [data-read="short"] .r-b i:not(.cut) {
+    background: var(--accent-site);
+  }
+  [data-read="short"] .r-b i.cut {
+    width: 0;
+    min-width: 0;
+    margin-right: -3px;
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  /* Drawn as a background so it follows the words over two lines. */
+  .gone .r-l span {
+    background: linear-gradient(currentColor, currentColor) 0 58% / 0 1px no-repeat;
+    transition: background-size 0.5s 0.15s var(--ease);
+  }
+  [data-read="short"] .gone .r-l {
+    color: var(--ink-muted);
+  }
+  [data-read="short"] .gone .r-l span {
+    background-size: 100% 1px;
+  }
+  /* The bars write themselves in as the panel arrives. */
+  .read[data-wait] .r-b i {
+    transform: scaleX(0);
+  }
+  @media (max-width: 760px) {
+    .read {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    .r-switch {
+      width: 100%;
+    }
+    .r-page li {
+      min-height: 28px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .read *,
+    .read *::before,
+    .read *::after {
+      transition: none !important;
     }
   }
   [data-read="short"] :is(.extra, .letter p:not(.lede), .sh span, .sign) {

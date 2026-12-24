@@ -106,6 +106,8 @@ The same idea carries into the case studies: "Full story" or "Less noise", each 
 
 - **One offer, changing words.** The header button, the panel after the work and the footer link each cycle through what someone might need: a product, a website, an app. Letters roll out as the next phrase rolls in (`src/scripts/swap.ts`). It waits while pointed at or focused, and the message box opens with the first line for the phrase that was showing.
 - **Neighbours never move.** Each changing phrase sits in room held for the longest one. In the panel the word is a selected layer, and its frame refits.
-- **The gauge** on the noise dial is a row of fine marks that rise around the reading. A native slider lies over it.
+- **The gauge** on the noise dial is a row of fine marks that rise around a small lit knob. The knob breathes until someone takes hold of it. A native slider lies over it.
 - **The four beliefs replay** while they are on screen. Pointing at one holds its finished scene.
 - **Nothing in the footer sits under the message button,** including the waving hand.
+- **The reading switch shows its working.** Beside the switch is the case study in miniature, one bar per paragraph, as long as its real word count. "Less noise" cuts it there first, and the time and word count follow. Both are counted from the content, never typed in.
+- **The phone header keeps three things:** the mark, the changing button and a menu. Work, Resume, Contact and the light/dark switch fly out from under it. Wider screens show the links in the pill.
