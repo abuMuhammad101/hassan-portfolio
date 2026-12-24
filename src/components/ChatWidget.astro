@@ -1,8 +1,11 @@
 ---
 /* "Message Hassan": a one-way note that lands in his inbox, set out like a
    chat. The visitor writes, then leaves an email; Hassan answers by email.
-   Sent through Web3Forms when PUBLIC_WEB3FORMS_KEY is set; without a key it
-   falls back to the visitor's mail app, so it never breaks. */
+   Sent from the page through Web3Forms, which emails it to the address the
+   key belongs to. The key comes from PUBLIC_WEB3FORMS_KEY (see README). If a
+   note can't be sent, the thread says so and keeps it; it never opens the
+   visitor's mail app.
+   Every send fires "chat:state" on document: sending, then sent or error. */
 import Icon from "./Icon.astro";
 const key = import.meta.env.PUBLIC_WEB3FORMS_KEY ?? "";
 const email = "hassank.uiux@gmail.com";
@@ -65,6 +68,10 @@ const starts = [
       send = form.querySelector<HTMLButtonElement>(".send")!;
     const draftKey = "chat-draft";
     let message = "";
+    let from = "";
+    let sending = false;
+    const announce = (state: "sending" | "sent" | "error") =>
+      document.dispatchEvent(new CustomEvent("chat:state", { detail: { state } }));
 
     const set = (open: boolean) => {
       root.dataset.state = open ? "open" : "closed";
@@ -169,6 +176,7 @@ const starts = [
         label.textContent = "Your email";
         foot.textContent = "Only used to reply to you";
       } else {
+        input.value = "";
         input.removeAttribute("inputmode");
         input.removeAttribute("autocomplete");
         input.placeholder = "Write a message…";
@@ -178,10 +186,122 @@ const starts = [
       fit();
     };
 
+    // Buttons under the last message: what the visitor can do next.
+    const actions = (items: [string, (button: HTMLButtonElement) => void][]) => {
+      thread.querySelector("[data-actions]")?.remove();
+      const el = document.createElement("div");
+      el.className = "starts";
+      el.dataset.actions = "";
+      items.forEach(([text, run]) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = text;
+        b.addEventListener("click", () => run(b));
+        el.append(b);
+      });
+      thread.append(el);
+      thread.scrollTop = thread.scrollHeight;
+      // The composer is hidden now, so keep the keyboard inside the panel.
+      if (!panel.hidden) el.querySelector("button")!.focus({ preventScroll: true });
+    };
+
+    // True only when the service confirms it took the message.
+    const post = async () => {
+      const key = root.dataset.key;
+      if (!key) {
+        console.error("[chat] PUBLIC_WEB3FORMS_KEY is not set, so messages can't be sent.");
+        return false;
+      }
+      const abort = new AbortController();
+      const timer = setTimeout(() => abort.abort(), 15000);
+      try {
+        const res = await fetch("https://api.web3forms.com/submit", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify({
+            access_key: key,
+            subject: `New message from ${from} via hassank.space`,
+            from_name: "hassank.space",
+            email: from,
+            replyto: from,
+            message,
+            page: location.pathname,
+          }),
+          signal: abort.signal,
+        });
+        const json = await res.json();
+        return res.ok && json.success === true;
+      } catch {
+        return false;
+      } finally {
+        clearTimeout(timer);
+      }
+    };
+
+    const deliver = async () => {
+      if (sending) return;
+      sending = true;
+      root.dataset.sending = "true";
+      thread.querySelectorAll("[data-actions], .msg.err").forEach((el) => el.remove());
+      mode("done");
+      const status = bubble("in", "Sending…", "note");
+      announce("sending");
+      const ok = await post();
+      status.remove();
+      delete root.dataset.sending;
+      sending = false;
+      announce(ok ? "sent" : "error");
+
+      if (ok) {
+        try {
+          localStorage.removeItem(draftKey);
+        } catch {}
+        await reply(`Sent. Thanks, I'll reply to ${from}.`, "ok");
+        actions([
+          [
+            "Write another",
+            () => {
+              thread.querySelector("[data-actions]")?.remove();
+              mode("message");
+              input.focus();
+            },
+          ],
+        ]);
+        return;
+      }
+
+      const address = root.dataset.email!;
+      await reply(`That didn't send. Your message is still here, so you can try again, or email me at ${address}.`, "err");
+      actions([
+        ["Try again", deliver],
+        [
+          "Copy Hassan's email",
+          async (b) => {
+            try {
+              await navigator.clipboard.writeText(address);
+              b.textContent = "Copied";
+            } catch {
+              b.textContent = address;
+            }
+          },
+        ],
+        [
+          "Fix my email",
+          () => {
+            thread.querySelector("[data-actions]")?.remove();
+            mode("email");
+            input.value = from;
+            fit();
+            input.focus();
+          },
+        ],
+      ]);
+    };
+
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       const value = input.value.trim();
-      if (!value || form.querySelector<HTMLInputElement>(".hp")!.checked) return;
+      if (!value || sending || form.querySelector<HTMLInputElement>(".hp")!.checked) return;
 
       if (root.dataset.step === "message") {
         message = value;
@@ -198,57 +318,9 @@ const starts = [
           await reply("That doesn't look like an email address. Could you check it?");
           return;
         }
+        from = value;
         bubble("out", value);
-        input.value = "";
-        fit();
-        const key = root.dataset.key;
-        if (!key) {
-          // No key configured: hand over to the visitor's mail app.
-          const body = encodeURIComponent(`${message}\n\n${value}`);
-          location.href = `mailto:${root.dataset.email}?subject=${encodeURIComponent("Hello from hassank.space")}&body=${body}`;
-          await reply("Your mail app should open with the message ready to send.");
-          return;
-        }
-        root.dataset.sending = "true";
-        const status = bubble("in", "Sending…", "note");
-        try {
-          const res = await fetch("https://api.web3forms.com/submit", {
-            method: "POST",
-            headers: { "Content-Type": "application/json", Accept: "application/json" },
-            body: JSON.stringify({
-              access_key: key,
-              subject: `New message from ${value} via hassank.space`,
-              from_name: "hassank.space",
-              email: value,
-              replyto: value,
-              message,
-              page: location.pathname,
-            }),
-          });
-          const json = await res.json().catch(() => ({}));
-          if (!res.ok || json.success === false) throw new Error();
-          status.remove();
-          await reply(`Sent. Thanks, I'll reply to ${value}.`, "ok");
-          try {
-            localStorage.removeItem(draftKey);
-          } catch {}
-          mode("done");
-          const again = document.createElement("div");
-          again.className = "starts";
-          again.innerHTML = '<button type="button">Write another</button>';
-          again.querySelector("button")!.addEventListener("click", () => {
-            again.remove();
-            mode("message");
-            input.focus();
-          });
-          thread.append(again);
-          thread.scrollTop = thread.scrollHeight;
-        } catch {
-          status.remove();
-          await reply(`It didn't go through. Send your email again to retry, or write to ${root.dataset.email}.`, "err");
-        } finally {
-          delete root.dataset.sending;
-        }
+        await deliver();
       }
     });
   });
@@ -587,10 +659,6 @@ const starts = [
   }
   .send:not(:disabled):hover {
     transform: scale(1.06);
-  }
-  .chat[data-sending] .send {
-    opacity: 0.25;
-    pointer-events: none;
   }
   .chat[data-step="done"] .composer,
   .chat[data-step="done"] .foot {
