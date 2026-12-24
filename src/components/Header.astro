@@ -6,6 +6,13 @@ interface Props {
   wide?: boolean;
 }
 const { showBack = false } = Astro.props;
+// The button's words change: [wide, phone, first line of the message].
+const asks: [string, string, string][] = [
+  ["Want a site like this?", "Want a site?", "Hi Hassan, I'd like a website like the ones you've built. My business: "],
+  ["Got a product in mind?", "New product?", "Hi Hassan, I have a product that needs a designer: "],
+  ["Need an app designed?", "App idea?", "Hi Hassan, I have an app to design: "],
+];
+const col = (i: 0 | 1) => JSON.stringify(asks.map((a) => a[i]));
 ---
 
 <header class="site-header">
@@ -22,7 +29,14 @@ const { showBack = false } = Astro.props;
       <a href="/resume/">Resume</a>
       <a href="/#contact">Contact</a>
     </nav>
-    <a class="site-cta" href="/#contact" data-open-chat data-chat-prefill="Hi Hassan, I'd like a website like the ones you've built. My business: " data-cta="header">Want a site<span class="cta-rest">&nbsp;like this</span>?</a>
+    <a class="site-cta" href="/#contact" aria-label="Want a site or a product designed? Message me" data-open-chat data-chat-prefill={asks[0][2]} data-prefills={JSON.stringify(asks.map((a) => a[2]))} data-cta="header">
+      {([0, 1] as const).map((i) => (
+        <span class={i ? "ask-s" : "ask-l"} aria-hidden="true">
+          {asks.map((a) => <span class="room">{a[i]}</span>)}
+          <span data-swap={col(i)} data-every="4600">{asks[0][i]}</span>
+        </span>
+      ))}
+    </a>
     <button id="theme-toggle" class="theme-toggle" type="button" aria-label="Switch between light and dark">
       <span class="icon-sun"><Icon name="sun" size={17} /></span>
       <span class="icon-moon"><Icon name="moon" size={17} /></span>
@@ -101,6 +115,22 @@ const { showBack = false } = Astro.props;
     text-decoration: none;
     white-space: nowrap;
   }
+  /* Every phrase holds its room, so the pill never changes width. */
+  .ask-l,
+  .ask-s {
+    display: grid;
+    justify-items: center;
+  }
+  .ask-s {
+    display: none;
+  }
+  .ask-l > *,
+  .ask-s > * {
+    grid-area: 1 / 1;
+  }
+  .room {
+    visibility: hidden;
+  }
   .site-cta:hover {
     background: var(--accent-site);
     color: var(--bg);
@@ -131,8 +161,11 @@ const { showBack = false } = Astro.props;
   @media (max-width: 430px) {
     /* The mark and half the button's words give way too. Links plus the short
        button come to about 315px, so they fit a 360px phone. */
-    .cta-rest {
+    .ask-l {
       display: none;
+    }
+    .ask-s {
+      display: grid;
     }
     .site-header {
       padding-inline: 8px;
@@ -189,7 +222,8 @@ const { showBack = false } = Astro.props;
       padding-inline: 6px;
     }
     .site-cta {
-      padding-inline: 8px;
+      padding-inline: 7px;
+      font-size: 12px;
     }
   }
   @media print {
@@ -198,6 +232,10 @@ const { showBack = false } = Astro.props;
     }
   }
 </style>
+
+<script>
+  import "../scripts/swap";
+</script>
 
 <script is:inline>
   (function () {

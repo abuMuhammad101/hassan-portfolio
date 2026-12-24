@@ -20,4 +20,18 @@ import SiteCta from "./SiteCta.astro";
     font-size: var(--text-sm);
     color: var(--ink-muted);
   }
+  /* The message button sits over the bottom-right corner, and its hand waves to the left. Nothing in the
+     footer may end up under it, because the page can't scroll any further. */
+  @media (min-width: 561px) {
+    .footer {
+      padding-right: max(var(--space-3), calc(264px - (100vw - min(100vw, var(--wide-width))) / 2));
+    }
+  }
+  @media (max-width: 560px) {
+    .footer {
+      flex-direction: column;
+      gap: 12px;
+      padding-bottom: 96px;
+    }
+  }
 </style>

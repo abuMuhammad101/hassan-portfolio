@@ -106,14 +106,16 @@ const starts = [
       if ((e as KeyboardEvent).key === "Escape" && root.dataset.state === "open") set(false);
     });
     // Any "contact" link on the page can open it too.
+    let lastPre = "";
     document.querySelectorAll<HTMLElement>("[data-open-chat]").forEach((a) =>
       a.addEventListener("click", (e) => {
         e.preventDefault();
         set(true);
         // A call to action can arrive with its first line already written.
         const pre = a.dataset.chatPrefill;
-        if (pre && !input.value.trim() && root.dataset.step === "message") {
-          input.value = pre;
+        const untouched = !input.value.trim() || input.value === lastPre;
+        if (pre && untouched && root.dataset.step === "message") {
+          input.value = lastPre = pre;
           fit();
           input.setSelectionRange(pre.length, pre.length);
         }

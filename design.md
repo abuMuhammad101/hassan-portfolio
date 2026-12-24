@@ -101,3 +101,11 @@ The same idea carries into the case studies: "Full story" or "Less noise", each 
 - Canonical links, the sitemap and share pictures use `https://www.hassank.space`, the address that answers. The bare domain redirects there.
 - Each case study has its own share picture in `public/og/`. Run `npm run og` after adding a case or changing its line in `work-index.ts`.
 - A case page's badge comes from `status` in `work-index.ts`. "Live" is only for things a visitor can open.
+
+## Asking for the work
+
+- **One offer, changing words.** The header button, the panel after the work and the footer link each cycle through what someone might need: a product, a website, an app. Letters roll out as the next phrase rolls in (`src/scripts/swap.ts`). It waits while pointed at or focused, and the message box opens with the first line for the phrase that was showing.
+- **Neighbours never move.** Each changing phrase sits in room held for the longest one. In the panel the word is a selected layer, and its frame refits.
+- **The gauge** on the noise dial is a row of fine marks that rise around the reading. A native slider lies over it.
+- **The four beliefs replay** while they are on screen. Pointing at one holds its finished scene.
+- **Nothing in the footer sits under the message button,** including the waving hand.

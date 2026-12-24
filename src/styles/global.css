@@ -339,3 +339,39 @@ html.lenis body {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+
+/* Words that change in place, letter by letter (src/scripts/swap.ts). */
+.sw-on {
+  display: inline-grid;
+  justify-items: start;
+  vertical-align: bottom;
+  white-space: pre;
+  overflow: hidden;
+  overflow: clip;
+  overflow-clip-margin: 1px;
+  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.sw-w {
+  grid-area: 1 / 1;
+  width: max-content;
+}
+.sw-w > span {
+  display: inline-block;
+  white-space: pre;
+  transition:
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.4s,
+    filter 0.5s;
+  transition-delay: calc(var(--n) * 18ms);
+}
+.sw-in > span {
+  transform: translateY(85%) rotate(6deg);
+  opacity: 0;
+  filter: blur(5px);
+}
+.sw-gone > span {
+  transform: translateY(-85%);
+  opacity: 0;
+  filter: blur(5px);
+  transition-duration: 0.45s, 0.25s, 0.4s;
+}

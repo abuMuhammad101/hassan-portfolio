@@ -48,9 +48,12 @@ const v = (a?: number[], p = "") => (a ? `--${p}x:${a[0]}%;--${p}y:${a[1]}%;--${
   <div class="dial" data-dial>
     <p class="say"><b data-say>Five things on screen.</b>{" "}<span data-why>Each one has a job.</span></p>
     <div class="ctl">
-      <span class="hand" data-hand-note aria-hidden="true">go on, turn it up</span>
+      <span class="hint" data-hand-note aria-hidden="true">Turn it up</span>
       <label for="noise">Noise</label>
-      <input id="noise" type="range" min="0" max="100" step="1" value="0" autocomplete="off" data-noise />
+      <div class="gauge">
+        <span class="ticks" aria-hidden="true">{Array.from({ length: 41 }, (_, i) => <i style={`--i:${i}`}></i>)}</span>
+        <input id="noise" type="range" min="0" max="100" step="1" value="0" autocomplete="off" data-noise />
+      </div>
       <output for="noise" data-out>0</output>
     </div>
   </div>
@@ -113,72 +116,92 @@ const v = (a?: number[], p = "") => (a ? `--${p}x:${a[0]}%;--${p}y:${a[1]}%;--${
   .ctl output {
     width: 3ch;
     text-align: right;
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--ink-muted);
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
-  .hand {
-    font-family: var(--font-hand);
-    font-size: 1.3rem;
-    line-height: 1;
+  .hint {
+    margin-right: 8px;
     white-space: nowrap;
-    color: var(--accent-warm-ink);
+    color: var(--ink-muted);
     opacity: 0;
-    transform: translateX(-8px);
-    transition: opacity 0.5s, transform 0.5s;
+    transition: opacity 0.5s;
   }
-  .hand[data-on] {
+  .hint[data-on] {
     opacity: 1;
-    transform: none;
   }
-  input {
+  /* The gauge: a row of fine marks that rise around the reading. The real
+     slider lies over it, unseen, so touch and keyboard work as they should. */
+  .gauge {
     --v: 0;
+    position: relative;
+    width: 224px;
+    height: 36px;
+    border-radius: 8px;
+  }
+  .ticks {
+    position: absolute;
+    inset: 0 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+  }
+  .ticks i {
+    /* --d: how far this mark is from the reading, in marks. */
+    --at: calc(var(--v) * 0.4);
+    --d: max(var(--i) - var(--at), var(--at) - var(--i));
+    --near: max(0, 1 - var(--d) / 5);
+    --lit: clamp(0, var(--at) - var(--i) + 1, 1);
+    width: 1.5px;
+    height: 28px;
+    margin: 0 -0.75px;
+    border-radius: 1px;
+    background: color-mix(in srgb, var(--accent-warm) calc(clamp(0, 1 - var(--d) * 1.6, 1) * 100%), var(--ink));
+    opacity: calc(0.22 + 0.78 * max(var(--lit), var(--near) * var(--near)));
+    transform: scaleY(calc(0.3 + 0.7 * var(--near) * var(--near)));
+    transition: transform 0.18s ease-out, opacity 0.18s;
+  }
+  .gauge:hover .ticks i {
+    opacity: calc(0.34 + 0.66 * max(var(--lit), var(--near) * var(--near)));
+  }
+  /* At rest, a small wave says it can move. */
+  .hint[data-on] ~ .gauge .ticks i {
+    animation: wave 3.6s calc(var(--i) * 22ms) ease-in-out 3;
+  }
+  @keyframes wave {
+    0%, 24%, 100% { translate: 0 0; scale: 1 1; }
+    12% { scale: 1 1.8; }
+  }
+  .gauge input {
     appearance: none;
-    width: 200px;
-    height: 32px;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
     margin: 0;
-    background: none;
-    cursor: grab;
+    opacity: 0;
+    cursor: ew-resize;
     touch-action: pan-y;
   }
-  input:active {
-    cursor: grabbing;
-  }
-  input::-webkit-slider-runnable-track {
-    height: 2px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, var(--ink) calc(var(--v) * 1%), color-mix(in srgb, var(--ink) 18%, transparent) 0);
-  }
-  input::-moz-range-track {
-    height: 2px;
-    border-radius: 2px;
-    background: linear-gradient(90deg, var(--ink) calc(var(--v) * 1%), color-mix(in srgb, var(--ink) 18%, transparent) 0);
-  }
-  input::-webkit-slider-thumb {
+  .gauge input::-webkit-slider-thumb {
     appearance: none;
-    width: 22px;
-    height: 22px;
-    margin-top: -10px;
-    border: 6px solid var(--ink);
-    border-radius: 50%;
-    background: var(--bg);
-    transition: transform 0.2s;
+    width: 24px;
+    height: 36px;
   }
-  input::-moz-range-thumb {
-    box-sizing: border-box;
-    width: 22px;
-    height: 22px;
-    border: 6px solid var(--ink);
-    border-radius: 50%;
-    background: var(--bg);
+  .gauge input::-moz-range-thumb {
+    width: 24px;
+    height: 36px;
+    border: 0;
   }
-  input:hover::-webkit-slider-thumb {
-    transform: scale(1.12);
-  }
-  input:focus-visible {
+  .gauge:has(input:focus-visible) {
     outline: 2px solid var(--accent-site);
-    outline-offset: 4px;
-    border-radius: 8px;
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .ticks i {
+      transition: none;
+      animation: none !important;
+    }
   }
 
   /* The clutter. Deliberately the look this site avoids: bevels, title bars,
@@ -377,7 +400,7 @@ const v = (a?: number[], p = "") => (a ? `--${p}x:${a[0]}%;--${p}y:${a[1]}%;--${
     font-weight: 700;
   }
   @media (max-width: 1000px) {
-    .hand {
+    .hint {
       display: none;
     }
   }
@@ -396,8 +419,11 @@ const v = (a?: number[], p = "") => (a ? `--${p}x:${a[0]}%;--${p}y:${a[1]}%;--${
       display: grid;
       grid-template-columns: auto 1fr auto;
     }
-    input {
+    .gauge {
       width: 100%;
+      height: 44px;
+    }
+    .gauge input::-webkit-slider-thumb {
       height: 44px;
     }
     .clutter {
@@ -437,7 +463,7 @@ const v = (a?: number[], p = "") => (a ? `--${p}x:${a[0]}%;--${p}y:${a[1]}%;--${
       board!.toggleAttribute("data-noisy", v > 0);
       board!.style.setProperty("--noise", String(v / 100));
       input!.value = String(Math.round(v));
-      input!.style.setProperty("--v", String(v));
+      input!.parentElement!.style.setProperty("--v", String(v));
       out.textContent = String(Math.round(v));
       const items = all.filter((el) => v === 0 || getComputedStyle(el).display !== "none"),
         n = items.length;

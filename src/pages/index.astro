@@ -133,7 +133,7 @@ const earlier = [
         <h2 id="beliefs-h" class="band-title">Four things I don't trade away.</h2>
       </div>
       <span class="rule" aria-hidden="true"></span>
-      <ol class="pr" data-live>
+      <ol class="pr" data-live data-loop>
         {beliefs.map((b, i) => (
           <li class="reveal" data-live-item>
             <div class={`vig v${i + 1}`} aria-hidden="true">
@@ -209,7 +209,7 @@ const earlier = [
               </Tag>
             );
           })}
-          <SiteCta variant="card" where="work" />
+          <SiteCta where="work" />
         </div>
         <div class="archive reveal" data-archive data-kind="product">
           <h3>Archive</h3>
@@ -325,6 +325,20 @@ const earlier = [
         { threshold: 0.6 },
       );
       items.forEach((el) => io.observe(el));
+      // The four beliefs replay for as long as they are on screen: hold the
+      // finished scene, let go, play again. Pointing at one holds it finished.
+      if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+        document.querySelectorAll<HTMLElement>("[data-loop] > li").forEach((li, i) => {
+          let timer = 0;
+          const beat = () => {
+            const on = li.classList.toggle("is-on");
+            timer = window.setTimeout(beat, on ? 3800 : 1300);
+          };
+          new IntersectionObserver(([e]) => {
+            clearTimeout(timer);
+            if (e.isIntersecting) timer = window.setTimeout(beat, li.classList.contains("is-on") ? 3800 + i * 350 : 300);
+          }, { threshold: 0.3 }).observe(li);
+        });
     }
     // Work filter: All, Websites, Product. Hides cards and renumbers the rest.
     const chips = document.querySelectorAll<HTMLButtonElement>("[data-chips] [data-filter]");
