@@ -91,9 +91,31 @@ const starts = [
     const announce = (state: "sending" | "sent" | "error") =>
       document.dispatchEvent(new CustomEvent("chat:state", { detail: { state } }));
 
+    // Phone keyboards cover the bottom of the page without resizing it (iPhones also
+    // slide the page up), so while one is up the window fits what can still be seen.
+    const view = window.visualViewport,
+      touch = matchMedia("(pointer: coarse)");
+    let seen = 0;
+    const fitView = () => {
+      if (!view) return;
+      const height = view.height * view.scale,
+        keyboard = document.documentElement.clientHeight - height > 120,
+        fitted = root.dataset.state === "open" && touch.matches && (keyboard || height < 480);
+      root.toggleAttribute("data-fitted", fitted);
+      root.toggleAttribute("data-tight", fitted && height < 260);
+      root.style.setProperty("--view-top", `${view.offsetTop}px`);
+      root.style.setProperty("--view-height", `${view.height}px`);
+      // Keep the latest message next to the input when the space changes.
+      if (seen !== view.height) thread.scrollTop = thread.scrollHeight;
+      seen = view.height;
+    };
+    view?.addEventListener("resize", fitView);
+    view?.addEventListener("scroll", fitView);
+
     const set = (open: boolean) => {
       root.dataset.state = open ? "open" : "closed";
       panel.hidden = !open;
+      fitView();
       fab.setAttribute("aria-expanded", String(open));
       if (open) {
         input.focus({ preventScroll: true });
@@ -568,6 +590,35 @@ const starts = [
   .panel[hidden] {
     display: none;
   }
+  /* With a phone keyboard up: fill the space above it, with room for the memoji's
+     hat, and drop the round button, since the window has its own close. */
+  .chat[data-fitted] {
+    top: var(--view-top);
+    bottom: auto;
+    box-sizing: border-box;
+    height: var(--view-height);
+    padding: 26px 0 8px;
+    grid-template-rows: minmax(0, 1fr);
+    align-items: end;
+  }
+  .chat[data-fitted] .panel {
+    height: 100%;
+    max-height: 560px;
+  }
+  .chat[data-fitted] .launch {
+    display: none;
+  }
+  /* A phone on its side leaves about 150px: only the messages and the input fit.
+     The header is back as soon as the keyboard goes. */
+  .chat[data-tight] {
+    padding-top: 8px;
+  }
+  .chat[data-tight] .ph {
+    display: none;
+  }
+  .chat[data-tight] textarea {
+    max-height: 52px;
+  }
   @keyframes pop {
     from {
       opacity: 0;
@@ -841,12 +892,13 @@ const starts = [
       --tail: 19px;
       transform-origin: 90% 100%;
     }
+  }
+  /* On touch: iPhones zoom in on inputs smaller than 16px, and there is no Enter
+     key hint to give. */
+  @media (pointer: coarse) {
     .composer textarea {
       font-size: 16px;
     }
-  }
-  /* On touch there is no Enter key hint to give. */
-  @media (pointer: coarse) {
     .chat[data-step="message"] .foot {
       visibility: hidden;
       padding: 0 0 6px;
