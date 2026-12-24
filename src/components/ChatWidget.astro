@@ -226,6 +226,8 @@ const starts = [
             replyto: from,
             message,
             page: location.pathname,
+            // Set by the launcher: what the visitor clicked to get here.
+            ...(root.dataset.via && { opened_from: root.dataset.via }),
           }),
           signal: abort.signal,
         });
