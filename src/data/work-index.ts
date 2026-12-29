@@ -59,7 +59,7 @@ export const workIndex: WorkRow[] = [
     kind: "product",
     name: "Clicker",
     tags: ["ERP", "Own product"],
-    angle: "An ERP that learns your business in five questions. My own product, designed and built solo.",
+    angle: "A custom SaaS any business can shape with an industry pack and five questions. Designed and built solo.",
     page: "clicker",
   },
   {
