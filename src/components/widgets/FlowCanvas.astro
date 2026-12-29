@@ -1,31 +1,32 @@
 ---
 /* The range audit as a flow-diagram app. Same customer, same four moments,
-   drawn twice: the "before" lane and the "after" lane. Each card names the
-   moment, says what the product decided there, and shows the one piece of UI
-   that proves it, so a lane reads as a sentence from left to right.
+   drawn twice: the "before" lane and the "after" lane. Each card is a crop of
+   the app at that moment, captioned with what the product decided there, so a
+   lane reads as a sentence from left to right.
    Re-created with a stand-in brand and sample menu. */
 import Icon from "../Icon.astro";
 
 const lanes = [
   {
-    key: "before", label: "Before the audit", sum: "The limit shows up at step 3",
+    key: "before", label: "Before the audit", sum: "The bad news waits until the cart",
     nodes: [
-      { name: "Opens app", icon: "device-mobile", says: "No word on range" },
-      { name: "Picks dinner", icon: "hamburger", says: "Order builds up" },
-      { name: "Adds to cart", icon: "x-circle", says: "Refused at the cart", bad: true },
-      { name: "Next", icon: "sign-out", says: "Leaves, order lost", bad: true },
+      { name: "Opens the app", says: "Nothing mentions distance" },
+      { name: "Picks dinner", says: "Builds an order they can't get" },
+      { name: "Adds to cart", says: "Turned away at the last step", bad: true },
+      { name: "Leaves", says: "Order, data and points gone", bad: true },
     ],
   },
   {
-    key: "after", label: "After the audit", sum: "The limit shows up at step 1",
+    key: "after", label: "After the audit", sum: "The answer comes first",
     nodes: [
-      { name: "Opens app", icon: "storefront", says: "Pickup preselected" },
-      { name: "Picks dinner", icon: "hamburger", says: "Pickup time on item" },
-      { name: "Adds to cart", icon: "shopping-cart-simple", says: "One clear choice" },
-      { name: "Next", icon: "check-circle", says: "Order stays in app" },
+      { name: "Opens the app", says: "Pickup is already set" },
+      { name: "Picks dinner", says: "Sees when it will be ready" },
+      { name: "Adds to cart", says: "One best option, two backups" },
+      { name: "Orders", says: "Dinner sorted, points earned" },
     ],
   },
 ];
+const art = (n: string) => `/media/order/${n}.webp`;
 ---
 
 <div class="fc" data-fc data-active="0" data-playing="false">
@@ -56,20 +57,49 @@ const lanes = [
                   <>
                     <li class:list={["node", { bad: m.bad }]} data-node={i} data-lane={l.key}>
                       <button type="button" data-pick={i} aria-label={`${l.label}, step ${i + 1}, ${m.name}: ${m.says}`}>
-                        <span class="nh">
-                          <span class="ic"><Icon name={m.icon} weight="fill" size={17} /></span>
-                          <span class="nt"><small>{i + 1}. {m.name}</small><b>{m.says}</b></span>
+                        <span class="scr" aria-hidden="true">
+                          <span class="ph">
+                            <i class="isl"></i>
+                            {l.key === "before" && i === 0 && (<>
+                              <span class="to"><small>Deliver to</small><b>Set your address<Icon name="caret-down" weight="bold" size={9} /></b></span>
+                              <span class="menu"><span><img src={art("chicken")} alt="" width="36" height="36" /></span><span><img src={art("burger")} alt="" width="36" height="36" /></span><span><img src={art("fries")} alt="" width="36" height="36" /></span></span>
+                            </>)}
+                            {l.key === "after" && i === 0 && (<>
+                              <span class="sw"><span>Delivery</span><span class="on">Pickup</span></span>
+                              <span class="map">
+                                <svg viewBox="0 0 152 70" preserveAspectRatio="xMidYMid slice"><path d="M-4 52 46 40l34 10 76-22M34-4l18 80M112-4 98 76M-4 16l160-8" fill="none" stroke="#fff" stroke-width="5" /><path d="M24 45 46 40l34 10 54-15" fill="none" stroke="#6d2ee8" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 5" /><circle cx="24" cy="45" r="4.5" fill="#17151f" stroke="#fff" stroke-width="2" /></svg>
+                                <Icon name="map-pin" weight="fill" size={24} class="pin" />
+                                <span class="eta"><b>Gate Branch</b>2.4 km</span>
+                              </span>
+                            </>)}
+                            {i === 1 && (<>
+                              <span class="dish"><img src={art("chicken")} alt="" width="44" height="44" /><span><b>Crispy chicken</b><small>SAR 26{l.key === "after" && " · +26 pts"}</small></span></span>
+                              {l.key === "after"
+                                ? <span class="when"><Icon name="clock" weight="fill" size={11} />Pickup in 15 min</span>
+                                : <span class="when add"><Icon name="plus" weight="bold" size={10} />Garlic sauce</span>}
+                              <span class="cta">{l.key === "after" ? "Add for pickup" : "Add to cart"}</span>
+                            </>)}
+                            {l.key === "before" && i === 2 && (<>
+                              <b class="ttl">Sorry, we don't deliver to your area</b>
+                              <span class="eq"><span>Partner A</span><span>Partner B</span><span>Partner C</span><span>Partner D</span></span>
+                            </>)}
+                            {l.key === "after" && i === 2 && (<>
+                              <b class="ttl">How would you like it?</b>
+                              <span class="opt on"><Icon name="storefront" weight="fill" size={13} />Pickup<em>15 min</em></span>
+                              <span class="opt"><Icon name="moped" size={13} />Partner delivery</span>
+                              <span class="opt"><Icon name="bell-simple" size={13} />Notify me</span>
+                            </>)}
+                            {l.key === "before" && i === 3 && (
+                              <span class="nil"><img src={art("cart")} alt="" width="44" height="44" /><b>Your cart is empty</b></span>
+                            )}
+                            {l.key === "after" && i === 3 && (<>
+                              <span class="dish"><img src={art("chicken")} alt="" width="36" height="36" /><span><small>Ready in</small><b class="big">15 min</b></span></span>
+                              <span class="prog"><i></i><i></i><i></i><small>Placed</small><small>Cooking</small><small>Ready</small></span>
+                              <span class="pts"><Icon name="gift" weight="fill" size={12} />26 points earned</span>
+                            </>)}
+                          </span>
                         </span>
-                        <span class="nb">
-                          {l.key === "before" && i === 0 && (<><span class="ln"><Icon name="map-pin" size={14} />Set your address</span><span class="ln no">Distance<em>Not shown</em></span></>)}
-                          {l.key === "after" && i === 0 && (<><span class="sw"><span>Delivery</span><span class="on">Pickup</span></span><span class="ln hi">2.4 km<em>Ready in 15 min</em></span></>)}
-                          {l.key === "before" && i === 1 && (<><span class="ln">Crispy chicken<em>SAR 26</em></span><span class="ln no">Range<em>Not checked</em></span></>)}
-                          {l.key === "after" && i === 1 && (<><span class="ln">Crispy chicken<em>SAR 26</em></span><span class="ln hi">Pickup 15 min<em>+26 pts</em></span></>)}
-                          {l.key === "before" && i === 2 && (<><span class="eq"><span>Partner A</span><span>Partner B</span></span><span class="eq"><span>Partner C</span><span>Partner D</span></span></>)}
-                          {l.key === "after" && i === 2 && (<><span class="ln hi pick"><Icon name="check-circle" weight="fill" size={15} />Pickup<em>15 min</em></span><span class="eq"><span>Partner</span><span>Notify me</span></span></>)}
-                          {l.key === "before" && i === 3 && (<><span class="ln gone">Order<em>Lost</em></span><span class="ln gone">Points<em>Lost</em></span></>)}
-                          {l.key === "after" && i === 3 && (<><span class="ln hi">Order<em>Placed</em></span><span class="ln hi">Points<em>+26</em></span></>)}
-                        </span>
+                        <span class="cap"><small>{i + 1}. {m.name}</small><b>{m.says}</b></span>
                         {i > 0 && <span class="port i" aria-hidden="true"></span>}
                         {i < 3 && <span class="port o" aria-hidden="true"></span>}
                       </button>
@@ -97,7 +127,7 @@ const lanes = [
           <p class="bar"><span>Moment</span><em><span data-i-id>M1</span> · <span data-i-n>1</span> of 4</em></p>
           <div class="rw">
             <span class="tile a"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.2 2"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg></span>
-            <span class="tx"><b data-i-title>The app opens</b><small>Same customer, 2.4 km from the branch</small></span>
+            <span class="tx"><b data-i-title>They open the app</b><small>Same customer, 2.4 km from the branch</small></span>
           </div>
         </div>
         <div class="grp">
@@ -115,7 +145,7 @@ const lanes = [
           </div>
         </div>
         <div class="grp">
-          <p class="bar"><span>Principle</span></p>
+          <p class="bar"><span>Why it works</span></p>
           <div class="rw">
             <span class="tile"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 2.5 13 5.4v5.2L8 13.5 3 10.6V5.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
             <span class="tx"><b data-i-pr></b><small data-i-why></small></span>
@@ -128,18 +158,18 @@ const lanes = [
 
 <script>
   const data = [
-    { title: "The app opens", pr: "Default bias", why: "People keep what's already selected.",
-      before: "Nothing says they're 2.4 km away, outside the 1 km delivery zone.",
-      after: "The truth in the first second: pickup is chosen for them, ready in about 15 minutes." },
-    { title: "They choose dinner", pr: "Loss aversion", why: "Losing what you've built stings, so say the limit early.",
-      before: "Appetite builds. They customise the order and the intent peaks.",
-      after: "The item already says where and when they'll get it, and the points they'll earn." },
-    { title: "They tap Add to cart", pr: "Hick's law", why: "Equal choices slow people down. Lead with one.",
-      before: "Only now does the range check fire: a refusal, then four equal partner links.",
-      after: "One recommended option, two alternatives, and the cart is kept." },
-    { title: "What happens next", pr: "Peak-end rule", why: "People remember how it ended.",
-      before: "They leave, and the order, their data and the loyalty points go with them.",
-      after: "The order stays in the app: ready in about 15 minutes, with points earned." },
+    { title: "They open the app", pr: "Default bias", why: "People keep what's preset, so preset what works.",
+      before: "Delivery stops at 1 km. They're 2.4 km away, and nothing on screen says so.",
+      after: "The first screen settles it: pickup is set, ready in about 15 minutes." },
+    { title: "They pick dinner", pr: "Loss aversion", why: "Losing a finished order hurts more than never starting one.",
+      before: "They choose, customise and commit to a meal that can't reach them.",
+      after: "Every item shows when it will be ready and the points it earns." },
+    { title: "They add it to the cart", pr: "Hick's law", why: "Four equal choices stall people. One clear lead moves them.",
+      before: "Only now does the app refuse, then offer four identical ways out.",
+      after: "Pickup leads, two backups follow, and the cart stays full." },
+    { title: "How it ends", pr: "Peak-end rule", why: "People remember the ending, so make it a good one.",
+      before: "They order somewhere else. The sale, their data and the points go too.",
+      after: "They order in the app: ready in about 15 minutes, points earned." },
   ];
   const root = document.querySelector<HTMLElement>("[data-fc]");
   if (root) {
@@ -255,7 +285,7 @@ const lanes = [
   .fc-stage { position: relative; min-width: 0; }
   .fc-canvas { position: relative; box-sizing: border-box; height: 100%; overflow-x: auto; overflow-y: hidden; padding: 22px 26px 78px; background: radial-gradient(#d9d6e2 1px, transparent 1px) 0 0 / 18px 18px, #fff; scrollbar-width: none; }
   .fc-canvas::-webkit-scrollbar { display: none; }
-  .fc-pan { display: grid; gap: 34px; min-width: 836px; }
+  .fc-pan { display: grid; gap: 22px; min-width: 900px; }
   .lane h4 { position: sticky; left: 0; width: max-content; margin: 0 0 8px -6px; padding: 4px 6px; border-radius: 6px; background: #fff; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--mut); }
   .lane h4 i { width: 7px; height: 7px; border-radius: 7px; background: #b9b6c4; }
   .lane h4 small { font-size: 12px; font-weight: 400; color: var(--mut); }
@@ -263,33 +293,58 @@ const lanes = [
   .lane.after h4 i { background: var(--pur); }
   .row { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-start; }
 
-  /* stage card: icon, moment, decision, then one piece of proof */
-  .node { flex: 0 0 182px; position: relative; }
-  .node button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 2px #17151f0a, 0 6px 16px -10px #17151f26; cursor: pointer; position: relative; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
-  .node button:hover { transform: translateY(-1px); }
+  /* stage card: a crop of the app at that moment, then its caption */
+  .node { flex: 0 0 200px; min-width: 0; position: relative; }
+  .node button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 5px; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 1px 2px #17151f0a, 0 10px 22px -14px #17151f33; cursor: pointer; position: relative; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
+  .node button:hover { transform: translateY(-2px); }
   .node button:focus-visible { outline: 2px solid var(--pur); outline-offset: 2px; }
-  .nh { display: flex; align-items: center; gap: 9px; }
-  .ic { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: #f2f1f5; color: #6f6b7d; }
-  .after .ic { background: var(--pur); color: #fff; }
-  .bad .ic { background: #fdeeec; color: var(--bad); }
-  .nt { display: grid; min-width: 0; }
-  .nt small { font-size: 11px; line-height: 1.35; color: var(--mut); }
-  .nt b { font-size: 12.5px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
-  .nb { display: grid; gap: 5px; margin-top: 12px; font-size: 12px; line-height: 1; font-weight: 500; color: #55525f; }
-  .nb > span { height: 32px; box-sizing: border-box; border-radius: 9px; }
-  .nb .ln { display: flex; align-items: center; gap: 6px; padding: 0 10px; background: #f6f5f9; }
-  .nb em { margin-left: auto; font-style: normal; }
-  .nb .hi { background: var(--purl); color: var(--pur-ink); font-weight: 600; }
-  .nb .no { background: none; border: 1px dashed #d3d0dc; color: var(--mut); padding: 0 9px; }
-  .nb .pick { box-shadow: inset 0 0 0 1.5px var(--pur); }
-  .nb .gone { background: none; border: 1px dashed #d3d0dc; padding: 0 9px; color: var(--mut); }
-  .nb .gone em { color: var(--bad); font-weight: 600; }
-  .sw, .eq { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; background: #f2f1f5; }
-  .eq { gap: 5px; padding: 0; background: none; }
-  .sw > span, .eq > span { display: grid; place-items: center; border-radius: 7px; color: var(--mut); }
-  .eq > span { border: 1px solid #e0dde7; background: #fff; }
-  .sw .on { background: #fff; color: var(--pur-ink); font-weight: 600; box-shadow: 0 1px 3px #17151f1f; }
-  .port { position: absolute; top: 24px; width: 9px; height: 9px; box-sizing: border-box; border-radius: 9px; background: #fff; border: 1.5px solid #bdb9c8; }
+  .cap { display: grid; gap: 1px; padding: 9px 7px 7px; }
+  .cap small { font-size: 11px; line-height: 1.35; color: var(--mut); }
+  .cap b { font-size: 12.5px; line-height: 1.3; font-weight: 600; letter-spacing: -0.012em; white-space: nowrap; }
+  .bad .cap b { color: var(--bad); }
+
+  .scr { display: block; height: 134px; padding: 11px 14px 0; border-radius: 13px; overflow: hidden; box-sizing: border-box; background: #f0eff3; }
+  .after .scr { background: linear-gradient(#ebe3fd, #f4effe); }
+  .ph { display: flex; flex-direction: column; gap: 6px; height: 140px; box-sizing: border-box; padding: 6px 8px; border-radius: 17px 17px 0 0; background: #fff; box-shadow: 0 0 0 1px #17151f12, 0 8px 18px -8px #17151f40; font-size: 10.5px; line-height: 1.25; font-weight: 500; color: var(--ink); }
+  .ph b { font-weight: 600; }
+  .ph small { font-size: 10px; font-weight: 400; color: var(--mut); }
+  .ph img { display: block; object-fit: contain; }
+  .isl { flex: none; align-self: center; width: 34px; height: 8px; margin-bottom: 1px; border-radius: 8px; background: #17151f; }
+  .to { display: grid; padding: 0 2px; }
+  .to b { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+  .menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 2px; }
+  .menu span { display: grid; place-items: center; height: 54px; border-radius: 10px; background: #f6f5f9; }
+  .sw { display: grid; grid-template-columns: 1fr 1fr; padding: 2px; border-radius: 9px; background: #efedf4; }
+  .sw span { display: grid; place-items: center; height: 21px; border-radius: 7px; color: var(--mut); }
+  .sw .on { background: var(--pur); color: #fff; font-weight: 600; }
+  .map { position: relative; flex: 1; border-radius: 10px 10px 0 0; overflow: hidden; background: #e9e6f0; }
+  .map svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map :global(.pin) { position: absolute; left: 88%; top: 13px; color: var(--pur); transform: translate(-50%, 0); }
+  .eta { position: absolute; left: 5px; top: 5px; display: flex; gap: 5px; padding: 4px 7px; border-radius: 7px; background: #fff; font-size: 10px; color: var(--mut); box-shadow: 0 1px 4px #17151f22; }
+  .eta b { color: var(--ink); }
+  .dish { display: flex; align-items: center; gap: 8px; }
+  .dish > span { display: grid; gap: 1px; }
+  .dish b { font-size: 11.5px; }
+  .dish .big { font-size: 17px; line-height: 1.1; letter-spacing: -0.02em; }
+  .when { display: flex; align-items: center; gap: 5px; padding: 0 2px; color: var(--pur-ink); font-weight: 600; }
+  .when.add { color: var(--mut); font-weight: 500; }
+  .cta { display: grid; place-items: center; height: 26px; border-radius: 9px; background: var(--ink); color: #fff; font-weight: 600; }
+  .after .cta { background: var(--pur); }
+  .ttl { font-size: 11px; line-height: 1.25; text-align: center; padding: 0 2px; }
+  .eq { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .eq span { display: grid; place-items: center; height: 27px; border-radius: 8px; background: #f2f1f5; }
+  .opt { display: flex; align-items: center; gap: 6px; height: 24px; flex: none; box-sizing: border-box; padding: 0 7px; border-radius: 8px; background: #f6f5f9; color: #4d4959; }
+  .opt em { margin-left: auto; font-style: normal; }
+  .opt.on { background: var(--purl); color: var(--pur-ink); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--pur); }
+  .nil { display: grid; justify-items: center; gap: 5px; margin-top: 12px; color: var(--mut); }
+  .nil img { filter: grayscale(1); opacity: 0.55; }
+  .nil b { font-size: 11px; }
+  .prog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px 4px; margin: 2px 0 0; }
+  .prog small { text-align: center; font-size: 9.5px; }
+  .prog i { height: 4px; border-radius: 4px; background: #e4def3; }
+  .prog i:first-child { background: var(--pur); }
+  .pts { display: flex; align-items: center; justify-content: center; gap: 5px; height: 25px; border-radius: 9px; background: var(--purl); color: var(--pur-ink); font-weight: 600; }
+  .port { position: absolute; top: 68px; width: 9px; height: 9px; box-sizing: border-box; border-radius: 9px; background: #fff; border: 1.5px solid #bdb9c8; }
   .port.i { left: -5px; }
   .port.o { right: -5px; }
   .after .port { border-color: var(--pur); }
@@ -300,8 +355,8 @@ const lanes = [
   [data-active="3"] .node[data-node="3"] button { border-color: var(--pur-line); box-shadow: 0 0 0 3px #f4f0fd, 0 4px 14px #6d2ee814; }
 
   /* the line tells the ending: before it breaks at the cart, after it runs through */
-  .edge { flex: 1 1 0; min-width: 30px; position: relative; height: 58px; }
-  .edge::before { content: ""; position: absolute; left: 5px; right: 5px; top: 28px; border-top: 1.5px solid #d3d0dc; }
+  .edge { flex: 1 1 0; min-width: 28px; position: relative; height: 146px; }
+  .edge::before { content: ""; position: absolute; left: 5px; right: 5px; top: 72px; border-top: 1.5px solid #d3d0dc; }
   .lane.after .edge::before { border-top-color: var(--pur-line); }
   .edge.cut::before { border-top: 1.5px dashed var(--bad); opacity: 0.55; }
   [data-playing="true"][data-active="1"] .lane.after .edge[data-edge="0"]::before,
