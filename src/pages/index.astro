@@ -23,7 +23,7 @@ const ways = [
   { icon: "chart-line", title: "Name the numbers", body: "What I'd watch once it's live, and what would prove me wrong." },
 ];
 // Experience as a staircase, oldest first: each role added one more thing to
-// own. Names and dates come from the resume; the story lines live here.
+// own, and carried the rest. Names and dates come from the resume; the story lines live here.
 const M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const month = (t: string) => {
   const [m, y] = t.split(" ");
@@ -31,11 +31,11 @@ const month = (t: string) => {
 };
 const span = (n: number) => [n >= 12 && `${Math.floor(n / 12)} yr${n >= 24 ? "s" : ""}`, n % 12 && `${n % 12} mo`].filter(Boolean).join(" ");
 const story = [
-  { company: "TRC", icon: "pen-nib", title: "The craft", line: "Social creatives and first websites. Type, brand, layout." },
-  { company: "Fossphorus", icon: "browser", title: "The project", line: "Web projects taken from a client's words to a live site." },
-  { company: "Legendesk", icon: "arrows-left-right", title: "The handoff", line: "Landing pages and a sales portal, wireframe to developer." },
-  { company: "Tafsol", icon: "tree-structure", title: "The strategy", line: "UX direction for LMS, ERP and CRM, and mentoring juniors." },
-  { company: "AST", icon: "check-circle", title: "The outcome", line: "Medicare compliance, an AI intake agent and the billing data model." },
+  { company: "TRC", title: "Craft", line: "Social creatives and first websites. Type, brand, layout." },
+  { company: "Fossphorus", title: "Project", line: "Web projects taken from a client's words to a live site." },
+  { company: "Legendesk", title: "Handoff", line: "Landing pages and a sales portal, wireframe to developer." },
+  { company: "Tafsol", title: "Strategy", line: "UX direction for LMS, ERP and CRM, and mentoring juniors." },
+  { company: "AST", title: "Outcome", line: "Medicare compliance, an AI intake agent and the billing data model." },
 ];
 const steps = story.map((s) => {
   const j = resume.experience.find((e) => e.company.includes(s.company))!;
@@ -267,17 +267,17 @@ const earlier = [
     </section>
 
     <section class="frame wrap-wide" aria-labelledby="exp-h">
-      <div class="band exp-band">
+      <div class="band">
         <h2 id="exp-h" class="band-title">{tenureWord} years, and a bigger thing to own each time.</h2>
         <ol class="stairs">
           {steps.map((s, i) => (
-            <li class:list={["stair", { now: s.now }]} style={`--i:${i}`} data-live-item>
+            <li class:list={["stair", { now: s.now }]} style={`--i:${i}`}>
               <p class="stair-when"><b>{s.when}</b><span>{s.length}</span></p>
-              <div class="stair-body">
-                <Icon name={s.icon} size={28} />
-                <h3>{s.title}</h3>
-                <p>{s.line}</p>
+              <div class="stair-bar" data-live-item><h3>{s.title}</h3></div>
+              <div class="stair-job">
+                <p class="stair-tag" aria-hidden="true">{s.title}<span>{s.now ? s.length : `${s.when}, ${s.length}`}</span></p>
                 <p class="stair-who"><b>{s.name}</b>{s.role}</p>
+                <p class="stair-line">{s.line}</p>
               </div>
             </li>
           ))}
@@ -1227,31 +1227,39 @@ const earlier = [
   }
 
   /* Experience -------------------------------------------------------------
-     Five steps climbing to now. One hairline per tread, one small icon,
-     colour only on the current role. */
+     Five steps climbing to now. What each role added is the solid block; the
+     pale band after it is that skill carried on to today. The jobs sit in a
+     row underneath, one per step. */
   .stairs {
     list-style: none;
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    align-items: end;
-    margin: clamp(32px, 4vw, 48px) 0 0;
+    grid-template-rows: 34px repeat(5, 54px) auto;
+    row-gap: 6px;
+    /* The first steps are low, so the climb starts beside the heading. */
+    margin: -52px 0 0;
     padding: 0;
   }
+  /* The parts of a step are placed on the shared grid. */
   .stair {
-    min-width: 0;
+    display: contents;
+  }
+  .stair p {
+    margin: 0;
   }
   .stair-when {
+    grid-column: calc(var(--i) + 1);
+    grid-row: calc(5 - var(--i));
+    align-self: end;
     display: flex;
-    flex-wrap: wrap;
     align-items: baseline;
-    gap: 2px 8px;
-    margin: 0;
-    padding: 0 0 10px 16px;
-    border-left: 1px solid var(--rule);
+    gap: 8px;
+    padding: 0 0 8px 2px;
+    white-space: nowrap;
   }
   .stair-when b {
     font-family: var(--font-display);
-    font-size: 1.25rem;
+    font-size: 1.15rem;
     font-weight: 500;
     line-height: 1;
     color: var(--ink-secondary);
@@ -1259,112 +1267,140 @@ const earlier = [
   .stair-when span {
     font-family: var(--font-mono);
     font-size: 11px;
+    line-height: 1;
     color: var(--ink-muted);
   }
-  .stair-body {
+  .stair-bar {
     position: relative;
+    grid-column: calc(var(--i) + 1) / 6;
+    grid-row: calc(6 - var(--i));
     display: flex;
-    flex-direction: column;
-    /* The climb: every step stands one rise higher than the last. */
-    padding: 24px 16px calc(24px + var(--i) * 46px);
-    border-left: 1px solid var(--rule);
   }
-  /* The tread, drawn left to right as the step arrives. */
-  .stair-body::before {
+  .stair-bar::before {
     content: "";
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    height: 1px;
-    background: color-mix(in srgb, var(--ink) 45%, transparent);
+    inset: 0;
+    border-radius: 8px;
+    background: color-mix(in srgb, var(--ink) 5%, transparent);
     transform-origin: left;
     transform: scaleX(0);
-    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 90ms);
+    transition: transform 0.9s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 90ms);
   }
-  .stair.is-on .stair-body::before {
-    transform: scaleX(1);
+  .stair-bar.is-on::before {
+    transform: none;
   }
-  .stair-body :global(.ph) {
-    margin-bottom: 28px;
-    color: var(--ink-secondary);
-  }
-  .stair h3 {
-    margin: 0 0 8px;
-    font-family: var(--font-display);
-    font-size: 1.35rem;
-    font-weight: 500;
-    line-height: 1.2;
-    letter-spacing: -0.02em;
-  }
-  .stair-body p {
+  .stair-bar h3 {
+    position: relative;
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    width: calc(100% / (5 - var(--i)));
     margin: 0;
-    font-size: 13.5px;
-    line-height: 1.55;
-    color: var(--ink-secondary);
+    padding: 0 16px;
+    border-radius: 8px;
+    background: var(--ink);
+    color: var(--bg);
+    font-family: var(--font-display);
+    font-size: 1.12rem;
+    font-weight: 500;
+    line-height: 1;
+    letter-spacing: -0.01em;
   }
-  /* Equal line and name blocks, so every rise is the same height. */
-  .stair-body h3 + p {
-    min-height: 4.65em;
+  .stair-job {
+    grid-column: calc(var(--i) + 1);
+    grid-row: 7;
+    padding: 16px 18px 0 2px;
   }
-  .stair-body .stair-who {
-    min-height: 76px;
-    margin-top: 24px;
-    padding-top: 12px;
-    border-top: 1px solid var(--rule);
+  .stair-tag {
+    display: none;
+  }
+  .stair-who {
+    min-height: 58px;
     font-size: 12px;
     line-height: 1.45;
     color: var(--ink-muted);
   }
   .stair-who b {
     display: block;
-    font-size: 14px;
+    font-size: 15px;
     font-weight: 500;
     color: var(--ink);
   }
-  .stair.now .stair-when {
-    border-color: var(--accent-site);
+  .stair .stair-line {
+    margin-top: 10px;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink-secondary);
   }
-  .stair.now .stair-when :is(b, span),
-  .stair.now .stair-body :global(.ph) {
+  .stair.now .stair-when :is(b, span) {
     color: var(--accent-site);
   }
-  .stair.now .stair-body {
-    background: color-mix(in srgb, var(--accent-site) 5%, transparent);
-  }
-  .stair.now .stair-body::before {
+  .stair.now h3 {
     background: var(--accent-site);
   }
-  /* The steps stand on the rule below. */
-  @media (min-width: 1001px) {
-    .exp-band {
-      padding-bottom: 0;
-    }
-  }
-  /* Narrower: newest first, the steps running sideways. */
+  /* Narrower: the climb on its own, then the jobs as a list, newest first. */
   @media (max-width: 1000px) {
     .stairs {
-      display: flex;
-      flex-direction: column-reverse;
-      align-items: stretch;
-      gap: 12px;
+      grid-template-rows: 24px repeat(5, 40px);
+      row-gap: 4px;
+      margin-top: 28px;
     }
-    .stair {
-      margin-left: calc((4 - var(--i)) * 10px);
+    .stair-job {
+      grid-column: 1 / -1;
+      grid-row: calc(11 - var(--i));
+      padding: 16px 0;
+      border-top: 1px solid var(--rule);
+    }
+    .stair.now .stair-job {
+      margin-top: 22px;
+    }
+    .stair-who {
+      min-height: 0;
+    }
+    .stair .stair-tag {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 10px;
+      font-family: var(--font-display);
+      font-size: 1.25rem;
+      font-weight: 500;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+    }
+    .stair-tag span {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 400;
+      letter-spacing: 0;
+      color: var(--ink-muted);
+    }
+    .stair.now .stair-tag span {
+      color: var(--accent-site);
+    }
+  }
+  /* Phones: too narrow for words on the blocks; the list names them. */
+  @media (max-width: 620px) {
+    .stairs {
+      grid-template-rows: 20px repeat(5, 30px);
     }
     .stair-when {
-      border-left: 0;
+      padding-bottom: 5px;
     }
-    .stair-body {
-      padding-bottom: 24px;
-      border-left: 0;
+    .stair-when b {
+      font-size: 13px;
     }
-    .stair-body :global(.ph) {
-      margin-bottom: 14px;
+    .stair-when span {
+      display: none;
     }
-    .stair-body h3 + p,
-    .stair-body .stair-who {
-      min-height: 0;
+    .stair-bar::before,
+    .stair-bar h3 {
+      border-radius: 5px;
+    }
+    .stair-bar h3 {
+      padding: 0;
+      font-size: 0;
     }
   }
 
@@ -1473,7 +1509,7 @@ const earlier = [
   }
   @media (prefers-reduced-motion: reduce) {
     .vig *,
-    .stair-body::before {
+    .stair-bar::before {
       transition: none !important;
     }
   }
