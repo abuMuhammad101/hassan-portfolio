@@ -1,7 +1,8 @@
 ---
 /* The player under every preview: what you are looking at, one button that
    says what it does, and a segment for each chapter that fills as it plays.
-   Behaviour is in src/scripts/player.ts. */
+   While the end of the preview is below the fold, the bar floats at the bottom
+   of the screen and names the chapter itself. Behaviour is in src/scripts/player.ts. */
 import "../styles/player.css";
 interface Props {
   chapters: { title: string; note?: string; label?: string }[];
@@ -22,11 +23,15 @@ const { chapters, breaks = [] } = Astro.props;
       <span class="pl-ic" aria-hidden="true"><i></i><i></i><svg viewBox="0 0 16 16"><path d="M13 8a5 5 0 1 1-1.6-3.7M13 2.6v2.9h-2.9" /></svg></span>
       <span class="pl-word"><span data-pl-word>Play</span></span>
     </button>
+    <div class="pl-mid">
+    <span class="pl-now" data-pl-now aria-hidden="true">{chapters[0]?.title}</span>
     <div class="pl-segs">
       {chapters.map((c, i) => (
         <button type="button" class:list={["pl-seg", { on: i === 0, brk: breaks.includes(i) }]} data-pl-seg title={c.label ?? c.title} aria-label={`Chapter ${i + 1}: ${c.title}`}><i><b></b></i></button>
       ))}
     </div>
+    </div>
     <span class="pl-n" aria-hidden="true"><b data-pl-n>1</b>/{chapters.length}</span>
   </div>
 </div>
+<i class="pl-end" data-pl-end aria-hidden="true"></i>
