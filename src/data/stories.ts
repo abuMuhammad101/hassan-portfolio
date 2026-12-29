@@ -153,11 +153,11 @@ export const stories: Record<string, Story> = {
     reset: "[data-reset]",
     pad: false,
     chapters: [
-      { tab: "Pipeline", icon: "flow-arrow", title: "Five agents, one claim", note: "Intake to denials, laid out with counts. Anyone can see where work is piling up without asking a bot.", steps: [{ click: '[data-dot="1"]', settle: 3600 }] },
-      { tab: "Denial loop", icon: "arrows-clockwise", title: "A loop gets a person", note: "Denied three times for the same reason, the claim stops retrying, raises its hand, and says what was tried.", steps: [{ click: '[data-dot="2"]', settle: 3400 }] },
-      { tab: "Fix", icon: "lightbulb", title: "A fix, with its confidence", note: "The agent suggests a fix and shows how sure it is. The decision stays with a person.", steps: [{ click: '[data-dot="3"]', settle: 1800 }] },
-      { tab: "Approve", icon: "check-circle", title: "One approval, under your name", note: "Approve and the claim goes back in the pipeline, logged with your name and the time. It can be undone.", steps: [{ click: '[data-dot="3"]', settle: 300 }, { click: "[data-approve]", settle: 2400 }] },
-      { tab: "Take over", icon: "hand", title: "Or take it over", note: "Not convinced? Take the claim. The agents stop touching it until you hand it back.", steps: [{ click: '[data-dot="3"]', settle: 300 }, { click: "[data-take]", settle: 2000 }] },
+      { tab: "Pipeline", icon: "flow-arrow", title: "See the pile-up", note: "A count at every step shows where work is stuck, before anyone has to ask a bot.", steps: [{ run: '[data-dot="1"]', settle: 2900 }, { point: ".arow.last" }] },
+      { tab: "Denial loop", icon: "arrows-clockwise", title: "Know when to stop", note: "Three identical denials, and the agent raises its hand instead of trying a fourth time.", steps: [{ click: "[data-next]", settle: 2900 }] },
+      { tab: "Fix", icon: "lightbulb", title: "Show the doubt", note: "The agent is 64% sure and says so on screen. The decision stays with a person.", steps: [{ click: "[data-toasts] .ta", settle: 1600 }] },
+      { tab: "Approve", icon: "check-circle", title: "Put a name on it", note: "The approval records who and when, and one tap undoes it.", steps: [{ click: "[data-approve]", settle: 2400 }] },
+      { tab: "Take over", icon: "hand", title: "Always let people in", note: "Undo, then take the claim. The agents stay off it until it's handed back.", steps: [{ click: "[data-toasts] .ta", settle: 500 }, { click: "[data-take]", settle: 2000 }] },
     ],
   },
 

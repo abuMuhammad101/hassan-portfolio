@@ -64,6 +64,19 @@ Section labels (`selected work`, `experiences`, `services`, `stack`, `contact`) 
 
 The theme toggle's color transition (200ms) and the work scroller's native CSS scroll-snap, plus one deliberate addition: a slow, staggered slide-up-and-fade as content enters the viewport (`.reveal` / `.reveal.is-visible` in `global.css`, driven by one shared `IntersectionObserver` in `Base.astro`). Above-the-fold content (the intro, each case study's header) stays static — reveal only applies to what you actually scroll to. Kept gentle on purpose: 700ms, 20px of travel, per-item stagger on cards and timeline rows. Respects `prefers-reduced-motion`.
 
+
+### Case-study previews
+
+Every preview uses one player, `StoryPlayer.astro` with `src/scripts/player.ts`. Don't build another play button.
+
+- **The button says what it will do:** Play, Pause, Resume, Continue, Resume tour, Watch again. One segment per chapter fills as it plays.
+- **Pause holds the frame.** Everything timed inside a preview must be a Web Animation: CSS animations and transitions, or `later()` instead of `setTimeout`, or `glideTo()` for scrolling. Pausing sweeps `getAnimations()`, so a plain timer would keep running.
+- **It plays once and rests.** No endless loop beside text someone is reading. Off screen, it holds.
+- **Chapters last as long as their caption takes to read,** or as long as the motion needs.
+- **Touching a prototype hands it over.** Previews that are only pictures play and pause when tapped, and swipe on a phone.
+- **One motion idea each, taken from the product:** Clicker builds its screen from the code; HH Global turns catalogue pages; the pilgrim site travels its route; the therapy record joins a chain; the copilot has a voice line; the claims console follows one claim; isTyme hands the phone over; quick ordering walks one order down both lanes; the SEO site scrolls, stops and reads.
+- **Reduced motion:** nothing starts by itself, and chapters change without travel.
+
 ## Voice
 
 Direct, factual, first person, short sentences. States what was built and what it did — no adjectives doing the work that a specific detail could do instead.

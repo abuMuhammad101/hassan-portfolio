@@ -1,0 +1,262 @@
+/* The preview player (src/components/StoryPlayer.astro). */
+.pl {
+  --pl-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  gap: 16px;
+  margin: 24px auto 0;
+  max-width: 620px;
+}
+.pl-caps {
+  display: grid;
+  width: 100%;
+  text-align: center;
+}
+.pl-cap {
+  grid-area: 1 / 1;
+  display: grid;
+  gap: 4px;
+  align-content: start;
+  margin: 0;
+  color: var(--ink-secondary);
+  font-size: var(--text-sm);
+  line-height: 1.55;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  transition: opacity 0.18s, transform 0.18s, visibility 0s 0.18s;
+  text-wrap: balance;
+}
+.pl-cap.on {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 0.5s 0.14s, transform 0.6s 0.14s var(--pl-ease), visibility 0s;
+}
+.pl-cap b {
+  font-size: 1.0625rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink);
+}
+
+.pl-dock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: 100%;
+  box-sizing: border-box;
+  padding: 5px 16px 5px 5px;
+  border-radius: 999px;
+  background: var(--bg-raised);
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent),
+    0 14px 30px -18px rgb(0 0 0 / 0.4);
+}
+.pl-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  flex: none;
+  height: 44px;
+  padding: 0 17px 0 15px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--bg);
+  font: 500 14px/1 var(--font-sans);
+  cursor: pointer;
+  transition: transform 0.3s var(--pl-ease), background 0.2s;
+  -webkit-tap-highlight-color: transparent;
+}
+.pl-go:hover {
+  background: color-mix(in srgb, var(--ink) 88%, var(--bg));
+}
+.pl-go:active {
+  transform: scale(0.96);
+}
+.pl-go:focus-visible,
+.pl-seg:focus-visible {
+  outline: 2px solid var(--story-accent, var(--ink));
+  outline-offset: 2px;
+}
+.pl-word {
+  display: block;
+  width: var(--word, auto);
+  overflow: hidden;
+  white-space: nowrap;
+  line-height: 1.4;
+  transition: width 0.4s var(--pl-ease);
+}
+.pl-word span {
+  display: inline-block;
+}
+
+/* Two bars that turn into a triangle, and into a circling arrow at the end. */
+.pl-ic {
+  position: relative;
+  width: 12px;
+  height: 13px;
+}
+.pl-ic i {
+  position: absolute;
+  inset: 0;
+  background: currentColor;
+  transition: clip-path 0.35s var(--pl-ease), opacity 0.2s;
+}
+.pl-ic i:first-child {
+  clip-path: polygon(8% 0, 54% 25%, 54% 75%, 8% 100%);
+}
+.pl-ic i:nth-child(2) {
+  clip-path: polygon(50% 23%, 100% 50%, 100% 50%, 50% 77%);
+}
+[data-state="playing"] .pl-ic i:first-child {
+  clip-path: polygon(4% 0, 36% 0, 36% 100%, 4% 100%);
+}
+[data-state="playing"] .pl-ic i:nth-child(2) {
+  clip-path: polygon(64% 0, 96% 0, 96% 100%, 64% 100%);
+}
+.pl-ic svg {
+  position: absolute;
+  inset: -2px;
+  width: 16px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  opacity: 0;
+  transform: rotate(-120deg);
+  transition: opacity 0.25s, transform 0.6s var(--pl-ease);
+}
+[data-state="ended"] .pl-ic i {
+  opacity: 0;
+}
+[data-state="ended"] .pl-ic svg {
+  opacity: 1;
+  transform: none;
+}
+
+/* Thin to look at, easy to hit. */
+.pl-segs {
+  display: flex;
+  flex: 1;
+  min-width: 0;
+}
+.pl-seg {
+  flex: 0 1 30px;
+  min-width: 0;
+  width: 30px;
+  height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  transition: flex-basis 0.5s var(--pl-ease);
+  -webkit-tap-highlight-color: transparent;
+}
+.pl-seg.brk {
+  margin-left: 10px;
+}
+.pl-seg.on {
+  flex-basis: 54px;
+  flex-shrink: 0.6;
+}
+.pl-seg i {
+  display: block;
+  height: 4px;
+  border-radius: 4px;
+  overflow: hidden;
+  background: color-mix(in srgb, var(--ink) 14%, transparent);
+  transition: height 0.25s var(--pl-ease);
+}
+.pl-seg:hover i {
+  height: 8px;
+}
+.pl-seg b {
+  display: block;
+  height: 100%;
+  border-radius: 4px;
+  background: var(--ink);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.pl-seg.done b {
+  transform: none;
+}
+.pl-n {
+  flex: none;
+  min-width: 28px;
+  font-size: 12.5px;
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--ink-muted);
+}
+.pl-n b {
+  font-weight: 500;
+  color: var(--ink);
+}
+
+/* Click the picture to play or pause; a brief mark answers in place. */
+.pl-surface {
+  cursor: pointer;
+  touch-action: pan-y;
+}
+.pl-flash {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 45;
+  width: 72px;
+  height: 72px;
+  margin: -36px 0 0 -36px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgb(20 19 17 / 0.72);
+  opacity: 0;
+  pointer-events: none;
+}
+.pl-flash.go {
+  animation: pl-flash 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.pl-flash i {
+  width: 20px;
+  height: 22px;
+  background: #fff;
+  clip-path: polygon(12% 0, 100% 50%, 12% 100%);
+}
+.pl-flash[data-show="pause"] i {
+  clip-path: polygon(0 0, 34% 0, 34% 100%, 66% 100%, 66% 0, 100% 0, 100% 100%, 0 100%);
+  background: linear-gradient(90deg, #fff 34%, transparent 34% 66%, #fff 66%);
+}
+@keyframes pl-flash {
+  0% { opacity: 0; transform: scale(0.7); }
+  25%, 45% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: scale(1.15); }
+}
+
+/* Moving to a chapter further on: dip, set the scene, come back. */
+[data-cueing] [data-stage] > * {
+  opacity: 0;
+  transition: opacity 0.12s;
+}
+[data-stage] > * {
+  transition: opacity 0.35s;
+}
+
+@media (max-width: 420px) {
+  .pl-seg { padding: 0 1.5px; }
+  .pl-dock { gap: 6px; padding-right: 12px; }
+  .pl-go { padding: 0 14px 0 13px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .pl *,
+  .pl-flash.go {
+    transition-duration: 0.01s !important;
+    transition-delay: 0s !important;
+    animation: none;
+  }
+}

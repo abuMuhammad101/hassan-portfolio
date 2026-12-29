@@ -59,7 +59,7 @@ export const workIndex: WorkRow[] = [
     kind: "product",
     name: "Clicker",
     tags: ["ERP", "Own product"],
-    angle: "Define a model, get the app. My own ERP, where no screen is designed twice.",
+    angle: "A custom SaaS any business can shape with an industry pack and five questions. Designed and built solo.",
     page: "clicker",
   },
   {
@@ -77,7 +77,7 @@ export const workIndex: WorkRow[] = [
     kind: "product",
     name: "isTyme",
     tags: ["Marketplace", "Mobile"],
-    angle: "Hire someone nearby, or find work, in one app. Built so two strangers can trust each other.",
+    angle: "Two strangers, one job, real money. I cofounded the app that has to earn trust from both.",
     page: "istyme",
   },
   {

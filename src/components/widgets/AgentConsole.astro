@@ -42,6 +42,7 @@ const tries = [
                 </div>
               ))}
             </div>
+            <span class="claim"><i></i>CL-2041</span>
             <span class="pill"><Ico name="route" v="line" size={12} />Pipeline</span>
           </div>
 
@@ -63,7 +64,7 @@ const tries = [
           <!-- 3 · Suggested fix -->
           <div class="pg pg-3" aria-hidden="true">
             <div class="mini">
-              <p class="mh"><b>Suggested fix</b><span class="cf">Confidence 64%</span></p>
+              <p class="mh"><b>Suggested fix</b><span class="cf">Confidence <span data-conf>64</span>%</span></p>
               <p class="fixtx">Code the session as <b>97112</b>, which matches the balance work in the notes, and link it to the same diagnosis.</p>
               <span class="fbar"><i></i></span>
               <p class="fnote"><Ico name="information" v="line" size={13} />Shown, not hidden. You decide.</p>
@@ -115,12 +116,13 @@ const tries = [
 </div>
 
 <script>
+  import { later as after } from "../../scripts/player";
   document.querySelectorAll<HTMLElement>("[data-console]").forEach((root) => {
     const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
     const $$ = <T extends HTMLElement>(s: string) => Array.from(root.querySelectorAll<T>(s));
     const deck = $("[data-toasts]");
-    let timers: number[] = [];
-    const later = (fn: () => void, ms: number) => timers.push(window.setTimeout(fn, ms));
+    let timers: (() => void)[] = [];
+    const later = (fn: () => void, ms: number) => timers.push(after(root, ms, fn));
     const ICON: Record<string, string> = {
       ok: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>',
       err: '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 7v6M12 17h.01"/></svg>',
@@ -152,8 +154,13 @@ const tries = [
     const clearToasts = () => { deck.innerHTML = ""; };
 
     const go = (n: number, sub?: "fixed" | "mine") => {
-      timers.forEach(clearTimeout); timers = [];
+      timers.forEach((c) => c()); timers = [];
       clearToasts();
+      if (root.dataset.scene === String(n)) {
+        // Same scene again: let it build from the start.
+        root.dataset.scene = "0";
+        void root.offsetWidth;
+      }
       root.dataset.scene = String(n);
       if (sub) root.dataset.sub = sub;
       $$("[data-dot]").forEach((d) => {
@@ -161,6 +168,12 @@ const tries = [
         d.classList.toggle("on", k === n);
         d.classList.toggle("past", k < n);
       });
+      if (n === 3) {
+        // The number climbs with the bar and stops where the agent's certainty does.
+        const c = $("[data-conf]");
+        c.textContent = "0";
+        for (let k = 1; k <= 16; k++) later(() => (c.textContent = String(k * 4)), 400 + 900 * (1 - Math.sqrt(1 - (k / 16) ** 0.8)));
+      }
       if (n === 2) later(() => toast("err", "Denial loop on CL-2041", "Denied 3 times. Retries stopped.", { label: "Review", fn: () => go(3) }), 2700);
       if (n === 4 && root.dataset.sub === "fixed") {
         const t = toast("busy", "Resubmitting CL-2041", "Sending to Crescent Health…");
@@ -219,6 +232,22 @@ const tries = [
   @keyframes pop { to { opacity: 1; transform: none; } }
   @keyframes fadeUp { from { transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
+  /* One claim rides down the pipeline as each agent finishes, and gets stuck. */
+  .claim { position: absolute; left: 50%; top: calc(50% - 15px); display: inline-flex; align-items: center; gap: 5px; margin-left: 8px; margin-top: -86px; padding: 3px 9px; border-radius: 99px; background: #0d1715; color: #fff; font-size: 10px; font-weight: 500; white-space: nowrap; box-shadow: 0 8px 16px -8px rgb(0 0 0 / 0.6); opacity: 0; }
+  .claim i { width: 6px; height: 6px; border-radius: 50%; background: #7fcf5b; }
+  .ag[data-scene="1"] .claim { animation: ride 2.7s var(--ease) 0.3s both; }
+  .ag[data-scene="1"] .claim i { animation: amber 0.3s 2.9s forwards; }
+  @keyframes ride {
+    0% { opacity: 0; transform: translateY(0); }
+    8% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+    20%, 26% { transform: translateY(34px); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+    38%, 45% { transform: translateY(68px); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+    57%, 64% { transform: translateY(102px); animation-timing-function: cubic-bezier(0.6, 0, 0.2, 1); }
+    78% { transform: translateY(136px); }
+    85% { transform: translateY(128px); } 91% { transform: translateY(136px); } 95% { transform: translateY(132px); }
+    100% { opacity: 1; transform: translateY(136px); }
+  }
+
   /* 2 · loop attempts arrive one by one */
   .mh { margin: 0; display: flex; justify-content: space-between; align-items: baseline; font-size: 11.5px; } .mh span { color: var(--mute); font-size: 11px; }
   .try { display: grid; grid-template-columns: 16px 1fr; gap: 8px; font-size: 11px; line-height: 1.35; opacity: 0; transform: translateY(6px); }
@@ -226,6 +255,8 @@ const tries = [
   .x { width: 16px; height: 16px; border-radius: 50%; display: grid; place-items: center; background: #fbe9e6; color: var(--red); margin-top: 1px; }
   .halt { margin: 0; display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-radius: 9px; background: #fbe9e6; color: var(--red); font-size: 11px; font-weight: 500; opacity: 0; }
   .ag[data-scene="2"] .try { animation: fadeUp 0.45s var(--ease) calc(0.3s + var(--k) * 0.65s) forwards; }
+  .ag[data-scene="2"] .pg-2 .pill :global(svg) { animation: loop 1.95s cubic-bezier(0.5, 0, 0.5, 1) 0.3s; }
+  @keyframes loop { 33% { rotate: 360deg; } 66% { rotate: 720deg; } 100% { rotate: 1080deg; } }
   .ag[data-scene="2"] .halt { animation: fadeUp 0.45s var(--ease) 2.4s forwards; }
 
   /* 3 · the fix, with its confidence */

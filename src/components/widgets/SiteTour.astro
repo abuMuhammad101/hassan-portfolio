@@ -20,7 +20,7 @@ const screens = [
       <span class="bar" aria-hidden="true"><i></i><i></i><i></i></span>
       <span class="shots">
         {screens.map((s, i) => (
-          <img data-hh={s.key} class:list={[{ on: i === 0 }]} src={s.src} alt={`HH Global, ${s.title}`} width="1600" height="1000" loading={i === 0 ? "eager" : "lazy"} decoding="async" />
+          <span class:list={["page", { on: i === 0 }]} data-hh={s.key}><img src={s.src} alt={`HH Global, ${s.title}`} width="1600" height="1000" loading={i === 0 ? "eager" : "lazy"} decoding="async" /></span>
         ))}
       </span>
       {screens.map((s, i) => <figcaption class="sr-only" data-note={s.key} hidden={i !== 0}><b>{s.title}.</b> {s.note}</figcaption>)}
@@ -38,7 +38,15 @@ const screens = [
     chips.forEach((c) =>
       c.addEventListener("click", () => {
         chips.forEach((x) => x.setAttribute("aria-pressed", String(x === c)));
-        root.querySelectorAll<HTMLElement>("[data-hh]").forEach((s) => s.classList.toggle("on", s.dataset.hh === c.dataset.k));
+        // The page being left stays on top and turns; the next lies under it.
+        const from = root.querySelector<HTMLElement>("[data-hh].on");
+        const to = root.querySelector<HTMLElement>(`[data-hh="${c.dataset.k}"]`)!;
+        if (from !== to) {
+          root.querySelectorAll("[data-hh]").forEach((s) => s.classList.remove("on", "off"));
+          to.classList.add("on");
+          if (!c.closest("[data-cueing]")) from?.classList.add("off");
+          root.dataset.page = c.dataset.k;
+        }
         root.querySelectorAll<HTMLElement>("[data-note]").forEach((s) => (s.hidden = s.dataset.note !== c.dataset.k));
       }),
     );
@@ -48,7 +56,7 @@ const screens = [
 <style>
   .st {
     container-type: inline-size;
-    padding: 32px 28px 22px;
+    padding: 26px 28px 18px;
     background: #f5f5f3;
     /* This surface is always paper, so its text stays dark in both themes. */
     --ink: #1a1a18;
@@ -86,6 +94,8 @@ const screens = [
     grid-template-columns: minmax(0, 1fr) 190px;
     gap: 28px;
     align-items: center;
+    max-width: 1040px;
+    margin-inline: auto;
   }
   .desk {
     margin: 0;
@@ -116,20 +126,72 @@ const screens = [
     font-style: normal;
     color: #6b6860;
   }
-  /* Screens cross-fade in one box, so the frame never changes height. */
+  /* A trade catalogue, so its pages turn: the open one lifts at the outer
+     edge and swings over the spine, and the next settles as it is uncovered. */
   .shots {
     display: grid;
+    perspective: 2400px;
+    perspective-origin: 30% 50%;
+    background: #ebe8e1;
+    overflow: hidden;
   }
-  .shots img {
+  .page {
+    position: relative;
     grid-area: 1 / 1;
+    display: block;
+    overflow: hidden;
+    visibility: hidden;
+    transform-origin: 0 50%;
+    backface-visibility: hidden;
+  }
+  .page.on,
+  .page.off {
+    visibility: visible;
+  }
+  .page.off {
+    z-index: 2;
+    animation: turn 1.15s cubic-bezier(0.62, 0.02, 0.24, 1) both;
+  }
+  .page::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, rgb(40 28 10 / 0.42), rgb(40 28 10 / 0.05) 60%, rgb(255 255 255 / 0.25));
+    opacity: 0;
+  }
+  .page.off::after {
+    animation: shade 1.15s ease both;
+  }
+  .page.on img {
+    animation: settle 1.5s 0.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .page img {
     display: block;
     width: 100%;
     height: auto;
-    opacity: 0;
-    transition: opacity 0.4s;
   }
-  .shots img.on {
-    opacity: 1;
+  @keyframes turn {
+    0% { transform: none; }
+    100% { transform: rotateY(-96deg) skewY(-2deg); visibility: hidden; }
+  }
+  @keyframes shade {
+    0% { opacity: 0; }
+    100% { opacity: 1; }
+  }
+  @keyframes settle {
+    from { transform: scale(1.045) translateX(1.4%); filter: brightness(0.86); }
+  }
+  /* The phone answers each turn with a small nod, like the other hand. */
+  .phone {
+    transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .st[data-page="catalogue"] .phone,
+  .st[data-page="process"] .phone {
+    transform: translateY(-10px) rotate(0.8deg);
+  }
+  .st[data-page="about"] .phone,
+  .st[data-page="quote"] .phone {
+    transform: translateY(8px) rotate(-0.8deg);
   }
   .phone :global(.ps-scr img) {
     aspect-ratio: 375 / 720;
@@ -170,8 +232,16 @@ const screens = [
     }
   }
   @media (prefers-reduced-motion: reduce) {
-    .shots img {
-      transition: none;
+    .page.off {
+      visibility: hidden;
+    }
+    .page,
+    .page::after,
+    .page img {
+      animation: none !important;
+    }
+    .phone {
+      transform: none !important;
     }
   }
 </style>
