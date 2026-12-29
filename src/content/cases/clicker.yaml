@@ -46,7 +46,7 @@ evidence:
   - A rehearsal script drives both through a real browser from fresh data before a demo.
   - 458 backend tests pass, and every permission rule has one that proves it denies.
   - The same screens hold up in light, dark and on a phone.
-measuresIntro: Clicker has no users yet, so there is nothing to report. With a first pilot, these are the numbers I'd watch.
+measureNote: Clicker has no users yet, so there is nothing to report. With a first pilot, these are the numbers I'd watch.
 measures:
   - Minutes from sign-up to the first real record
   - How often a Command plan is confirmed, and how often cancelled

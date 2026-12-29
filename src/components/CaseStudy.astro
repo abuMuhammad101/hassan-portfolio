@@ -241,7 +241,7 @@ const time = (w: number) => {
         <section id="measure" class="split reveal">
           <h2 class="sh"><span>{num("measure")}</span><em>{label("measure")}</em></h2>
           <div>
-            <p>{data.measuresIntro ?? "These results weren't tracked on this project. With access, these are the numbers I'd watch."}</p>
+            <p>{data.measureNote ?? "These results weren't tracked on this project. With access, these are the numbers I'd watch."}</p>
             <ul class="measures">
               {data.measures.map((m: string) => <li>{m}</li>)}
             </ul>
