@@ -1,193 +1,147 @@
 ---
-/* Clicker on a quiet canvas: the real app in a window, and the few lines of
-   model code that drew each screen typed into an editor beside it. The
-   window's tabs are the chapters. Screens are captured from the running
-   product with its demo seed. */
+/* Clicker, and how its screens get made. An editor types the few real lines
+   that decide a screen, the screen builds itself from them, and then the
+   line and the part of the screen it made light up together.
+   Excerpts are from the Clicker repository (shortened with "..." where a
+   call is long); screens are captured from the running build, demo data. */
 import Icon from "../Icon.astro";
 import PaintStage from "../PaintStage.astro";
+import StoryPlayer from "../StoryPlayer.astro";
 import "../../styles/story.css";
 
-type Ch = { tab: string; icon: string; title: string; note: string; path: string[]; code: string[]; shot: string; dark?: boolean };
+type Box = [x: number, y: number, w: number, h: number];
+type Ch = {
+  tab: string; icon: string; title: string; note: string; shot: string; dark?: boolean;
+  path: string[]; code: string[];
+  /** Lines (from 0) that made the marked part of the screen. */
+  key: number[];
+  /** That part, in percent of the desktop and of the phone capture. */
+  spot: Box; spotM: Box;
+  /** Where the camera leans in: scale, and the point it leans towards. */
+  cam: [s: number, x: number, y: number];
+};
 
 const chapters: Ch[] = [
   {
-    tab: "Aging",
-    icon: "hourglass-medium",
-    title: "The schema draws the list",
-    note: "A few lines declare the Aging view. Nobody drew this screen.",
+    tab: "Setup", icon: "chat-circle", title: "It asks, then it builds itself", note: "Name the work your way and the whole product uses that word.", shot: "setup",
+    path: ["foundation", "packs.py", "PACKS"],
+    code: ["'jobs': {", "    'label': 'Jobs and projects',", "    'nouns': [['job', 'jobs'],", "              ['project', 'projects'],", "              ['work order', 'work orders'],", "              ['case', 'cases']],"],
+    key: [2, 3, 4, 5], spot: [33, 73.6, 34, 7.2], spotM: [7, 78.6, 85, 7.4], cam: [1.22, 50, 92],
+  },
+  {
+    tab: "Home", icon: "list-checks", title: "Open it and know what to do", note: "Every step waiting for you, and nothing you aren't allowed to do.", shot: "home",
+    path: ["userstate", "waiting.py", "waiting_for"],
+    code: ["for name in workflow.granted(user, model):", "    spec = decl['transitions'][name]", "    # Only a step forward is \"waiting\"", "    if spec['to'] not in path:", "        continue", "    rows = queryset.filter(...)"],
+    key: [0], spot: [18.2, 25.2, 80.4, 13.6], spotM: [3, 32.6, 94, 17.6], cam: [1.14, 100, 12],
+  },
+  {
+    tab: "Board", icon: "kanban", title: "See where the money is stuck", note: "Each stage totals its rupees. Red means a container is costing money today.", shot: "board",
+    path: ["clearance", "models.py", "Job.Schema"],
+    code: ["'key': 'by_stage',", "'label': 'Jobs by stage',", "'group_by': 'state',", "'layout': 'board',", "'collapsed': ['booked', 'documents_in',", "              'gd_filed', 'gate_out'],"],
+    key: [2, 3], spot: [28.6, 32.6, 65.4, 5], spotM: [3, 74, 83, 7], cam: [1.2, 90, 20],
+  },
+  {
+    tab: "Job", icon: "package", title: "One record, one next step", note: "What it is worth, where it stands and the single button that moves it.", shot: "job",
+    path: ["clearance", "models.py", "workflow"],
+    code: ["'gate_out': {", "    'label': 'Gate out',", "    'from': ['released'],", "    'to': 'gate_out',", "    'run': 'drafts_the_invoice',", "    'needs': 'needs_something_to_bill',"],
+    key: [1, 2], spot: [92, 9.4, 6.4, 5.4], spotM: [23.6, 28.2, 21.6, 6.6], cam: [1.4, 98, 4],
+  },
+  {
+    tab: "Command", icon: "terminal-window", title: "Nothing changes unseen", note: "Say what you need, read exactly what will happen, then confirm.", shot: "command",
+    path: ["command", "plans.py", "confirm"],
+    code: ["try:", "    _run(..., commit=True,", "         expected=plan.fingerprint)", "except Stopped as stopped:", "    if stopped.reason == 'changed':", "        return False"],
+    key: [1, 2], spot: [35.8, 75.8, 6.2, 5], spotM: [2.6, 13.4, 94, 7.8], cam: [1.26, 50, 88],
+  },
+  {
+    tab: "Aging", icon: "hourglass-medium", title: "Swap the pack, keep the product", note: "The recurring billing pack sorts unpaid bills by age. Nobody drew this list.", shot: "aging", dark: true,
     path: ["billing", "models.py", "Bill.Schema"],
-    code: [
-      "views = [{",
-      "    'key': 'aging',",
-      "    'filters': ['state:in:posted',",
-      "                'balance:gte:0.01'],",
-      "    'group_by': 'days_overdue',",
-      "    'ordering': '-balance',",
-      "}]",
-    ],
-    shot: "w-aging",
+    code: ["'key': 'aging',", "'filters': ['state:in:posted',", "            'balance:gte:0.01'],", "'group_by': 'days_overdue',", "'collapsed': ['0', '1', '2', '3', '4'],", "'ordering': '-balance',"],
+    key: [3], spot: [18.4, 36.8, 62.4, 22.4], spotM: [3, 80.4, 94, 18.6], cam: [1.14, 100, 24],
   },
   {
-    tab: "Bill",
-    icon: "receipt",
-    title: "Peek, don't navigate",
-    note: "A row opens beside the list. The same form renderer, unaware it's in a drawer.",
-    path: ["records", "open.ts"],
-    code: [
-      "openRecord('billing.bill', id, {",
-      "  surface: 'peek',",
-      "})",
-      "",
-      "// a new container is one registration",
-      "registerSurface('peek', PeekDrawer)",
-    ],
-    shot: "w-bill-peek",
-  },
-  {
-    tab: "Recovery",
-    icon: "hand-coins",
-    title: "Workflow, declared",
-    note: "The recovery path and the money owed are declarations too.",
-    path: ["water", "models.py", "RecoveryCase.Schema"],
-    code: [
-      "workflow = {",
-      "    'field': 'state',",
-      "    'path': ['open', 'notice_1',",
-      "             'notice_2', 'legal',",
-      "             'instalment', 'settled'],",
-      "}",
-    ],
-    shot: "w-recovery",
-  },
-  {
-    tab: "Jobs",
-    icon: "boat",
-    title: "Another business, same engine",
-    note: "A port clearing agency on the same renderers, with no frontend changes.",
-    path: ["clearance", "models.py", "Job.Schema"],
-    code: [
-      "views = [{",
-      "    'key': 'by_stage',",
-      "    'group_by': 'state',",
-      "    # money and risk stay open",
-      "    'collapsed': ['booked', 'gate_out'],",
-      "}]",
-    ],
-    shot: "c-stages",
-  },
-  {
-    tab: "At risk",
-    icon: "warning",
-    title: "Risk rises to the top",
-    note: "Containers costing money by the day, ordered by the next deadline.",
-    path: ["clearance", "models.py", "Job.Schema"],
-    code: [
-      "{",
-      "    'key': 'at_risk',",
-      "    'filters': ['demurrage_status:in:",
-      "                 soon,urgent,accruing'],",
-      "    'ordering': 'demurrage_next_deadline',",
-      "}",
-    ],
-    shot: "c-risk",
-  },
-  {
-    tab: "Job",
-    icon: "package",
-    title: "Light and dark, one file",
-    note: "Every colour is a token, so dark mode costs nothing per screen.",
-    path: ["tokens.css"],
-    code: [
-      ":root {",
-      "  --accent: #4a3fcf;",
-      "}",
-      ":root[data-theme='dark'] {",
-      "  --accent: #8991ff;",
-      "}",
-    ],
-    shot: "c-job",
-    dark: true,
+    tab: "Phone", icon: "device-mobile", title: "It fits in a pocket", note: "The same product, for the person standing at the port.", shot: "phone",
+    path: ["shell", "shell.css"],
+    code: ["@media (max-width: 720px) {", "  .breadcrumbs__item:not(", "      :nth-last-child(-n + 2)) {", "    display: none;", "  }", "}"],
+    key: [1, 2, 3], spot: [71.6, 7, 15.4, 4], spotM: [5, 1.6, 54, 5.4], cam: [1.3, 78, 2],
   },
 ];
 
 const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 const hl = (line: string) => {
-  if (!line.trim()) return "&nbsp;";
-  const m = line.match(/^(\s*)(#|\/\/)(.*)$/);
-  if (m) return `${m[1]}<span class="c">${esc(m[2] + m[3])}</span>`;
-  return esc(line).replace(
-    /('[^']*')|(#[0-9a-fA-F]{6})|(--[a-z-]+)|\b(openRecord|registerSurface)\b/g,
-    (t, s, n, v) => `<span class="${s ? "s" : n ? "n" : v ? "v" : "f"}">${t}</span>`,
-  );
+  const m = line.match(/^(\s*)(# .*)$/);
+  if (m) return `${m[1]}<span class="c">${esc(m[2])}</span>`;
+  return esc(line).replace(/('[^']*')|\b(for|in|if|not|continue|try|except|as|return|True|False)\b(?![^<]*>)|(@media|\.breadcrumbs__item|:not|:nth-last-child)|\b([a-z_]+)(?=\()/g, (t, s, k, v, f) => `<span class="${s ? "s" : k ? "k" : v ? "v" : f ? "f" : ""}">${t}</span>`);
 };
+const css = (c: Ch) =>
+  [...c.spot.map((v, k) => `--${"xywh"[k]}:${v}%`), ...c.spotM.map((v, k) => `--m${"xywh"[k]}:${v}%`), `--cs:${c.cam[0]}`, `--cx:${c.cam[1]}%`, `--cy:${c.cam[2]}%`].join(";");
 ---
 
 <div class="ck" data-ck data-mode="light" data-playing="false">
   <PaintStage tone="iris" pad="clamp(14px, 4vw, 48px)">
-  <div class="canvas">
-
-    <div class="s-win app">
-      <div class="s-bar">
-        <span class="s-lights" aria-hidden="true"><i></i><i></i><i></i></span>
-        <ol class="s-tabs" aria-label="Chapters">
+    <div class="canvas" data-canvas>
+      <div class="s-win app">
+        <div class="s-bar">
+          <span class="s-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <ol class="s-tabs" aria-label="Chapters">
+            {chapters.map((c, i) => (
+              <li data-ch class:list={[{ on: i === 0 }]}>
+                <button type="button" title={c.title}><Icon name={c.icon} weight="duotone" size={16} /><span class="lbl">{c.tab}</span></button>
+              </li>
+            ))}
+          </ol>
+          <button type="button" class="mode s-tool" data-mode-btn aria-pressed="false" aria-label="Dark mode">
+            <span class="i-moon"><Icon name="moon" size={14} /></span><span class="i-sun"><Icon name="sun" size={14} /></span>
+          </button>
+        </div>
+        <div class="screen">
           {chapters.map((c, i) => (
-            <li data-ch class:list={[{ on: i === 0 }]}>
-              <button type="button" title={c.title}><Icon name={c.icon} weight="duotone" size={16} /><span class="lbl">{c.tab}</span><span class="fill"></span></button>
-            </li>
+            <figure class:list={["shot", { on: i === 0, auto: c.dark }]} data-shot={i} style={css(c)}>
+              <div class="cam">
+                <picture class="lt">
+                  <source media="(max-width: 720px)" srcset={`/media/clicker/${c.shot}-light-phone.webp`} width="780" height="1280" />
+                  <img src={`/media/clicker/${c.shot}-light.webp`} alt={`Clicker, ${c.title}`} width="1600" height="1000" loading={i < 2 ? "eager" : "lazy"} decoding="async" />
+                </picture>
+                <picture class="dk">
+                  <source media="(max-width: 720px)" srcset={`/media/clicker/${c.shot}-dark-phone.webp`} width="780" height="1280" />
+                  <img src={`/media/clicker/${c.shot}-dark.webp`} alt="" width="1600" height="1000" loading="lazy" decoding="async" />
+                </picture>
+                <span class="spot" aria-hidden="true"></span>
+              </div>
+            </figure>
           ))}
-        </ol>
-        <button type="button" class="mode s-tool" data-mode aria-pressed="false" aria-label="Dark mode">
-          <span class="i-moon"><Icon name="moon" size={14} /></span><span class="i-sun"><Icon name="sun" size={14} /></span>
-        </button>
+          <span class="sweep" aria-hidden="true"></span>
+        </div>
       </div>
-      <div class="screen">
-        {chapters.map((c, i) => (
-          <figure class:list={["shot", { on: i === 0, auto: c.dark }]} data-shot={i}>
-            <img class="lt" src={`/media/clicker/${c.shot}-light.webp`} alt={`Clicker, ${c.title}`} width="1600" height="1000" loading={i < 2 ? "eager" : "lazy"} decoding="async" />
-            <img class="dk" src={`/media/clicker/${c.shot}-dark.webp`} alt="" width="1600" height="1000" loading="lazy" decoding="async" />
-          </figure>
-        ))}
-      </div>
-    </div>
 
-    <div class="s-win code" role="group" aria-label="The code behind the screen">
-      <div class="code-bar">
-        <span class="s-lights" aria-hidden="true"><i></i><i></i><i></i></span>
-      </div>
-      <div class="crumbs">
-        {chapters.map((c, i) => (
-          <p class:list={["path", { on: i === 0 }]} data-shot={i}>{c.path.map((p, k) => <>{k > 0 && <span class="sep">›</span>}<span>{p}</span></>)}</p>
-        ))}
-      </div>
-      <div class="body">
-        {chapters.map((c, i) => (
-          <pre class:list={["src", { on: i === 0 }]} data-shot={i}><code>{c.code.map((l, li) => (
-            <span class="ln" style={`--l:${li}`}><em>{li + 1}</em><span set:html={hl(l)} /></span>
-          ))}</code></pre>
-        ))}
+      <div class="s-win code" role="group" aria-label="The code behind the screen">
+        <div class="code-bar">
+          <span class="s-lights" aria-hidden="true"><i></i><i></i><i></i></span>
+          <div class="crumbs">
+            {chapters.map((c, i) => (
+              <p class:list={["path", { on: i === 0 }]} data-shot={i}>{c.path.map((p, k) => <>{k > 0 && <span class="sep">›</span>}<span>{p}</span></>)}</p>
+            ))}
+          </div>
+        </div>
+        <div class="body">
+          {chapters.map((c, i) => (
+            <pre class:list={["src", { on: i === 0 }]} data-shot={i}><code>{c.code.map((l, li) => (
+              <span class:list={["ln", { key: c.key.includes(li) }]} style={`--l:${li};--n:${l.trimStart().length}`}><em>{li + 1}</em><span class="tx" set:html={hl(l)} /></span>
+            ))}</code></pre>
+          ))}
+        </div>
       </div>
     </div>
-  </div>
   </PaintStage>
 
-  <div class="s-foot">
-    <button type="button" class="s-play" data-play aria-label="Play the story">
-      <span class="knob">
-        <svg viewBox="0 0 42 42" aria-hidden="true"><circle class="track" cx="21" cy="21" r="19" /><circle class="prog" cx="21" cy="21" r="19" pathLength="100" /></svg>
-        <span class="icon" aria-hidden="true"><i></i><i></i></span>
-      </span>
-    </button>
-    <div class="s-caps" aria-live="polite">
-      {chapters.map((c, i) => <p class:list={["s-cap", { on: i === 0 }]} data-shot={i}><b>{c.title}.</b> {c.note}</p>)}
-    </div>
-  </div>
+  <StoryPlayer chapters={chapters.map((c) => ({ title: c.title, note: c.note, label: c.tab }))} />
 </div>
 
 <script>
   import { initStory } from "../../scripts/story";
   document.querySelectorAll<HTMLElement>("[data-ck]").forEach((root) => {
-    initStory(root, { dur: 6000 });
-    const mode = root.querySelector<HTMLButtonElement>("[data-mode]")!;
+    const canvas = root.querySelector<HTMLElement>("[data-canvas]")!;
+    initStory(root, { least: 7600, watch: canvas, tapToPause: canvas });
+    const mode = root.querySelector<HTMLButtonElement>("[data-mode-btn]")!;
     mode.addEventListener("click", () => {
       const dark = root.dataset.mode !== "dark";
       root.dataset.mode = dark ? "dark" : "light";
@@ -201,28 +155,16 @@ const hl = (line: string) => {
     container-type: inline-size;
     --story-accent: #4a3fcf;
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --paper: #f6f5f0;
-    --line: #e6e4dc;
+    --glide: cubic-bezier(0.6, 0, 0.15, 1);
+    /* The beats of a chapter: type, build, lean in. */
+    --t-build: 1.35s;
+    --t-lean: 2.7s;
   }
-
+  /* Narrower than the page, so the screen and its player fit one laptop view. */
   .canvas {
     position: relative;
-  }
-  @media (max-width: 720px) {
-    .ck :global(.paint-stage) {
-      margin-inline: calc(var(--space-3) * -1);
-      border-radius: 0;
-    }
-  }
-  .code-bar {
-    display: flex;
-    align-items: center;
-    height: 28px;
-    padding: 0 12px;
-  }
-  .code-bar .s-lights i {
-    width: 9px;
-    height: 9px;
+    max-width: 1010px;
+    margin-inline: auto;
   }
   .mode {
     flex: none;
@@ -249,26 +191,36 @@ const hl = (line: string) => {
     display: none;
   }
 
+  /* ---------- The app ---------- */
   .screen {
     position: relative;
     aspect-ratio: 16 / 10;
-    background: #f8f8fb;
+    background: radial-gradient(#d9d6ea 1px, transparent 1px) 0 0 / 16px 16px, #f8f8fb;
     overflow: hidden;
-  }
-  .ck[data-mode="dark"] .screen {
-    background: #111015;
   }
   .shot {
     position: absolute;
     inset: 0;
     margin: 0;
-    opacity: 0;
-    transition: opacity 0.45s var(--ease);
+    visibility: hidden;
+    overflow: hidden;
+  }
+  /* The screen just left waits underneath while the next one builds over it. */
+  .shot.was {
+    visibility: visible;
+    z-index: 1;
   }
   .shot.on {
-    opacity: 1;
+    visibility: visible;
+    z-index: 2;
   }
-  .shot img {
+  .cam {
+    position: absolute;
+    inset: 0;
+    transform-origin: var(--cx) var(--cy);
+  }
+  .cam picture,
+  .cam img {
     position: absolute;
     inset: 0;
     width: 100%;
@@ -283,36 +235,104 @@ const hl = (line: string) => {
   .ck[data-mode="dark"] .shot .dk {
     opacity: 1;
   }
-  /* The tokens chapter turns the lights off by itself. */
-  .ck.tick .shot.auto.on .dk {
-    animation: lights-out 1.2s 1.8s var(--ease) forwards;
+  .spot {
+    position: absolute;
+    left: var(--x);
+    top: var(--y);
+    width: var(--w);
+    height: var(--h);
+    border-radius: 9px;
+    box-shadow: 0 0 0 2px var(--story-accent), 0 0 0 7px rgb(74 63 207 / 0.16);
+    opacity: 0;
   }
-  @keyframes lights-out {
-    to {
-      opacity: 1;
+  .sweep {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    z-index: 3;
+    height: 100%;
+    border-bottom: 2px solid #8b80ff;
+    background: linear-gradient(0deg, rgb(110 98 240 / 0.2), transparent 90px);
+    transform: translateY(-101%);
+    pointer-events: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .ck.tick .shot.on {
+      animation: build 1.05s var(--t-build) var(--glide) both;
+    }
+    .ck.tick .sweep {
+      animation: sweep 1.05s var(--t-build) var(--glide);
+    }
+    .ck.tick .shot.on .cam {
+      animation: lean 1.5s var(--t-lean) var(--glide) both;
+    }
+    .shot.was .cam {
+      transform: scale(var(--cs));
+    }
+    .ck.tick .shot.on .spot {
+      animation: spot 0.7s calc(var(--t-lean) + 0.85s) var(--ease) both;
+    }
+    .ck.tick .shot.auto.on .dk {
+      animation: lights-out 0.01s both;
     }
   }
+  @keyframes build {
+    from { clip-path: inset(0 0 100% 0); }
+    to { clip-path: inset(0); }
+  }
+  @keyframes sweep {
+    from { transform: translateY(-101%); }
+    92% { opacity: 1; }
+    to { transform: none; opacity: 0; }
+  }
+  @keyframes lean {
+    from { transform: none; }
+    to { transform: scale(var(--cs)); }
+  }
+  @keyframes spot {
+    from { opacity: 0; transform: scale(1.12); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes lights-out {
+    to { opacity: 1; }
+  }
 
-  /* The editor: light and small, floating over the app's corner. */
+  /* ---------- The editor ---------- */
   .code {
     position: relative;
-    z-index: 2;
-    width: min(92%, 360px);
-    margin: -22px auto 0 10px;
+    z-index: 4;
+    width: min(94%, 380px);
+    margin: -30px auto 0 10px;
+    box-shadow: 0 30px 60px -24px rgb(28 20 80 / 0.55), 0 0 0 1px rgb(28 20 80 / 0.07);
+  }
+  .code-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    height: 36px;
+    padding: 0 14px;
+    border-bottom: 1px solid #efede8;
+  }
+  .code-bar .s-lights {
+    gap: 6px;
+  }
+  .code-bar .s-lights i {
+    width: 9px;
+    height: 9px;
   }
   .crumbs {
     display: grid;
-    padding: 0 14px 8px;
-    border-bottom: 1px solid #efede8;
+    min-width: 0;
   }
   .path {
     grid-area: 1 / 1;
     display: flex;
-    flex-wrap: wrap;
     gap: 5px;
     margin: 0;
     font-family: var(--font-mono);
     font-size: 11.5px;
+    white-space: nowrap;
     color: #6f6c64;
     opacity: 0;
     transition: opacity 0.3s;
@@ -325,89 +345,133 @@ const hl = (line: string) => {
   }
   .body {
     display: grid;
-    padding: 10px 0 14px;
+    padding: 9px 0 12px;
   }
   .src {
     grid-area: 1 / 1;
+    min-width: 0;
     margin: 0;
     font-family: var(--font-mono);
     font-size: 11.5px;
-    line-height: 1.75;
+    line-height: 1.8;
     color: #2b2a26;
     visibility: hidden;
-    overflow-x: auto;
-    scrollbar-width: none;
+    overflow: hidden;
   }
   .src.on {
     visibility: visible;
   }
   .src code {
     display: grid;
-    min-width: max-content;
+    font: inherit;
   }
   .ln {
+    position: relative;
     display: block;
-    padding: 0 16px 0 8px;
+    padding: 0 12px 0 6px;
     white-space: pre;
   }
   .ln em {
     display: inline-block;
-    width: 22px;
+    width: 20px;
     margin-right: 12px;
     font-style: normal;
     text-align: right;
     color: #b3b0a7;
   }
-  /* Typed in, line by line, each time a chapter opens. */
-  .src.on .ln {
-    animation: type 0.4s steps(16, end) both;
-    animation-delay: calc(0.25s + var(--l) * 0.17s);
+  .tx {
+    position: relative;
+  }
+  .ln.key::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: rgb(74 63 207 / 0.1);
+    box-shadow: inset 2.5px 0 0 var(--story-accent);
+    transform-origin: left;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    /* Typed a character at a time, each line as long as it takes. */
+    .ck.tick .src.on .tx {
+      display: inline-block;
+      vertical-align: bottom;
+      animation: type calc(var(--n) * 9ms) steps(var(--n), end) both;
+      animation-delay: calc(0.2s + var(--l) * 0.21s);
+    }
+    .ck.tick .src.on .ln em {
+      animation: num 0.2s both;
+      animation-delay: calc(0.15s + var(--l) * 0.21s);
+    }
+    .ck.tick .src.on .ln.key::before {
+      animation: keyline 0.55s calc(var(--t-lean) + 0.45s) var(--ease) both;
+    }
   }
   @keyframes type {
-    from {
-      clip-path: inset(0 100% 0 0);
-    }
-    to {
-      clip-path: inset(0 0 0 0);
-    }
+    from { clip-path: inset(0 100% 0 0); }
+    to { clip-path: inset(0 -2px 0 0); }
   }
-  .src :global(.c) {
-    color: #9a978e;
-    font-style: italic;
+  @keyframes num {
+    from { opacity: 0; }
   }
-  .src :global(.s) {
-    color: #b0373e;
+  @keyframes keyline {
+    from { opacity: 0; transform: scaleX(0.3); }
   }
-  .src :global(.n) {
-    color: #a35a00;
-  }
-  .src :global(.v) {
-    color: #2563c4;
-  }
-  .src :global(.f) {
-    color: #7a3fb0;
-  }
+  .src :global(.c) { color: #837f75; font-style: italic; }
+  .src :global(.s) { color: #a8323a; }
+  .src :global(.k) { color: #2563c4; }
+  .src :global(.v) { color: #2563c4; }
+  .src :global(.f) { color: #7a3fb0; }
 
   /* Wide: the app sits right, the editor overlaps its lower-left corner. */
   @container (min-width: 720px) {
     .app {
-      width: 84%;
+      width: 86%;
       margin-left: auto;
     }
     .code {
       position: absolute;
-      left: 40px;
+      left: 0;
       bottom: 34px;
-      width: 44%;
-      max-width: 390px;
+      width: 42%;
+      max-width: 372px;
       margin: 0;
     }
   }
-
+  @media (max-width: 720px) {
+    /* Phones get the phone screens, not a shrunken desktop. */
+    .screen {
+      aspect-ratio: 390 / 640;
+    }
+    .cam {
+      transform-origin: 50% var(--my);
+    }
+    .shot {
+      --cs: 1.05 !important;
+    }
+    .spot {
+      left: var(--mx);
+      top: var(--my);
+      width: var(--mw);
+      height: var(--mh);
+    }
+    .src {
+      font-size: 10.5px;
+    }
+    .ln em {
+      width: 14px;
+      margin-right: 9px;
+    }
+    .ck :global(.paint-stage) {
+      margin-inline: calc(var(--space-3) * -1);
+      border-radius: 0;
+    }
+  }
   @media (prefers-reduced-motion: reduce) {
-    .src.on .ln,
-    .ck.tick .shot.auto.on .dk {
-      animation: none;
+    .shot.on .spot {
+      opacity: 1;
+    }
+    .shot.auto.on .dk {
+      opacity: 1;
     }
   }
 </style>

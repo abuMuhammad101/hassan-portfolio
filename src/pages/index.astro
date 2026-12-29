@@ -16,11 +16,11 @@ const featured = workIndex.filter((w) => w.page || w.href || w.kind === "website
 const realCount = 4; // Clicker, isTyme, HH Global and Uzair's site are shown as themselves.
 const rest = workIndex.filter((w) => !featured.includes(w));
 const ways = [
-  { icon: "user", title: "Start with the person", body: "And the rules they live under, before any screen." },
-  { icon: "list-checks", title: "Map what nobody asked for", body: "Empty, error, partial failure and the edge cases." },
+  { icon: "user-focus", title: "Start with the person", body: "And the rules they live under, before any screen." },
+  { icon: "map-trifold", title: "Map what nobody asked for", body: "Empty, error, partial failure and the edge cases." },
   { icon: "cursor-click", title: "Make it clickable early", body: "People react to a thing, not to a description of one." },
-  { icon: "rocket-launch", title: "Ship in small steps", body: "Reversible changes, and a seat in the architecture conversation." },
-  { icon: "chart-line", title: "Name the numbers", body: "What I'd watch once it's live, and what would prove me wrong." },
+  { icon: "steps", title: "Ship in small steps", body: "Reversible changes, and a seat in the architecture conversation." },
+  { icon: "chart-line-up", title: "Name the numbers", body: "What I'd watch once it's live, and what would prove me wrong." },
 ];
 // Tenure on one axis, month precision. A role ends where its end month
 // begins, so back-to-back roles (e.g. Feb 2022) meet without overlapping.
@@ -246,7 +246,7 @@ const earlier = [
       <ol class="flow" data-live>
         {ways.map((w, i) => (
           <li data-live-item style={`--k:${i}`}>
-            <span class="flow-n">{String(i + 1).padStart(2, "0")}</span>
+            <span class="flow-ico"><Icon name={w.icon} weight="duotone" size={24} /></span>
             <b>{w.title}</b>
             <span>{w.body}</span>
           </li>
@@ -1189,10 +1189,15 @@ const earlier = [
   .flow li:last-child {
     padding-right: var(--rail);
   }
-  .flow-n {
-    font-family: var(--font-mono);
-    font-size: 12px;
-    color: var(--ink-muted);
+  .flow-ico {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    margin-bottom: 8px;
+    border: 1px solid var(--rule);
+    border-radius: 12px;
+    color: var(--accent-site);
   }
   .flow b {
     font-family: var(--font-display);

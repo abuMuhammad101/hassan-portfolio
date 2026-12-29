@@ -9,6 +9,7 @@
 import Icon from "../Icon.astro";
 import Ico from "../Ico.astro";
 import PaintStage from "../PaintStage.astro";
+import StoryPlayer from "../StoryPlayer.astro";
 import "../../styles/story.css";
 import "@fontsource/sora/latin-600.css";
 import "@fontsource/sora/latin-700.css";
@@ -61,7 +62,7 @@ const shifts = [
 ---
 
 <div class="it" data-it data-side="hire" data-playing="false">
-  <PaintStage tone="sage" pad="clamp(16px, 4vw, 44px)">
+  <PaintStage tone="sage" pad="clamp(16px, 3vw, 28px)">
     <div class="stagebox">
       <div class="bar">
         <div class="seg" role="group" aria-label="Whose story">
@@ -214,20 +215,10 @@ const shifts = [
             </div>
           </div>
 
-          <div class="s-foot">
-            <button type="button" class="s-play" data-play aria-label="Play the story">
-              <span class="knob">
-                <svg viewBox="0 0 42 42" aria-hidden="true"><circle class="track" cx="21" cy="21" r="19" /><circle class="prog" cx="21" cy="21" r="19" pathLength="100" /></svg>
-                <span class="icon" aria-hidden="true"><i></i><i></i></span>
-              </span>
-            </button>
-            <div class="s-caps" aria-live="polite">
-              {s.chs.map((c, ci) => <p class:list={["s-cap", { on: ci === 0 }]} data-shot={ci}><b>{c.title}.</b> {c.note}</p>)}
-            </div>
-          </div>
         </div>
       ))}
 
+      <span class="pass" aria-hidden="true"><Ico name="scissors" size={16} />Hem 4 trousers</span>
       <span class="s-ghost" data-ghost aria-hidden="true">
         <svg viewBox="0 0 18 20"><path d="M2 1.6 15.4 8.5 9.6 10.2 6.9 16.2Z" /></svg>
         <b><i>H</i>Hassan</b>
@@ -235,6 +226,8 @@ const shifts = [
       </span>
     </div>
   </PaintStage>
+
+  <StoryPlayer chapters={[...hire, ...work]} breaks={[hire.length]} />
 </div>
 
 <script>
@@ -309,19 +302,16 @@ const shifts = [
       refits.forEach((f) => f());
     };
     const story = initStory(root, {
-      dur: 6200,
-      onEnd: () => {
-        setSide(root.dataset.side === "hire" ? "work" : "hire");
-        story.show(0);
-        return true;
+      least: 6200,
+      watch: root.querySelector<HTMLElement>(".stagebox")!,
+      onPart: (p) => {
+        setSide(p ? "work" : "hire");
+        // The job changes hands: the phone turns over to the other person.
+        root.dataset.pass = p ? "out" : "back";
       },
     });
     root.querySelectorAll<HTMLButtonElement>("[data-side-btn]").forEach((b) =>
-      b.addEventListener("click", () => {
-        if (b.dataset.sideBtn === root.dataset.side) return;
-        setSide(b.dataset.sideBtn!);
-        story.show(0);
-      }),
+      b.addEventListener("click", () => b.dataset.sideBtn !== root.dataset.side && story.player.goto(story.first(b.dataset.sideBtn === "work" ? 1 : 0))),
     );
   });
 </script>
@@ -372,6 +362,44 @@ const shifts = [
     from { opacity: 0; transform: translateY(10px); }
   }
 
+  .it[data-pass] .panel:not([hidden]) .phone {
+    animation: it-turn 1s var(--ease) both;
+  }
+  @keyframes it-turn {
+    from { opacity: 0; transform: perspective(1400px) rotateY(var(--from, 78deg)) scale(0.94); }
+    30% { opacity: 1; }
+    to { transform: perspective(1400px) rotateY(0deg); }
+  }
+  .it[data-pass="back"] { --from: -78deg; }
+  .it .pass {
+    position: absolute;
+    top: 46px;
+    left: 50%;
+    z-index: 31;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 13px 7px 10px;
+    border-radius: 99px;
+    background: #fff;
+    color: var(--deep);
+    font-size: 12.5px;
+    font-weight: 600;
+    white-space: nowrap;
+    box-shadow: 0 16px 30px -12px rgb(8 40 24 / 0.6);
+    opacity: 0;
+    pointer-events: none;
+  }
+  .it[data-pass="out"] .pass {
+    animation: it-pass 1.7s var(--ease) both;
+  }
+  @keyframes it-pass {
+    0% { opacity: 0; transform: translate(-110%, 30px) rotate(-7deg) scale(0.8); }
+    22% { opacity: 1; transform: translate(-92%, 8px) rotate(-5deg); }
+    62% { opacity: 1; transform: translate(-8%, 8px) rotate(3deg); }
+    100% { opacity: 0; transform: translate(-22%, -34px) scale(0.6); }
+  }
+
   /* The switch on the painting: whose side you are on. */
   .it .bar {
     display: flex;
@@ -415,7 +443,7 @@ const shifts = [
   }
   /* ---------- The device ---------- */
   .it .phone {
-    --w: min(330px, 72cqw);
+    --w: min(300px, 72cqw);
     position: relative;
     width: var(--w);
     container-type: inline-size;
@@ -494,8 +522,8 @@ const shifts = [
   .it .tap.prev { left: 0; }
   .it .tap.next { right: 0; }
   .it .s-hot { z-index: 25; }
-  .it[data-playing="true"] .s-hot b,
-  .it[data-playing="true"] .s-hot::before { opacity: 0; }
+  .it:is([data-state="playing"], [data-state="paused"]) .s-hot b,
+  .it:is([data-state="playing"], [data-state="paused"]) .s-hot::before { opacity: 0; }
 
   /* ---------- Screen push ---------- */
   .it .scr {
@@ -802,7 +830,7 @@ const shifts = [
   .it .quiet p { margin-top: 4px; font-size: 14px; line-height: 1.45; color: var(--body); }
   .it .tight h5 { margin-top: 4px; font-size: 17px; }
   .it .raise { margin-top: 12px; }
-  .it[data-playing="true"] .scr.on .pick { animation: it-pick 0.4s 5.8s var(--ease) both; }
+  .it.tick .scr.on .pick { animation: it-pick 0.4s 5.8s var(--ease) both; }
   @keyframes it-pick { to { border-color: var(--green); background: var(--tint); color: var(--deep); } }
   .it .cancel { flex: none; padding: 0 0 34px; font-weight: 600; text-align: center; color: #b42318; }
 
@@ -865,6 +893,8 @@ const shifts = [
     .it .scr.past,
     .it .scr.future { transition: opacity 0.2s, visibility 0s; transform: none; }
     .it .scr:not(.on) { opacity: 0; }
-    .it .scr.on * { animation: none !important; }
+    .it .scr.on *,
+    .it .pass,
+    .it .panel .phone { animation: none !important; }
   }
 </style>

@@ -1,48 +1,54 @@
 title: Clicker
 titleRest: ERP
-angle: Define a model, get the app. An ERP where no screen is designed twice, dense enough for people who live in it all day.
+angle: Business software makes people learn it. Clicker is one product any business can shape. Pick an industry pack, answer five questions, and it speaks your language.
 order: 5
 meta:
   - { label: Role, value: "Solo: product, design and build" }
-  - { label: Platform, value: "Web, light and dark" }
-  - { label: Stage, value: "Two demo journeys, frozen for investors" }
+  - { label: Platform, value: "Web and phone, light and dark" }
+  - { label: Stage, value: "Working build, not launched yet" }
   - { label: Stack, value: "Django, Postgres, React" }
 ndaRecreated: false
 widget: tour
-widgetIntro: "The real app, captured from the running demo, beside the few lines of model code that drew each screen. The tabs are the chapters."
+widgetIntro: "Seven moments from the working build, shown with sample companies. Press play, or pick one."
 stats:
-  - { value: "0", unit: module screens drawn by hand, label: "Every list and form is generated from the model's schema" }
-  - { value: "16", unit: field types, label: "Each with a form control, a list cell and eight states" }
-  - { value: "2", unit: journeys, label: "A water board's billing and a port clearing agency, on the same engine" }
+  - { value: "5", unit: questions, label: "From an empty account to a workspace that uses your words" }
+  - { value: "2", unit: industry packs, label: "Jobs and projects, and recurring billing. Two more are planned" }
+  - { value: "458", unit: tests, label: "Passing on the backend, with a denial test for every permission rule" }
 problem:
-  - Small and mid-size businesses outgrow spreadsheets and land in ERPs built for someone else. The screens are crowded, every module behaves differently, and adding a module means designing forty more screens.
-  - Clicker is my own product. It is not a suite of apps but a framework that generates them. A module author declares the data; the API, lists, forms, filters and permissions are derived from it.
+  - Small businesses outgrow spreadsheets, then buy software built for someone else. Crowded screens, the vendor's words and a setup that needs a consultant. Clicker is my answer, a custom SaaS where the core stays the same and an industry pack makes it yours.
+  - "The bet: describe a trade once, as a pack, and the lists, forms, filters and permissions follow. No module gets hand-drawn screens, so my design time goes where trust is won or lost: setup, what to do next, and anything that moves money."
 constraints:
-  - "The law: if a change needs the renderer to know about a specific module, the schema is wrong."
-  - "Renderers don't know where they live. A page, a peek or a future split view gets the same form."
-  - "Deny by default. Every model, field and action needs an explicit grant, and every write is audited."
-  - "Zero recurring cost until the first investor demo, built part time."
-decisionsIntro: The calls that make it feel like one product instead of forty.
+  - "One product for every trade. If a screen needs to know which industry it is showing, the design is wrong."
+  - "Nobody sees or changes anything they were not granted, and every change is logged."
+  - "No running cost before the first customer, built part time."
+decisionsIntro: Five calls, and what each one buys.
 decisions:
-  - title: The schema draws the screen
-    body: "Each model declares its fields, groups, views and summaries once. The same renderers draw every list and every form. The products module appeared with zero frontend changes, which was the test the engine had to pass."
-  - title: Density is the thesis
-    body: "13px body, 34px rows with hairlines and no zebra, tabular figures in every number column, borders instead of card shadows. Power users spend the whole day here; consumer spacing wastes their screen."
-  - title: One violet, because colour means something
-    body: "The accent is ink violet so it never competes with green, amber and red, which carry status. Text contrast was measured, not guessed: 4.5:1 or better in light and dark."
-  - title: An empty field never looks like data
-    body: "An editable empty field says 'Set amount…'; a read-only one shows a dash; a real zero always shows as 0. It's tested in code, because an ERP that confuses nothing with zero is lying."
-  - title: Peek, don't navigate
-    body: "Clicking a row opens the record beside the list. The list keeps its place, the open row stays marked, and Esc returns focus to it."
+  - title: Setup is a conversation, not a settings page
+    body: "You pick the pack that fits your work, then answer one question per screen while the workspace takes shape. Call a job a “Project” and every list, button and message says Project."
+  - title: Home is what to do next, not a dashboard
+    body: "“Waiting for you” lists only the steps this person is allowed to take, biggest pile first. No charts to interpret before the work starts."
+  - title: Say it, see it, then confirm
+    body: "Type “gate out JOB-2026-0007” and Command rehearses it first, showing the draft invoice it will raise and the costs it will bill. If anything moved in the meantime, Confirm does nothing and shows the new plan. It runs on rules, so there is no model fee and no record leaves the server."
+  - title: Money and risk get the loudest voice
+    body: "Each stage totals its rupees. Stages stay calm, and red and amber are kept for one meaning: this is costing you."
+  - title: A new industry is a pack, not a new product
+    body: "A pack declares its words, fields and views, and the same renderers draw every screen. The products module appeared with no frontend changes, which was the test the engine had to pass."
 states:
   - { icon: textbox, name: Empty vs zero, note: "Prompt, dash or 0, never confused" }
-  - { icon: lock-simple, name: Read-only vs disabled, note: Look different on purpose }
+  - { icon: question, name: Half-understood command, note: "One unknown word and nothing changes" }
+  - { icon: arrows-clockwise, name: Plan went stale, note: "Someone moved first, so you see the new plan" }
   - { icon: eye-slash, name: Not yours, note: "A record you can't see is a 404, not a locked screen" }
   - { icon: arrow-counter-clockwise, name: Failed inline edit, note: Rolls back and says why }
-  - { icon: wifi-slash, name: Offline, note: A banner and an undoable toast stack }
-  - { icon: receipt-x, name: Financial reversal, note: "Posted documents are reversed, never edited" }
+  - { icon: wifi-slash, name: Offline, note: A banner says so before work is lost }
+  - { icon: receipt-x, name: Money mistakes, note: "Posted documents are reversed, never edited" }
 evidence:
-  - Two complete journeys run end to end on one engine, a water board's aging, statements and recovery, and a clearing agency's jobs, demurrage and self-drafting invoices.
-  - A rehearsal script drives both journeys through a real browser from a fresh seed before every demo.
-  - Light and dark, 1280 to 1920 wide, checked against the same screens.
-  - Every permission rule has a test that proves it denies.
+  - Both packs run end to end, one from a new job to its invoice, the other from a bill to its recovery.
+  - A rehearsal script drives both through a real browser from fresh data before a demo.
+  - 458 backend tests pass, and every permission rule has one that proves it denies.
+  - The same screens hold up in light, dark and on a phone.
+measureNote: Clicker has no users yet, so there is nothing to report. With a first pilot, these are the numbers I'd watch.
+measures:
+  - Minutes from sign-up to the first real record
+  - How often a Command plan is confirmed, and how often cancelled
+  - How long a step sits in “Waiting for you” before someone takes it
+next: Put it in front of one pilot business and let their week decide what gets built.
