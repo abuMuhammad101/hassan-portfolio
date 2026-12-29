@@ -1,51 +1,66 @@
 ---
 /* isTyme as a real phone on the painted stage. The screens are rebuilt in
-   HTML and CSS from the app's own front end (its tokens, strings and screen
-   layouts), not screenshots, so they can move: screens push like iOS, the
-   description types itself, a thumb scan fills, matches arrive in turn.
-   Two stories on one phone: Ayesha hires a plumber; Imran, the plumber,
-   gets verified and finds work. Every string exists in English and Urdu,
-   and the Urdu side mirrors the layout. */
+   HTML and CSS from the boards approved in December 2026, at the size they
+   were drawn (390 x 844), so they can move: the price range opens, workers
+   are told, an alert drops in. The service charge wording follows the app,
+   which is newer than the boards.
+   One job from both sides: Ayesha needs trousers hemmed; Sana, a tailor
+   nearby, takes it. Names, prices and distances are sample data. */
 import Icon from "../Icon.astro";
 import Ico from "../Ico.astro";
 import PaintStage from "../PaintStage.astro";
-import L from "./istyme/L.astro";
 import "../../styles/story.css";
-import "@fontsource/sora/latin-500.css";
 import "@fontsource/sora/latin-600.css";
 import "@fontsource/sora/latin-700.css";
 import "@fontsource/dm-sans/latin-400.css";
-import "@fontsource/dm-sans/latin-500.css";
+import "@fontsource/dm-sans/latin-600.css";
 import "@fontsource/dm-sans/latin-700.css";
-import "@fontsource/fraunces/latin-700.css";
-import "@fontsource/noto-nastaliq-urdu/arabic-400.css";
-import "@fontsource/noto-nastaliq-urdu/arabic-600.css";
 
-type Ch = { tab: string; icon: string; title: string; note: string };
+type Ch = { title: string; note: string };
 const hire: Ch[] = [
-  { tab: "Welcome", icon: "hand-waving", title: "A promise in one line", note: "Trusted help, right when you need it. The first screen says it and nothing else." },
-  { tab: "Home", icon: "house", title: "She asks in her own words", note: "Six plain categories with an icon each, in English and Urdu. No typing needed to start." },
-  { tab: "Describe", icon: "pencil-simple-line", title: "Say it the way you'd say it", note: "A few plain sentences. AI can tidy them, and the app tells her when the detail is enough." },
-  { tab: "Price", icon: "coins", title: "She knows what's fair", note: "Plumbers nearby charge Rs 900 to 1,400, so Rs 1,100 is in range. The fee is shown before she posts." },
-  { tab: "Posted", icon: "check-circle", title: "Live, and safe", note: "Verified workers can bid now. The only line about safety says to hire through the app." },
+  { title: "She doesn't need to know the price", note: "She can ask for offers, or give a range. The full total moves with it." },
+  { title: "No surprise at the end", note: "The total and the service charge are on the button's own bar, before she posts." },
+  { title: "Waiting, without wondering", note: "What's done, what's next, and permission to close the app." },
+  { title: "Silence gets a next step", note: "No offers isn't a dead end. One tap raises the price and the job stays live." },
+  { title: "The offer finds her", note: "Price, person and job in two lines, with the answer right under them." },
 ];
 const work: Ch[] = [
-  { tab: "Card", icon: "identification-card", title: "He shows who he is", note: "Verification can't be skipped. The card is photographed inside a frame, then encrypted." },
-  { tab: "Thumb", icon: "fingerprint", title: "He confirms with his fingers", note: "Four fingers per hand go straight to NADRA. isTyme never stores them, and the screen says so." },
-  { tab: "Ready", icon: "seal-check", title: "Welcome to the neighbourhood", note: "Two plain next steps, and one button in the worker's colour, saffron." },
-  { tab: "Jobs", icon: "briefcase", title: "Work that fits him", note: "Jobs matched to his skill, with the fit stated. Ayesha's tap is the first one." },
+  { title: "Checked first, then working", note: "A person approves her ID before she can send an offer. After that, every job shows the distance, the day and the price." },
+  { title: "Good news waits for her", note: "An offer alert leaves after six seconds. This one stays until she closes it." },
+  { title: "Two words save a trip", note: "If the customer cancels, the alert says what to do first: don't travel. Then it offers other jobs." },
 ];
-const cats = [
-  { en: "Stitching", ur: "سلائی", i: "scissors" },
-  { en: "Tutoring", ur: "ٹیوشن", i: "book-2" },
-  { en: "Home Repair", ur: "مرمت", i: "hammer", tgt: true },
-  { en: "Design", ur: "ڈیزائن", i: "paint-brush" },
-  { en: "Data Entry", ur: "ڈیٹا انٹری", i: "computer" },
-  { en: "Cleaning", ur: "صفائی", i: "broom" },
+
+const rows = [
+  { i: "scissors", k: "Tailoring", v: "Hem 4 trousers" },
+  { i: "pencil", k: "Details", v: "Shorten by 2 inches" },
+  { i: "calendar", k: "When", v: "Today" },
+  { i: "cash", k: "Your price", v: "Rs 200 – 400" },
+];
+const fixes = [
+  { i: "camera", t: "Add a photo", n: "Workers can price it faster" },
+  { i: "calendar-time-add", t: "Give more time", n: "Move it to tomorrow or later" },
+  { i: "share-2", t: "Share on WhatsApp", n: "Send the link to people you know" },
+];
+const near = [
+  { i: "SI", t: "Sana Iqbal", n: "Tailoring · 1.2 km" },
+  { i: "BA", t: "Bilal Ahmed", n: "Home tuition · 2 km", warm: true },
+  { i: "NK", t: "Nadia Khan", n: "Cooking · 2.4 km" },
+];
+const hem = { t: "Hem 4 trousers", n: "Tailoring · 1.2 km · today", p: "Rs 200 – 400" };
+const jobs = [
+  { t: "Stitch 2 kurtas", n: "Tailoring · 1.4 km · tomorrow", p: "Rs 1,500" },
+  { t: "Shorten a dress", n: "Tailoring · 2 km · today", p: "Get offers" },
+  { t: "Fix a school uniform", n: "Tailoring · 2.3 km · today", p: "Rs 300" },
+  { t: "Sew 6 cushion covers", n: "Tailoring · 3 km · 2 Jan", p: "Rs 1,200" },
+];
+const shifts = [
+  { label: "ID approved", list: [hem, ...jobs.slice(0, 3)] },
+  { label: "Hired", list: jobs },
+  { label: "Job cancelled", list: jobs },
 ];
 ---
 
-<div class="it" data-it data-side="hire" data-lang="en" data-playing="false">
+<div class="it" data-it data-side="hire" data-playing="false">
   <PaintStage tone="sage" pad="clamp(16px, 4vw, 44px)">
     <div class="stagebox">
       <div class="bar">
@@ -57,13 +72,7 @@ const cats = [
 
       {[{ id: "hire", chs: hire }, { id: "work", chs: work }].map((s, si) => (
         <div class="panel" data-panel data-side-panel={s.id} hidden={si !== 0}>
-          <ol class="chips" aria-hidden="true" hidden>
-            {s.chs.map((c, ci) => (
-              <li data-ch class:list={[{ on: ci === 0 }]}>
-                <button type="button" title={c.title}><Icon name={c.icon} weight="duotone" size={15} /><span class="lbl">{c.tab}</span><span class="fill"></span></button>
-              </li>
-            ))}
-          </ol>
+          <ol aria-hidden="true" hidden>{s.chs.map((_, ci) => <li data-ch class:list={[{ on: ci === 0 }]}></li>)}</ol>
 
           <div class="phone" data-phone>
             <i class="key k1"></i><i class="key k2"></i><i class="key k3"></i><i class="key pw"></i>
@@ -73,182 +82,127 @@ const cats = [
                 <div class="scrn" data-content>
                   {si === 0 && (
                     <>
-                      {/* 0 · Welcome */}
-                      <section class="scr dark welcome on" data-shot="0" aria-label="Welcome">
-                        <svg class="rings" viewBox="-200 -200 400 400" aria-hidden="true"><circle r="70" class="hair" /><circle r="110" class="hair" /><circle r="150" class="hair" /><circle r="190" class="dots" /></svg>
+                      {/* 0 · Price */}
+                      <section class="scr on" data-shot="0" aria-label="Post a job, step 3 of 4">
                         <div class="sb"><b>9:41</b><span class="sig"></span></div>
-                        <div class="mid">
-                          <div class="logo rise" style="--i:0"><span><Ico name="handshake" v="fill" size={22} /></span></div>
-                          <h4 aria-level="3" class="serif rise" style="--i:1"><L en="Find Trusted Help, Right When You Need It" ur="جب ضرورت ہو، قابلِ اعتماد مدد پائیں" /></h4>
-                          <p class="rise" style="--i:2"><L en="Connecting you with skilled, trusted locals for any task." ur="کسی بھی کام کے لیے ہنر مند اور قابلِ اعتماد مقامی لوگوں سے جوڑتے ہیں۔" /></p>
-                        </div>
-                        <div class="foot rise" style="--i:3">
-                          <div class="pill white" data-tgt><L en="Get Started" ur="شروع کریں" /></div>
-                          <small><L en="By continuing, you agree to our Terms of Service and Privacy Policy" ur="جاری رکھنے سے آپ ہماری شرائطِ خدمت اور پرائیویسی پالیسی سے اتفاق کرتے ہیں" /></small>
-                        </div>
-                      </section>
-
-                      {/* 1 · Home */}
-                      <section class="scr light" data-shot="1" aria-label="Home">
-                        <div class="sb"><b>9:41</b><span class="sig"></span></div>
-                        <div class="pad">
-                          <div class="greet rise" style="--i:0">
-                            <span class="av">AK</span>
-                            <div><small><L en="Hi, welcome back" ur="ہیلو، خوش آمدید" /></small><strong>Ayesha Khan</strong></div>
-                            <span class="bell"><Ico name="notification" size={18} /></span>
+                        <div class="top"><span class="rnd"><Ico name="close" size={20} /></span><b>Post a job</b><small>3/4</small></div>
+                        <div class="steps4"><i></i><i></i><i></i><i class="off"></i></div>
+                        <div class="col">
+                          <h4 aria-level="3" class="rise" style="--i:0">How do you want to pay?</h4>
+                          <div class="two rise" style="--i:1"><span>Get offers</span><span class="on">Set my price</span></div>
+                          <div class="box range rise" style="--i:2">
+                            <div class="ends">
+                              <span><small>From</small><b><em>Rs</em>200</b></span><i></i><span><small>To</small><b><em>Rs</em><span class="roll"><span>300</span><span>400</span></span></b></span>
+                            </div>
+                            <div class="track"><i class="fill"></i><i class="th lo"></i><i class="th up"></i></div>
+                            <div class="lim"><span>Rs 100</span><span>Rs 1,000</span></div>
+                            <div class="chips3"><span class="on">Up to 1,000</span><span>Up to 5,000</span><span>Up to 50,000</span></div>
                           </div>
-                          <h5 aria-level="3" class="rise" style="--i:1"><L en="What do you need?" ur="آپ کو کیا چاہیے؟" /></h5>
-                          <div class="search rise" style="--i:2"><Ico name="search" size={16} /><L en="Search workers…" ur="ورکرز تلاش کریں…" /></div>
-                          <div class="cats">
-                            {cats.map((c, i) => (
-                              <div class:list={["cat rise", { hit: c.tgt }]} style={`--i:${i + 3}`} data-tgt={c.tgt ? "" : undefined}>
-                                <span class="tile"><Ico name={c.i} size={24} /></span>
-                                <b><L en={c.en} ur={c.ur} /></b>
-                              </div>
-                            ))}
+                          <div class="total rise" style="--i:3"><span>You pay, with 8% service charge</span><b>Rs 216 – <span class="roll"><span>324</span><span>432</span></span></b></div>
+                          <h5 aria-level="4" class="rise" style="--i:4">When?</h5>
+                          <div class="days rise" style="--i:5"><span class="on">Today</span><span>Tomorrow</span><span><Ico name="calendar" size={16} />Pick a date</span></div>
+                        </div>
+                        <div class="foot2"><span class="bt line">Back</span><span class="bt" data-tgt="0.86">Next</span></div>
+                      </section>
+
+                      {/* 1 · Review */}
+                      <section class="scr" data-shot="1" aria-label="Review, step 4 of 4">
+                        <div class="sb"><b>9:41</b><span class="sig"></span></div>
+                        <div class="top"><span class="rnd"><Ico name="arrow-left" size={20} /></span><b>Review</b><small>4/4</small></div>
+                        <div class="steps4"><i></i><i></i><i></i><i></i></div>
+                        <div class="col">
+                          <h4 aria-level="3" class="rise" style="--i:0">Looks good?</h4>
+                          <div class="box list rise" style="--i:1">
+                            {rows.map((r) => <div class="row"><span class="ic sm"><Ico name={r.i} size={18} /></span><span class="tx"><small>{r.k}</small><b>{r.v}</b></span><em>Edit</em></div>)}
                           </div>
-                          <div class="near rise" style="--i:9"><span class="av sm">IA</span><div><b>Imran Ali</b><small><L en="Plumber · 1.2 km away" ur="پلمبر · 1.2 کلومیٹر دور" /></small></div><em class="vf"><Ico name="check" size={12} /><L en="Verified" ur="تصدیق شدہ" /></em></div>
-                          <div class="ghostbtn rise" style="--i:10"><Ico name="add" size={16} /><L en="Post a new job" ur="نیا کام پوسٹ کریں" /></div>
                         </div>
-                        <nav class="nav"><span class="on"><Ico name="home-4" v="fill" size={20} /><L en="Home" ur="ہوم" /></span><span><Ico name="briefcase" size={20} /><L en="My jobs" ur="میرے کام" /></span><span><Ico name="message-3" size={20} /><L en="Messages" ur="پیغامات" /></span><span><Ico name="user-3" size={20} /><L en="Profile" ur="پروفائل" /></span></nav>
+                        <div class="sheet">
+                          <div class="pay"><span><small>You pay, with 8% service charge</small><b>Rs 216 – 432</b></span><em>Details<Ico name="down" size={16} /></em></div>
+                          <dl><div><dt>Job price</dt><dd>Rs 200 – 400</dd></div><div><dt>Service charge (8%)</dt><dd>Rs 16 – 32</dd></div><div class="sum"><dt>You pay</dt><dd>Rs 216 – 432</dd></div></dl>
+                          <span class="bt tall" data-tgt="0.86">Post job</span>
+                          <p>The service charge goes to your worker.</p>
+                        </div>
                       </section>
 
-                      {/* 2 · Describe */}
-                      <section class="scr light" data-shot="2" aria-label="Describe the job">
+                      {/* 2 · Just posted */}
+                      <section class="scr" data-shot="2" aria-label="Job posted, telling workers">
                         <div class="sb"><b>9:41</b><span class="sig"></span></div>
-                        <div class="pad">
-                          <div class="head rise" style="--i:0"><span class="back"><Ico name="arrow-left" size={18} /></span><h6 aria-level="3"><L en="Describe the job" ur="کام بیان کریں" /></h6><span class="step" dir="ltr">1 / 3</span></div>
-                          <div class="prog rise" style="--i:1"><i style="--w:34%"></i></div>
-                          <label class="rise" style="--i:2"><L en="Job title" ur="کام کا عنوان" /> <em>*</em></label>
-                          <div class="field rise" style="--i:3"><L en="Fix leaking kitchen tap" ur="کچن کا ٹپکتا نل ٹھیک کروانا ہے" /></div>
-                          <label class="rise" style="--i:4"><L en="Description" ur="تفصیل" /></label>
-                          <div class="field area rise" style="--i:5">
-                            <p class="type"><L en="The tap under the sink drips all night. I need it fixed today, parts included." ur="سنک کے نیچے نل رات بھر ٹپکتا ہے۔ آج ہی ٹھیک کروانا ہے، پرزے سمیت۔" /></p>
+                        <div class="top"><span class="rnd"><Ico name="arrow-left" size={20} /></span><b>Your job</b><small></small></div>
+                        <div class="col tight">
+                          <div class="mine"><span class="sq"><Ico name="scissors" size={22} /></span><span class="tx"><b>Hem 4 trousers</b><small>Rs 200 – 400 · Today</small></span></div>
+                          <div class="radar" aria-hidden="true">
+                            <i class="r1"></i><i class="r2"></i><i class="r3"></i><i class="ping"></i>
+                            <span class="hub"><Ico name="home-4" size={24} /></span>
+                            {["scissors", "t-shirt", "user-3", "ruler"].map((n, k) => <span class={`dot d${k}`} style={`--k:${k}`}><Ico name={n} size={20} /></span>)}
                           </div>
-                          <div class="ai rise" style="--i:6"><Ico name="sparkles" v="fill" size={14} /><L en="Improve with AI" ur="AI سے بہتر بنائیں" /></div>
-                          <div class="good"><Ico name="check-circle" v="fill" size={14} /><L en="All good! Clear details provided." ur="بہت خوب! واضح تفصیل فراہم کر دی گئی۔" /></div>
-                          <label class="rise" style="--i:7"><L en="Photos (up to 5)" ur="تصاویر (زیادہ سے زیادہ 5)" /></label>
-                          <div class="photos rise" style="--i:8"><span class="addp"><Ico name="camera" size={18} /><small><L en="Add photo" ur="تصویر شامل کریں" /></small></span><span class="pho"></span></div>
+                          <div class="say rise" style="--i:1"><h4 aria-level="3">Telling workers near you</h4><p>You can close the app. We’ll alert you when the first offer comes.</p></div>
+                          <ol class="box line3 rise" style="--i:2">
+                            <li class="ok"><i><Ico name="check" size={14} /></i><b>Job is live</b><small>Posted 2 min ago</small></li>
+                            <li class="ok"><i><Ico name="check" size={14} /></i><b>Tailors near you were told</b><small>They can see it now</small></li>
+                            <li><i></i><b>First offer</b><small>Waiting</small></li>
+                          </ol>
                         </div>
-                        <div class="cta"><div class="pill green" data-tgt><L en="Continue" ur="جاری رکھیں" /></div></div>
+                        <div class="foot1"><span class="bt line" data-tgt="0.9"><Ico name="share-2" size={18} />Share on WhatsApp</span></div>
                       </section>
 
-                      {/* 3 · Price */}
-                      <section class="scr light" data-shot="3" aria-label="Budget and date">
+                      {/* 3 · No offers yet */}
+                      <section class="scr" data-shot="3" aria-label="No offers yet">
                         <div class="sb"><b>9:41</b><span class="sig"></span></div>
-                        <div class="pad">
-                          <div class="head rise" style="--i:0"><span class="back"><Ico name="arrow-left" size={18} /></span><h6 aria-level="3"><L en="Your Budget & Date" ur="آپ کا بجٹ اور تاریخ" /></h6><span class="step" dir="ltr">2 / 3</span></div>
-                          <div class="prog rise" style="--i:1"><i style="--w:67%"></i></div>
-                          <div class="segc rise" style="--i:2"><span class="on"><L en="Fixed Price" ur="مقررہ قیمت" /></span><span><L en="Hourly" ur="فی گھنٹہ" /></span></div>
-                          <div class="amount rise" style="--i:3"><small dir="ltr">₨</small><b dir="ltr" class="count">1,100</b></div>
-                          <div class="range rise" style="--i:4"><L en="Plumbers nearby charge" ur="قریبی پلمبر لیتے ہیں" /> <b dir="ltr">₨900 – 1,400</b></div>
-                          <div class="pills rise" style="--i:5"><span dir="ltr">₨900</span><span class="pick" dir="ltr">₨1,100</span><span dir="ltr">₨1,400</span></div>
-                          <div class="fee rise" style="--i:6"><span><L en="+ 8% platform fee" ur="+ 8% پلیٹ فارم فیس" /></span><strong><L en="You'll pay a total of" ur="آپ کل ادا کریں گے" /> <i dir="ltr">₨1,188</i></strong></div>
-                          <div class="tip rise" style="--i:7"><Ico name="sparkles" size={14} /><L en="Tip: Enter a market-competitive price to get faster responses from top-rated workers." ur="تجویز: تیز جواب پانے کے لیے مناسب مارکیٹ قیمت درج کریں۔" /></div>
-                          <label class="rise" style="--i:8"><L en="When do you need this done?" ur="یہ کب چاہیے؟" /></label>
-                          <div class="pills rise" style="--i:9"><span class="pick"><L en="Today" ur="آج" /></span><span><L en="Tomorrow" ur="کل" /></span><span><L en="This Week" ur="اس ہفتے" /></span></div>
+                        <div class="top"><span class="rnd"><Ico name="arrow-left" size={20} /></span><b>Your job</b><small></small></div>
+                        <div class="col tight">
+                          <div class="mine"><span class="sq"><Ico name="scissors" size={22} /></span><span class="tx"><b>Hem 4 trousers</b><small>Rs 200 – 400 · Today</small></span></div>
+                          <div class="quiet rise" style="--i:0"><span><Ico name="sandglass" size={26} /></span><div><h4 aria-level="3">No offers yet</h4><p>Your job is still live. One small change can help.</p></div></div>
+                          <h5 aria-level="4" class="rise" style="--i:1">Try one of these</h5>
+                          <div class="box fix rise" style="--i:2">
+                            <div class="row"><span class="ic gr"><Ico name="trending-up" size={20} /></span><span class="tx"><b>Raise your top price</b><small>Now Rs 400. Tap a new one.</small></span></div>
+                            <div class="raise"><span class="pick" data-tgt="0.93">Rs 450</span><span>Rs 500</span><span>Rs 600</span></div>
+                          </div>
+                          {fixes.map((f, k) => <div class="box fix rise" style={`--i:${k + 3}`}><div class="row"><span class="ic gr"><Ico name={f.i} size={20} /></span><span class="tx"><b>{f.t}</b><small>{f.n}</small></span><Ico name="right" size={18} /></div></div>)}
                         </div>
-                        <div class="cta"><div class="pill green" data-tgt><L en="Review & Post" ur="جائزہ لیں اور پوسٹ کریں" /></div></div>
+                        <span class="cancel">Cancel this job</span>
                       </section>
 
-                      {/* 4 · Posted */}
-                      <section class="scr light done" data-shot="4" aria-label="Job posted">
+                      {/* 4 · New offer, over home */}
+                      <section class="scr" data-shot="4" aria-label="Home, with a new offer">
                         <div class="sb"><b>9:41</b><span class="sig"></span></div>
-                        <div class="center">
-                          <div class="badge rise" style="--i:0"><Ico name="check" size={34} /></div>
-                          <h4 aria-level="3" class="rise" style="--i:1"><L en="Job posted!" ur="نوکری پوسٹ ہوگئی!" /></h4>
-                          <p class="rise" style="--i:2"><L en="Your request is live. Local providers will start bidding on your job soon." ur="آپ کی درخواست لائیو ہے۔ مقامی ورکرز آپ کے کام پر جلد بولی دینا شروع کر دیں گے۔" /></p>
-                          <ul class="info">
-                            <li class="rise" style="--i:3"><Ico name="shield" size={18} /><L en="Verified workers ready to help" ur="تصدیق شدہ ورکرز مدد کے لیے تیار" /></li>
-                            <li class="rise" style="--i:4"><Ico name="safe-flash" size={18} /><L en="Only hire through the app for your safety" ur="اپنی حفاظت کے لیے صرف ایپ کے ذریعے ہائر کریں" /></li>
-                          </ul>
-                          <div class="wa rise" style="--i:5"><Ico name="whatsapp" v="fill" size={16} /><L en="Share on WhatsApp" ur="واٹس ایپ پر شیئر کریں" /></div>
+                        <div class="col home-c">
+                          <div class="hi"><b></b><span class="ic sm"><Ico name="notification" size={18} /></span><span class="av dk">AK</span></div>
+                          <h4 aria-level="3">Need Service?</h4>
+                          <div class="find"><Ico name="search" size={18} />Tailor, tutor, cook</div>
+                          <div class="mine tint"><span class="sq"><Ico name="scissors" size={22} /></span><span class="tx"><b>Hem 4 trousers</b><small>Active · today</small></span></div>
+                          <div class="kinds"><span><i class="ic sm"><Ico name="scissors" size={18} /></i>Home-based</span><span><i class="ic sm"><Ico name="mortarboard" size={18} /></i>Students &amp; freelance</span><span><i class="ic sm"><Ico name="briefcase" size={18} /></i>Professional</span></div>
+                          <h5 aria-level="4">Workers near you</h5>
+                          {near.map((w) => <div class="row who"><span class:list={["av", { warm: w.warm }]}>{w.i}</span><span class="tx"><b>{w.t}</b><small>{w.n}</small></span></div>)}
                         </div>
-                        <div class="cta"><div class="pill green" data-tgt><L en="See Applicants" ur="درخواست دہندگان دیکھیں" /><Ico name="arrow-right" size={16} /></div></div>
+                        <div class="nav"><span class="on"><Ico name="home-4" size={22} />Home</span><span><Ico name="briefcase" size={22} />Jobs</span><span class="plus"><Ico name="add" size={26} /></span><span><Ico name="bookmark" size={22} />Saved</span><span><Ico name="settings-3" size={22} />Settings</span></div>
+                        <div class="alert">
+                          <div class="a-top"><span class="av">SI</span><div><b>New offer: Rs 350</b><p>Sana Iqbal wants to do “Hem 4 trousers”</p></div><small>now</small></div>
+                          <div class="a-do"><span class="bt" data-tgt="0.86">See offer</span><span class="bt soft">Later</span></div>
+                        </div>
                       </section>
                     </>
                   )}
 
-                  {si === 1 && (
-                    <>
-                      {/* 0 · CNIC */}
-                      <section class="scr dark cam on" data-shot="0" aria-label="CNIC front">
-                        <div class="sb"><b>9:41</b><span class="sig"></span></div>
-                        <div class="pad">
-                          <div class="head rise" style="--i:0"><span class="back"><Ico name="arrow-left" size={18} /></span><h6 aria-level="3"><L en="CNIC — front side" ur="شناختی کارڈ کا سامنے والا حصہ" /></h6></div>
-                          <p class="sub rise" style="--i:1"><L en="Place your card inside the frame. Photo is taken automatically." ur="کارڈ کو فریم کے اندر رکھیں۔ تصویر خود بخود لے لی جائے گی۔" /></p>
-                          <div class="view rise" style="--i:2">
-                            <span class="c tl"></span><span class="c tr"></span><span class="c bl"></span><span class="c br"></span>
-                            <div class="card"><i class="face"></i><i class="l1"></i><i class="l2"></i><i class="l3"></i></div>
-                            <span class="scan"></span>
-                            <small class="hint"><L en="Photo side up" ur="تصویر والا رخ اوپر رکھیں" /></small>
-                          </div>
-                          <p class="steady rise" style="--i:3"><L en="Hold device steady during capture" ur="کیپچر کے دوران آلہ ساکت رکھیں" /></p>
+                  {si === 1 && shifts.map((sh, n) => (
+                    /* One screen, three alerts: the list stays put and only the alert drops in. */
+                    <section class:list={["scr flat", { on: n === 0 }]} data-shot={n} aria-label={`Jobs near you, ${sh.label}`}>
+                      <div class="sb"><b>9:41</b><span class="sig"></span></div>
+                      <div class:list={["col home-c work-c", { room: n === 2 }]}>
+                        <div class="hi"><b>Karachi</b><span class="av dk">SI</span></div>
+                        <h4 aria-level="3">Jobs near you</h4>
+                        {sh.list.map((j) => <div class="box fix"><div class="row" data-tgt={j === hem ? "0.07" : undefined}><span class="ic"><Ico name="scissors" size={20} /></span><span class="tx"><b>{j.t}</b><small>{j.n}</small></span><strong>{j.p}</strong></div></div>)}
+                      </div>
+                      <div class="nav"><span class="on"><Ico name="home-4" size={22} />Home</span><span><Ico name="briefcase" size={22} />My work</span><span><Ico name="chat-3" size={22} />Chat</span><span><Ico name="settings-3" size={22} />Settings</span></div>
+                      {n === 0 && <div class="alert"><div class="a-top"><span class="ic gr"><Ico name="idcard" size={22} /></span><div><b>ID card approved</b><p>You can now send offers.</p></div><Ico name="close" size={20} /></div></div>}
+                      {n === 1 && <div class="alert"><div class="a-top" data-tgt="0.96"><span class="ic gr"><Ico name="check-circle" size={22} /></span><div><b>You’re hired!</b><p>“Hem 4 trousers”, today, Rs 350</p></div><Ico name="close" size={20} /></div></div>}
+                      {n === 2 && (
+                        <div class="alert">
+                          <div class="a-top"><span class="ic bad"><Ico name="close-circle" size={22} /></span><div><b>Job cancelled. Don’t travel.</b><p>The customer cancelled “Hem 4 trousers”, today at 4 PM. Chat is closed.</p></div><Ico name="close" size={20} /></div>
+                          <div class="a-do"><span class="bt">See details</span><span class="bt soft" data-tgt="0.93">Find other jobs</span></div>
                         </div>
-                        <div class="cta"><div class="shutter" data-tgt><i></i></div></div>
-                      </section>
-
-                      {/* 1 · Fingerprints */}
-                      <section class="scr light" data-shot="1" aria-label="Fingerprints">
-                        <div class="sb"><b>9:41</b><span class="sig"></span></div>
-                        <div class="pad">
-                          <div class="head rise" style="--i:0"><span class="back"><Ico name="arrow-left" size={18} /></span><h6 aria-level="3"><L en="Fingerprints — both hands" ur="انگلیوں کے نشانات — دونوں ہاتھ" /></h6></div>
-                          <p class="sub rise" style="--i:1"><L en="Place your 4 fingers flat on the camera frame, one hand at a time. Used only for NADRA identity verification." ur="چار انگلیاں کیمرے کے فریم پر رکھیں، ایک وقت میں ایک ہاتھ۔ صرف نادرا تصدیق کے لیے استعمال ہوں گے۔" /></p>
-                          <div class="hand rise" style="--i:2">
-                            <span class="fp ok"><Ico name="fingerprint" size={26} /></span>
-                            <div><b><L en="Right hand" ur="دایاں ہاتھ" /></b><small><L en="4 fingers captured · sent to NADRA" ur="چار انگلیاں محفوظ · نادرا کو بھیج دی گئیں" /></small></div>
-                            <em class="tag ok"><L en="DONE" ur="مکمل" /></em>
-                          </div>
-                          <div class="hand left rise" style="--i:3">
-                            <span class="fp"><Ico name="fingerprint" size={26} /><i class="sweep"></i></span>
-                            <div><b><L en="Left hand" ur="بایاں ہاتھ" /></b><small class="s1"><L en="Tap to scan 4 fingers with the camera" ur="چار انگلیاں اسکین کرنے کے لیے دبائیں" /></small><small class="s2"><L en="4 fingers captured · sent to NADRA" ur="چار انگلیاں محفوظ · نادرا کو بھیج دی گئیں" /></small></div>
-                            <em class="tag t1"><L en="SCAN" ur="اسکین" /></em><em class="tag ok t2"><L en="DONE" ur="مکمل" /></em>
-                          </div>
-                          <p class="nadra rise" style="--i:4"><Ico name="shield" size={14} /><L en="Fingerprints go directly to NADRA for identity matching. isTyme never stores them. Verification usually completes in a few minutes." ur="نشانات سیدھے نادرا کو جاتے ہیں۔ isTyme انہیں کبھی محفوظ نہیں کرتا۔ تصدیق عموماً چند منٹ میں مکمل ہو جاتی ہے۔" /></p>
-                        </div>
-                        <div class="cta"><div class="pill sand" data-tgt><L en="Submit for verification" ur="تصدیق کے لیے بھیجیں" /></div></div>
-                      </section>
-
-                      {/* 2 · Ready */}
-                      <section class="scr light done warm" data-shot="2" aria-label="All set">
-                        <div class="sb"><b>9:41</b><span class="sig"></span></div>
-                        <div class="center">
-                          <div class="badge saf rise" style="--i:0"><Ico name="check" size={34} /></div>
-                          <h4 aria-level="3" class="rise" style="--i:1"><L en="You're all set!" ur="آپ تیار ہیں!" /></h4>
-                          <p class="rise" style="--i:2"><L en="Welcome to the neighborhood, Imran." ur="محلے میں خوش آمدید، عمران۔" /></p>
-                          <b class="lab rise" style="--i:3"><L en="NEXT STEPS" ur="اگلے اقدامات" /></b>
-                          <ul class="steps">
-                            <li class="rise" style="--i:4"><span><Ico name="search" size={18} /></span><div><b><L en="Browse open jobs near you" ur="اپنے قریب دستیاب کام دیکھیں" /></b><small><L en="Apply to filtered leads that match your set skills and tools." ur="اپنے ہنر سے ملتے جلتے کاموں کے لیے درخواست دیں۔" /></small></div></li>
-                            <li class="rise" style="--i:5"><span><Ico name="shield" size={18} /></span><div><b><L en="Complete verification anytime" ur="کسی بھی وقت تصدیق مکمل کریں" /></b><small><L en="Verify ID and insurance directly in your profile dashboard." ur="اپنی پروفائل میں شناخت کی تصدیق کریں۔" /></small></div></li>
-                          </ul>
-                        </div>
-                        <div class="cta"><div class="pill saffron" data-tgt><L en="Start Earning" ur="کمانا شروع کریں" /></div></div>
-                      </section>
-
-                      {/* 3 · Jobs */}
-                      <section class="scr light" data-shot="3" aria-label="Matched for you">
-                        <div class="sb"><b>9:41</b><span class="sig"></span></div>
-                        <div class="pad">
-                          <div class="head rise" style="--i:0"><span class="back"><Ico name="arrow-left" size={18} /></span><h6 aria-level="3"><L en="Matched for you" ur="آپ کے لیے میچ" /></h6><span class="smart"><L en="AI SMART" ur="AI سمارٹ" /></span></div>
-                          <p class="sub rise" style="--i:1"><L en="Instant matches calculated based on your Plumbing skills." ur="فوری میچ آپ کی پلمبنگ کی مہارتوں کی بنیاد پر۔" /></p>
-                          <b class="lab rise" style="--i:2"><L en="Best matches" ur="بہترین میچ" /></b>
-                          <div class="job rise first" style="--i:3" data-tgt>
-                            <div class="top"><em><Ico name="hammer" size={12} /><L en="HOME REPAIR" ur="مرمت" /></em><i class="match"><L en="100% Match" ur="100% میچ" /></i></div>
-                            <h6 aria-level="3"><L en="Fix leaking kitchen tap" ur="کچن کا ٹپکتا نل ٹھیک کروانا ہے" /></h6>
-                            <p><L en="The tap under the sink drips all night. I need it fixed today, parts included." ur="سنک کے نیچے نل رات بھر ٹپکتا ہے۔ آج ہی ٹھیک کروانا ہے، پرزے سمیت۔" /></p>
-                            <div class="meta"><span><Ico name="location" size={13} /><L en="Gulshan-e-Iqbal" ur="گلشنِ اقبال" /></span><strong dir="ltr">₨1,100</strong></div>
-                          </div>
-                          <div class="job rise" style="--i:4">
-                            <div class="top"><em><Ico name="hammer" size={12} /><L en="HOME REPAIR" ur="مرمت" /></em><i class="match"><L en="100% Match" ur="100% میچ" /></i></div>
-                            <h6 aria-level="3"><L en="Replace bathroom mixer" ur="باتھ روم کا مکسر تبدیل کروانا ہے" /></h6>
-                            <p><L en="Old mixer is cracked. New one is bought, only fitting needed." ur="پرانا مکسر ٹوٹ گیا ہے۔ نیا لے لیا ہے، صرف لگوانا ہے۔" /></p>
-                            <div class="meta"><span><Ico name="location" size={13} /><L en="North Nazimabad" ur="نارتھ ناظم آباد" /></span><strong dir="ltr">₨1,800</strong></div>
-                          </div>
-                        </div>
-                        <nav class="nav"><span class="on"><Ico name="home-4" v="fill" size={20} /><L en="Home" ur="ہوم" /></span><span><Ico name="briefcase" size={20} /><L en="My work" ur="میرا کام" /></span><span><Ico name="message-3" size={20} /><L en="Messages" ur="پیغامات" /></span><span><Ico name="user-3" size={20} /><L en="Profile" ur="پروفائل" /></span></nav>
-                      </section>
-                    </>
-                  )}
+                      )}
+                    </section>
+                  ))}
                 </div>
                 {s.chs.map((c, ci) => (
                   <button type="button" class:list={["s-hot", { on: ci === 0 }]} data-shot={ci} data-hot style="--x:50%;--y:90%" aria-label="Tap to continue the story"><b></b></button>
@@ -287,8 +241,6 @@ const cats = [
   import { initStory } from "../../scripts/story";
 
   document.querySelectorAll<HTMLElement>("[data-it]").forEach((root) => {
-    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-
     // Screens push like iOS: the new one slides in from the side it belongs
     // to, the old one drifts back. Only the two screens in play animate.
     const wire = (panel: HTMLElement) => {
@@ -320,17 +272,16 @@ const cats = [
       new MutationObserver(place).observe(content, { subtree: true, attributes: true, attributeFilter: ["class"] });
       place();
 
-      // The screens are drawn at 360 px wide and scaled to the phone.
+      // The screens are drawn at 390 px wide and scaled to the phone.
       const fit = () => {
         const w = glass.clientWidth;
         if (w) {
-          glass.style.setProperty("--k", String(w / 360));
+          glass.style.setProperty("--k", String(w / 390));
           // Tap spots sit on each screen's own target.
-          const k = w / 360;
+          const k = w / 390;
           scrs.forEach((s, i) => {
             const t = s.querySelector<HTMLElement>("[data-tgt]");
-            const rtl = root.dataset.lang === "ur";
-            const fx = t?.classList.contains("pill") ? 0.84 : t?.classList.contains("job") ? 0.88 : 0.5;
+            const fx = Number(t?.dataset.tgt) || 0.5; // how far across the target to tap
             const hot = panel.querySelector<HTMLElement>(`.s-hot[data-shot="${i}"]`);
             if (!t || !hot) return;
             let x = 0, y = 0;
@@ -338,7 +289,7 @@ const cats = [
               x += n.offsetLeft;
               y += n.offsetTop;
             }
-            const cx = x + t.offsetWidth * (rtl ? 1 - fx : fx);
+            const cx = x + t.offsetWidth * fx;
             hot.style.setProperty("--x", `${(cx * k) / w * 100}%`);
             hot.style.setProperty("--y", `${((y + t.offsetHeight / 2) * k) / glass.clientHeight * 100}%`);
           });
@@ -372,27 +323,26 @@ const cats = [
         story.show(0);
       }),
     );
-    void reduce;
   });
 </script>
 
 <style is:global>
   .it {
     container-type: inline-size;
-    --story-accent: #0f7a47;
+    --story-accent: #12873f;
     --e: cubic-bezier(0.32, 0.72, 0, 1);
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
-    --forest: #143f29;
-    --green: #0f7a47;
-    --accent: #1b4332;
-    --saffron: #e8860a;
-    --saffron-d: #b06405;
-    --head: #141d1a;
-    --sub: #687b72;
-    --line: #e2e8e5;
-    --muted: #f0f4f2;
-    --tint: #e6f3ec;
-    --cream: #fbf8f2;
+    --green: #12873f;
+    --deep: #1a5c3a;
+    --tint: #eaf3ec;
+    --head: #0d0d0d;
+    --body: #3d3d3a;
+    --sub: #62625e;
+    --line: #e4e4e0;
+    --edge: #dadad5;
+    --field: #f6f6f3;
+    --warm: #fff3e0;
+    --warm-ink: #8a4b00;
   }
   @media (max-width: 720px) {
     .it .paint-stage {
@@ -422,7 +372,7 @@ const cats = [
     from { opacity: 0; transform: translateY(10px); }
   }
 
-  /* Controls on the painting: two small glass switches and the chapters. */
+  /* The switch on the painting: whose side you are on. */
   .it .bar {
     display: flex;
     flex-wrap: wrap;
@@ -454,85 +404,15 @@ const cats = [
     cursor: pointer;
     transition: background 0.3s var(--ease), color 0.3s, box-shadow 0.3s;
   }
-  .it .seg button[lang="ur"] {
-    font-family: "Noto Nastaliq Urdu", serif;
-    font-size: 13px;
-    padding-top: 4px;
-  }
   .it .seg [aria-pressed="true"] {
     background: #fff;
     color: var(--head);
     box-shadow: 0 1px 3px rgb(0 0 0 / 0.14);
   }
-  .it .seg button:focus-visible,
-  .it .chips button:focus-visible {
+  .it .seg button:focus-visible {
     outline: 2px solid var(--green);
     outline-offset: 2px;
   }
-  .it .chips[hidden] {
-    display: none;
-  }
-  .it .chips {
-    display: flex;
-    justify-content: center;
-    gap: 6px;
-    max-width: 100%;
-    margin: 0;
-    padding: 0 2px 2px;
-    list-style: none;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .it .chips::-webkit-scrollbar { display: none; }
-  .it .chips li { flex: none; }
-  .it .chips button {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    height: 32px;
-    padding: 0 13px;
-    border: 0;
-    border-radius: 999px;
-    background: rgb(255 255 255 / 0.34);
-    box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.4);
-    font: inherit;
-    font-size: 12.5px;
-    font-weight: 500;
-    color: #2e3b35;
-    cursor: pointer;
-    overflow: hidden;
-    transition: background 0.3s var(--ease), color 0.3s;
-  }
-  .it .chips li.on button {
-    background: #fff;
-    color: var(--head);
-    box-shadow: 0 6px 16px -8px rgb(0 40 20 / 0.5);
-  }
-  .it .chips li.on button svg { color: var(--green); }
-  .it .chips .fill {
-    position: absolute;
-    left: 13px;
-    right: 13px;
-    bottom: 3px;
-    height: 2px;
-    border-radius: 2px;
-    background: var(--green);
-    transform: scaleX(0);
-    transform-origin: left;
-    opacity: 0;
-  }
-  .it[data-lang="ur"] .chips .fill { transform-origin: right; }
-  .tick[data-playing="true"].it .chips li.on .fill {
-    opacity: 0.55;
-    animation: s-grow var(--dur) linear forwards;
-  }
-  @container (max-width: 560px) {
-    .it .chips .lbl { display: none; }
-    .it .chips li.on .lbl { display: inline; }
-    .it .chips button { padding: 0 11px; }
-  }
-
   /* ---------- The device ---------- */
   .it .phone {
     --w: min(330px, 72cqw);
@@ -550,7 +430,7 @@ const cats = [
   .it .glass {
     --k: 0.8;
     position: relative;
-    aspect-ratio: 360 / 780;
+    aspect-ratio: 390 / 844;
     border-radius: 13cqw;
     overflow: hidden;
     background: #000;
@@ -595,8 +475,8 @@ const cats = [
   .it .scrn {
     position: absolute;
     inset: 0 auto auto 0;
-    width: 360px;
-    height: 780px;
+    width: 390px;
+    height: 844px;
     transform: scale(var(--k));
     transform-origin: 0 0;
   }
@@ -621,12 +501,12 @@ const cats = [
   .it .scr {
     position: absolute;
     inset: 0;
+    display: flex;
+    flex-direction: column;
     overflow: hidden;
-    background: var(--cream);
+    background: #fff;
     color: var(--head);
-    font-family: "DM Sans", system-ui, sans-serif;
-    font-size: 14px;
-    line-height: 1.4;
+    font: 400 15px/1.35 "DM Sans", system-ui, sans-serif;
     transform: translate3d(100%, 0, 0);
     transition: transform 0.64s var(--e), opacity 0s 0.64s, filter 0.64s var(--e);
     will-change: transform;
@@ -653,21 +533,9 @@ const cats = [
     visibility: visible;
     transition: transform 0.64s var(--e), opacity 0s 0.64s, filter 0.64s var(--e), visibility 0s 0.64s;
   }
-  /* A screen only keeps its place on the stack while it is in play. */
-  .it .scr:not(.on):not(.past):not(.future) { visibility: hidden; }
-  .it .scr.light { background: #fff; }
-  .it .scr.warm { background: var(--cream); }
-  .it .scr.dark { background: #0a0a0b; color: #fff; }
-  /* Urdu mirrors the layout. */
-  .it[data-lang="ur"] .scr { direction: rtl; font-family: "Noto Nastaliq Urdu", "DM Sans", serif; line-height: 1.9; }
-  .it[data-lang="ur"] .scr .sb { direction: ltr; }
-  .it[data-lang="ur"] .scr [dir="ltr"] { direction: ltr; unicode-bidi: isolate; }
-  .it .en { display: inline; }
-  .it .ur { display: none; }
-  .it[data-lang="ur"] .en { display: none; }
-  .it[data-lang="ur"] .ur { display: inline; }
-  .it[data-lang="ur"] .back svg,
-  .it[data-lang="ur"] .pill svg { transform: scaleX(-1); }
+  /* The worker's side is one screen that keeps getting news: no push. */
+  .it .scr.flat { transform: none; filter: none; transition: none; }
+  .it .scr.flat:not(.on) { opacity: 0; visibility: hidden; }
 
   /* Content rises in, one thing after another, when the screen arrives. */
   .it .scr.future .rise { opacity: 0; }
@@ -675,23 +543,23 @@ const cats = [
     animation: it-rise 0.7s var(--ease) both;
     animation-delay: calc(0.28s + var(--i, 0) * 70ms);
   }
-  @keyframes it-rise {
-    from { opacity: 0; transform: translate3d(0, 14px, 0); }
-  }
+  @keyframes it-rise { from { opacity: 0; transform: translate3d(0, 14px, 0); } }
 
+  /* ---------- Shared pieces ---------- */
+  .it .scr :is(h4, h5, p, dl, dd, ol) { margin: 0; padding: 0; }
+  .it .scr :is(em, i) { font-style: normal; }
+  .it .scr h4 { font: 700 26px/1.2 "Sora", sans-serif; letter-spacing: -0.03em; }
+  .it .scr h5 { font: 700 18px/1.2 "Sora", sans-serif; letter-spacing: -0.03em; }
+  .it .scr small { font-size: 13px; color: var(--sub); }
+  .it .scr b { font-weight: 600; }
   .it .sb {
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 5;
     display: flex;
+    flex: none;
     align-items: center;
     justify-content: space-between;
-    height: 46px;
-    padding: 6px 30px 0 34px;
-    font: 700 14px "DM Sans", sans-serif;
-    letter-spacing: -0.01em;
+    height: 48px;
+    padding: 6px 32px 0 38px;
+    font: 700 15px "DM Sans", sans-serif;
   }
   .it .sb .sig {
     width: 62px;
@@ -703,665 +571,293 @@ const cats = [
       linear-gradient(currentColor, currentColor) 15px 0 / 3px 12px no-repeat,
       linear-gradient(currentColor, currentColor) 100% 0 / 22px 12px no-repeat;
     border-radius: 3px;
-    opacity: 0.92;
   }
-  .it .pad {
-    position: absolute;
-    inset: 46px 0 0;
-    padding: 6px 22px 0;
+  .it .top {
+    display: grid;
+    flex: none;
+    grid-template-columns: 44px 1fr 44px;
+    align-items: center;
+    height: 52px;
+    padding: 0 20px;
+    text-align: center;
   }
-
-  /* ---------- Shared pieces ---------- */
-  .it .pill {
+  .it .top > b { font-size: 16px; }
+  .it .top > small { text-align: end; }
+  .it .rnd {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    border-radius: 50%;
+  }
+  .it .steps4 { display: flex; flex: none; gap: 6px; padding: 10px 20px 0; }
+  .it .steps4 i { flex: 1; height: 3px; border-radius: 2px; background: var(--head); }
+  .it .steps4 .off { background: var(--line); }
+  .it .col { display: flex; flex: 1; flex-direction: column; gap: 16px; min-height: 0; padding: 22px 20px 0; }
+  .it .col.tight { gap: 14px; padding-top: 10px; }
+  .it .box { border: 1px solid var(--line); border-radius: 20px; background: #fff; }
+  .it .bt {
     display: flex;
+    flex: 1;
     align-items: center;
     justify-content: center;
     gap: 8px;
-    height: 54px;
-    border-radius: 27px;
-    font: 700 15.5px "DM Sans", sans-serif;
-    text-align: center;
-  }
-  .it .pill.white { background: #fff; color: var(--accent); box-shadow: 0 4px 10px rgb(0 0 0 / 0.18); }
-  .it .pill.green { background: var(--accent); color: #fff; }
-  .it .pill.saffron { background: var(--saffron); color: #fff; }
-  .it .pill.sand { background: var(--accent); color: #fff; }
-  .it .cta {
-    position: absolute;
-    left: 22px;
-    right: 22px;
-    bottom: 38px;
-  }
-  .it .head {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-  }
-  .it .head h6 {
-    flex: 1;
-    margin: 0;
-    font: 600 17px/1.25 "Sora", sans-serif;
-  }
-  .it[data-lang="ur"] .head h6 { font-family: "Noto Nastaliq Urdu", serif; font-size: 15.5px; line-height: 1.9; }
-  .it .back {
-    display: grid;
-    place-items: center;
-    width: 34px;
-    height: 34px;
-    border-radius: 50%;
-    background: var(--muted);
-    flex: none;
-  }
-  .it .dark .back { background: rgb(255 255 255 / 0.12); }
-  .it .step { font: 500 12px "DM Sans", sans-serif; color: var(--sub); }
-  .it .prog {
-    height: 4px;
-    margin-bottom: 18px;
-    border-radius: 2px;
-    background: var(--muted);
-    overflow: hidden;
-  }
-  .it .prog i {
-    display: block;
-    height: 100%;
-    width: var(--w);
-    border-radius: 2px;
-    background: var(--green);
-    transform-origin: left;
-  }
-  .it[data-lang="ur"] .prog i { transform-origin: right; }
-  .it .scr.on .prog i { animation: it-bar 0.9s 0.4s var(--e) both; }
-  @keyframes it-bar { from { transform: scaleX(0.3); } }
-  .it label {
-    display: block;
-    margin: 14px 0 6px;
-    font: 600 13px "DM Sans", sans-serif;
-    color: var(--head);
-  }
-  .it label em { color: var(--saffron-d); font-style: normal; }
-  .it .sub {
-    margin: 0 0 14px;
-    font-size: 13px;
-    line-height: 1.5;
-    color: var(--sub);
-  }
-  .it .dark .sub { color: rgb(255 255 255 / 0.7); }
-  .it[data-lang="ur"] .sub { line-height: 2; }
-  .it .lab {
-    display: block;
-    margin: 12px 0 8px;
-    font: 700 11px "DM Sans", sans-serif;
-    letter-spacing: 0.08em;
-    color: var(--sub);
-  }
-  .it[data-lang="ur"] .lab { letter-spacing: 0; }
-  .it .field {
-    padding: 13px 14px;
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    background: #fff;
-    font-size: 14.5px;
-  }
-  .it .field.area { min-height: 92px; }
-  .it .field p { margin: 0; line-height: 1.55; }
-  .it .ai {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 10px;
-    padding: 6px 12px;
+    height: 52px;
     border-radius: 999px;
-    background: var(--tint);
-    font: 600 12.5px "DM Sans", sans-serif;
-    color: var(--green);
-  }
-  .it .good {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    margin-top: 8px;
-    font-size: 12.5px;
-    color: var(--green);
-  }
-  .it .scr:not(.on) .good { opacity: 0; }
-  .it .scr.on .good { animation: it-fade 0.5s 2.4s var(--ease) both; }
-  @keyframes it-fade { from { opacity: 0; transform: translateY(4px); } }
-  /* The description types itself in. */
-  .it .scr.on .type { animation: it-type 2s 0.9s steps(34, end) both; }
-  @keyframes it-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
-  .it[data-lang="ur"] .scr.on .type { animation-name: it-type-r; }
-  @keyframes it-type-r { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0 0 0 0); } }
-  .it .photos { display: flex; gap: 10px; }
-  .it .addp {
-    display: grid;
-    place-items: center;
-    align-content: center;
-    gap: 2px;
-    width: 76px;
-    height: 76px;
-    border: 1.5px dashed #b9c6bf;
-    border-radius: 12px;
-    color: var(--sub);
-  }
-  .it .addp small { font-size: 10.5px; }
-  .it .pho {
-    width: 76px;
-    height: 76px;
-    border-radius: 12px;
-    background:
-      radial-gradient(circle at 70% 30%, rgb(255 255 255 / 0.7) 0 9px, transparent 10px),
-      linear-gradient(160deg, #c9d8d0, #8fa99c 60%, #5d7d6e);
-  }
-
-  /* ---------- 0 Welcome ---------- */
-  .it .welcome {
-    background:
-      radial-gradient(120% 70% at 50% 8%, #1f5a3b 0%, #0e2a1b 55%, #06100b 100%);
-  }
-  .it .welcome .rings {
-    position: absolute;
-    left: 50%;
-    top: 42%;
-    width: 520px;
-    transform: translate(-50%, -50%);
-  }
-  .it .rings .hair { fill: none; stroke: rgb(255 255 255 / 0.1); }
-  .it .rings .dots { fill: none; stroke: rgb(255 255 255 / 0.28); stroke-width: 1.4; stroke-dasharray: 1 7; stroke-linecap: round; }
-  .it .scr.on .rings { animation: it-spin 60s linear infinite; }
-  @keyframes it-spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
-  .it .welcome .mid {
-    position: absolute;
-    inset: 150px 32px auto;
-    display: grid;
-    justify-items: center;
-    gap: 18px;
-    text-align: center;
-  }
-  .it .logo {
-    display: grid;
-    place-items: center;
-    width: 76px;
-    height: 76px;
-    border-radius: 50%;
-    background: rgb(210 223 216 / 0.3);
-  }
-  .it .logo span {
-    display: grid;
-    place-items: center;
-    width: 46px;
-    height: 46px;
-    border-radius: 50%;
-    background: var(--accent);
+    background: var(--green);
+    font-size: 16px;
+    font-weight: 600;
     color: #fff;
   }
-  .it .serif { margin: 0; font: 700 31px/1.18 "Fraunces", Georgia, serif; }
-  .it[data-lang="ur"] .serif { font: 600 24px/2.05 "Noto Nastaliq Urdu", serif; }
-  .it .welcome p { margin: 0; font-size: 14.5px; line-height: 1.5; color: rgb(255 255 255 / 0.85); }
-  .it .welcome .foot {
-    position: absolute;
-    left: 32px;
-    right: 32px;
-    bottom: 40px;
-    display: grid;
-    gap: 16px;
-    text-align: center;
-  }
-  .it .welcome small { font-size: 11px; line-height: 1.5; color: rgb(255 255 255 / 0.75); }
-
-  /* ---------- 1 Home ---------- */
-  .it .greet { display: flex; align-items: center; gap: 10px; margin-bottom: 14px; }
-  .it .greet > div { flex: 1; min-width: 0; }
-  .it .greet small { display: block; font-size: 12px; color: var(--sub); }
-  .it .greet strong { font: 600 15px "Sora", sans-serif; }
+  .it .bt.line { border: 1px solid var(--edge); background: #fff; color: var(--head); }
+  .it .bt.soft { background: var(--field); color: var(--head); }
+  .it .bt.tall { flex: none; height: 56px; }
+  .it .ic,
   .it .av {
     display: grid;
+    flex: none;
     place-items: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 50%;
-    background: var(--tint);
-    font: 700 14px "DM Sans", sans-serif;
-    color: var(--accent);
-  }
-  .it .bell {
-    display: grid;
-    place-items: center;
-    width: 38px;
-    height: 38px;
-    border-radius: 50%;
-    background: var(--muted);
-  }
-  .it h5 { margin: 6px 0 12px; font: 600 24px/1.2 "Sora", sans-serif; letter-spacing: -0.01em; }
-  .it[data-lang="ur"] h5 { font: 600 21px/1.9 "Noto Nastaliq Urdu", serif; }
-  .it .search {
-    display: flex;
-    align-items: center;
-    gap: 8px;
+    width: 44px;
     height: 44px;
-    padding: 0 14px;
+    border-radius: 50%;
+    background: var(--field);
+  }
+  .it .ic.sm { width: 36px; height: 36px; }
+  .it .ic.gr { background: var(--tint); color: var(--deep); }
+  .it .ic.bad { background: #fdeceb; color: #b42318; }
+  .it .av { background: var(--tint); font: 600 15px "Sora", sans-serif; color: var(--deep); }
+  .it .av.warm { background: var(--warm); color: var(--warm-ink); }
+  .it .av.dk { background: var(--deep); color: #fff; }
+  .it .row { display: flex; align-items: center; gap: 12px; }
+  .it .row > em { font-size: 14px; font-weight: 600; color: var(--deep); }
+  .it .row > strong { font-size: 15px; font-weight: 600; white-space: nowrap; }
+  .it .row > svg { color: var(--sub); }
+  .it .tx { display: grid; flex: 1; min-width: 0; }
+  .it .fix { padding: 14px; }
+  .it .mine { display: flex; align-items: center; gap: 12px; }
+  .it .mine b { font-size: 16px; }
+  .it .mine.tint { padding: 14px; border-radius: 20px; background: #fff8ee; }
+  .it .sq {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 50px;
+    height: 50px;
     border-radius: 14px;
-    background: var(--muted);
-    font-size: 14px;
+    background: var(--warm);
+    color: var(--warm-ink);
+  }
+  .it .foot1,
+  .it .foot2 { display: flex; flex: none; gap: 10px; padding: 12px 20px 30px; }
+  .it .foot2 { border-top: 1px solid #eeeeeb; }
+  .it .foot2 .line { flex: none; width: 104px; }
+
+  /* ---------- Price ---------- */
+  .it .two { display: flex; padding: 4px; border-radius: 999px; background: var(--field); }
+  .it .two span {
+    flex: 1;
+    padding: 12px 0;
+    border-radius: 999px;
+    font-weight: 600;
+    text-align: center;
     color: var(--sub);
   }
-  .it .cats {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin-top: 14px;
-  }
-  .it .cat {
-    display: grid;
-    justify-items: start;
-    gap: 8px;
-    padding: 12px;
-    border: 1px solid var(--line);
-    border-radius: 16px;
+  .it .two .on { background: #fff; color: var(--head); box-shadow: 0 1px 4px rgb(13 13 13 / 0.12); }
+  .it .range { padding: 16px; border-radius: 24px; }
+  .it .ends { display: flex; align-items: center; gap: 8px; }
+  .it .ends > i { flex: none; width: 10px; height: 2px; background: #9a9a96; }
+  .it .ends > span { flex: 1; padding: 8px 14px 9px; border: 1.5px solid var(--line); border-radius: 16px; }
+  .it .ends small { display: block; }
+  .it .ends b { display: flex; align-items: baseline; gap: 5px; font: 700 24px/1.25 "Sora", sans-serif; letter-spacing: -0.03em; }
+  .it .ends em { font: 600 14px "DM Sans", sans-serif; letter-spacing: 0; color: var(--sub); }
+  .it .track { --lo: 11.1%; --hi: 33.3%; position: relative; height: 44px; margin: 10px 14px 0; }
+  .it .track i { position: absolute; }
+  .it .track::before,
+  .it .track .fill { content: ""; position: absolute; top: 19px; height: 6px; border-radius: 3px; }
+  .it .track::before { inset-inline: 0; background: #ececec; }
+  .it .track .fill { left: var(--lo); width: calc(var(--hi) - var(--lo)); background: var(--green); transform-origin: left; }
+  .it .track .th {
+    top: 9px;
+    width: 26px;
+    height: 26px;
+    margin-left: -13px;
+    border: 4px solid var(--green);
+    border-radius: 50%;
     background: #fff;
   }
-  .it .cat .tile {
-    display: grid;
-    place-items: center;
-    width: 42px;
-    height: 42px;
-    border-radius: 12px;
-    background: var(--muted);
-    color: var(--accent);
-    transition: background 0.4s, color 0.4s;
-  }
-  .it .cat b { font: 600 13.5px "DM Sans", sans-serif; }
-  /* The one she will tap lifts as the cursor arrives. */
-  .it[data-playing="true"] .cat.hit { animation: it-pick 1.4s 4.2s var(--ease) both; }
-  .it .cat.hit { transition: border-color 0.3s, box-shadow 0.3s; }
-  @keyframes it-pick {
-    0% { }
-    50%, 100% { border-color: var(--green); box-shadow: 0 6px 16px -6px rgb(15 122 71 / 0.45); transform: translateY(-2px); }
-  }
-  .it .near {
+  .it .track .lo { left: var(--lo); }
+  .it .track .up { left: var(--hi); }
+  .it .lim { display: flex; justify-content: space-between; font-size: 12.5px; color: var(--sub); }
+  .it .chips3,
+  .it .days,
+  .it .raise { display: flex; gap: 8px; }
+  .it .chips3 { margin-top: 14px; }
+  .it :is(.chips3, .days, .raise) > span {
     display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-top: 12px;
-    padding: 10px 12px;
-    border-radius: 14px;
-    background: var(--muted);
-  }
-  .it .near > div { flex: 1; min-width: 0; }
-  .it .near b { display: block; font: 600 13.5px "DM Sans", sans-serif; }
-  .it .near small { display: block; font-size: 11.5px; color: var(--sub); }
-  .it .av.sm { width: 34px; height: 34px; font-size: 12px; background: #fff; }
-  .it .vf {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: var(--tint);
-    font: 700 10.5px "DM Sans", sans-serif;
-    font-style: normal;
-    color: var(--green);
-  }
-  .it .ghostbtn {
-    display: flex;
+    flex: 1;
     align-items: center;
     justify-content: center;
     gap: 6px;
     height: 44px;
-    margin-top: 12px;
-    border: 1.5px dashed #b9c6bf;
-    border-radius: 14px;
-    font: 600 13.5px "DM Sans", sans-serif;
-    color: var(--accent);
-  }
-  .it .nav {
-    position: absolute;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    display: flex;
-    justify-content: space-around;
-    padding: 10px 10px 30px;
-    border-top: 1px solid var(--line);
-    background: rgb(255 255 255 / 0.94);
-  }
-  .it .nav > span {
-    display: grid;
-    justify-items: center;
-    gap: 2px;
-    font-size: 10.5px;
-    color: var(--sub);
-  }
-  .it .nav .on { color: var(--accent); font-weight: 700; }
-
-  /* ---------- 3 Price ---------- */
-  .it .segc {
-    display: flex;
-    padding: 3px;
-    border-radius: 12px;
-    background: var(--muted);
-  }
-  .it .segc > span {
-    flex: 1;
-    padding: 9px 0;
-    border-radius: 9px;
-    text-align: center;
-    font: 600 13px "DM Sans", sans-serif;
-    color: var(--sub);
-  }
-  .it .segc .on { background: #fff; color: var(--accent); box-shadow: 0 1px 3px rgb(0 0 0 / 0.1); }
-  .it .amount {
-    display: flex;
-    align-items: baseline;
-    justify-content: center;
-    gap: 6px;
-    margin: 18px 0 4px;
-    direction: ltr;
-  }
-  .it .amount small { font: 600 22px "Sora", sans-serif; color: var(--sub); }
-  .it .amount b { font: 700 46px/1 "Sora", sans-serif; letter-spacing: -0.02em; color: var(--accent); }
-  .it .range { text-align: center; font-size: 12.5px; color: var(--sub); }
-  .it .range b { color: var(--head); font-weight: 600; }
-  .it .pills { display: flex; gap: 8px; margin-top: 12px; }
-  .it .pills > span {
-    flex: 1;
-    padding: 9px 0;
-    border: 1px solid var(--line);
+    border: 1px solid var(--edge);
     border-radius: 999px;
-    text-align: center;
-    font: 600 13px "DM Sans", sans-serif;
-    color: var(--accent);
-    transition: background 0.4s, color 0.4s, border-color 0.4s;
-  }
-  .it .pills .pick { background: var(--accent); border-color: var(--accent); color: #fff; }
-  .it .scr.on .pills:first-of-type .pick { animation: it-selectpill 0.6s 1.4s var(--ease) both; }
-  @keyframes it-selectpill { from { background: #fff; color: var(--accent); border-color: var(--line); } }
-  .it .fee {
-    display: grid;
-    gap: 2px;
-    margin-top: 14px;
-    padding: 12px 14px;
-    border-radius: 12px;
-    background: var(--tint);
-    font-size: 12.5px;
-    color: var(--sub);
-  }
-  .it .fee strong { font: 600 13px "DM Sans", sans-serif; color: var(--accent); }
-  .it .fee i { font-style: normal; font-weight: 700; }
-  .it .tip {
-    display: flex;
-    gap: 7px;
-    margin-top: 10px;
-    font-size: 11.5px;
-    line-height: 1.45;
-    color: var(--sub);
-  }
-  .it .tip svg { flex: none; margin-top: 2px; color: var(--saffron-d); }
-
-  /* ---------- Done screens ---------- */
-  .it .center {
-    position: absolute;
-    inset: 120px 26px auto;
-    display: grid;
-    justify-items: center;
-    text-align: center;
-    gap: 10px;
-  }
-  .it .badge {
-    display: grid;
-    place-items: center;
-    width: 84px;
-    height: 84px;
-    margin-bottom: 8px;
-    border-radius: 50%;
-    background: var(--accent);
-    color: #fff;
-    box-shadow: 0 0 0 10px var(--tint), 0 0 0 22px rgb(230 243 236 / 0.5);
-  }
-  .it .badge.saf { background: var(--saffron); box-shadow: 0 0 0 10px rgb(232 134 10 / 0.14), 0 0 0 22px rgb(232 134 10 / 0.07); }
-  .it .scr.on .badge { animation: it-pop 0.8s 0.3s var(--e) both; }
-  @keyframes it-pop { 0% { transform: scale(0.4); opacity: 0; } 60% { transform: scale(1.08); opacity: 1; } 100% { transform: scale(1); } }
-  .it .center h4 { margin: 8px 0 0; font: 700 26px/1.2 "Sora", sans-serif; }
-  .it[data-lang="ur"] .center h4 { font: 600 22px/1.9 "Noto Nastaliq Urdu", serif; }
-  .it .center p { margin: 0; max-width: 270px; font-size: 14px; line-height: 1.5; color: var(--sub); }
-  .it .info { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; width: 100%; }
-  .it .info li {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 11px 14px;
-    border-radius: 12px;
-    background: var(--muted);
-    text-align: start;
     font-size: 13px;
-    color: var(--accent);
+    font-weight: 600;
+    white-space: nowrap;
   }
-  .it .wa {
-    display: inline-flex;
-    align-items: center;
-    gap: 7px;
-    margin-top: 6px;
-    font: 600 13.5px "DM Sans", sans-serif;
-    color: #1a8f4a;
-  }
-  .it .center .lab { margin-top: 14px; justify-self: start; }
-  .it .steps { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; width: 100%; }
-  .it .steps li {
-    display: flex;
-    gap: 12px;
-    padding: 12px;
-    border-radius: 14px;
-    background: #fff;
-    border: 1px solid #f0e3cf;
-    text-align: start;
-  }
-  .it .steps li > span {
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
-    background: rgb(232 134 10 / 0.12);
-    color: var(--saffron-d);
-  }
-  .it .steps b { display: block; font: 600 13.5px "DM Sans", sans-serif; }
-  .it .steps small { display: block; font-size: 12px; line-height: 1.4; color: var(--sub); }
+  .it .days > span { height: 46px; font-size: 14px; }
+  .it .raise > span { height: 46px; font-size: 15px; }
+  .it .chips3 .on { border-color: var(--green); background: var(--tint); color: var(--deep); }
+  .it .days .on { border-color: var(--head); background: var(--head); color: #fff; }
+  .it .total { display: flex; align-items: baseline; justify-content: space-between; padding: 0 4px; font-size: 14px; color: var(--sub); }
+  .it .total b { display: flex; gap: 5px; font: 600 16px/1.3 "Sora", sans-serif; letter-spacing: -0.02em; white-space: nowrap; color: var(--head); }
+  /* The top of the range opens from 300 to 400, and the total follows. */
+  .it .roll { display: inline-grid; overflow: hidden; }
+  .it .roll > span { grid-area: 1 / 1; }
+  .it .roll > span:first-child { opacity: 0; }
+  .it .scr.on .roll > span:first-child { animation: it-out 0.35s 1.9s var(--ease) backwards; }
+  .it .scr.on .roll > span:last-child { animation: it-up 0.35s 1.9s var(--ease) backwards; }
+  .it .scr.on .up { animation: it-hi 0.9s 1.3s var(--ease) backwards; }
+  .it .scr.on .track .fill { animation: it-fill 0.9s 1.3s var(--ease) backwards; }
+  @keyframes it-out { from { opacity: 1; transform: none; } to { opacity: 0; transform: translateY(-70%); } }
+  @keyframes it-up { from { opacity: 0; transform: translateY(70%); } }
+  @keyframes it-hi { from { left: 22.2%; } }
+  @keyframes it-fill { from { transform: scaleX(0.5); } }
 
-  /* ---------- Worker: camera ---------- */
-  .it .cam .view {
-    position: relative;
-    height: 330px;
-    margin: 6px 0 12px;
-    border-radius: 20px;
-    background:
-      radial-gradient(120% 90% at 30% 20%, #26302b, #121614 70%);
-    overflow: hidden;
+  /* ---------- Review ---------- */
+  .it .list { overflow: hidden; }
+  .it .list .row { padding: 11px 16px 11px 14px; }
+  .it .list .row + .row { border-top: 1px solid #eeeeeb; }
+  .it .sheet {
+    display: grid;
+    flex: none;
+    gap: 14px;
+    padding: 20px 20px 30px;
+    border-radius: 28px 28px 0 0;
+    box-shadow: 0 -1px 0 var(--line), 0 -10px 30px rgb(13 13 13 / 0.09);
+  }
+  .it .scr.on .sheet { animation: it-sheet 0.7s 0.45s var(--e) backwards; }
+  @keyframes it-sheet { from { transform: translateY(100%); } }
+  .it .pay { display: flex; align-items: flex-end; justify-content: space-between; }
+  .it .pay small { display: block; font-size: 14px; }
+  .it .pay b { font: 700 26px/1.3 "Sora", sans-serif; letter-spacing: -0.03em; }
+  .it .pay em { display: flex; align-items: center; gap: 4px; padding-bottom: 6px; font-size: 14px; font-weight: 600; color: var(--deep); }
+  .it .sheet dl { display: grid; gap: 8px; padding: 12px 14px; border-radius: 16px; background: var(--field); font-size: 14px; color: var(--body); }
+  .it .sheet dl div { display: flex; justify-content: space-between; }
+  .it .sheet .sum { padding-top: 8px; border-top: 1px solid var(--line); font-weight: 600; color: var(--head); }
+  .it .sheet p { font-size: 13px; text-align: center; color: var(--sub); }
+
+  /* ---------- Just posted ---------- */
+  .it .radar { position: relative; flex: none; width: 236px; height: 236px; margin: 0 auto; }
+  .it .radar > * { position: absolute; border-radius: 50%; }
+  .it .radar .r1 { inset: 0; background: #f3f8f4; }
+  .it .radar .r2 { inset: 34px; background: #e4f1e8; }
+  .it .radar .r3 { inset: 68px; background: #cfe7d7; }
+  .it .radar .ping { inset: 82px; background: rgb(18 135 63 / 0.18); opacity: 0; }
+  .it .scr.on .ping { animation: it-ping 2.4s 0.6s ease-out infinite; }
+  @keyframes it-ping { from { transform: scale(0.8); opacity: 1; } to { transform: scale(2.6); opacity: 0; } }
+  .it .radar .hub { inset: 90px; display: grid; place-items: center; background: var(--green); color: #fff; }
+  .it .radar .dot {
     display: grid;
     place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--line);
+    background: #fff;
+    box-shadow: 0 3px 10px rgb(13 13 13 / 0.08);
+    color: var(--deep);
   }
-  .it .cam .c { position: absolute; width: 26px; height: 26px; border: 3px solid #fff; border-radius: 6px; }
-  .it .cam .tl { top: 46px; left: 24px; border-right: 0; border-bottom: 0; }
-  .it .cam .tr { top: 46px; right: 24px; border-left: 0; border-bottom: 0; }
-  .it .cam .bl { bottom: 46px; left: 24px; border-right: 0; border-top: 0; }
-  .it .cam .br { bottom: 46px; right: 24px; border-left: 0; border-top: 0; }
-  .it .cam .card {
-    position: relative;
-    width: 232px;
-    height: 148px;
-    border-radius: 12px;
-    background: linear-gradient(135deg, #e9efe6, #cfdcd0);
-    transform: rotate(-3deg) scale(0.92);
-    opacity: 0.4;
-  }
-  .it .cam .scr.on .card { animation: it-card 2.4s 0.8s var(--e) forwards; }
-  @keyframes it-card { to { transform: rotate(0) scale(1); opacity: 1; } }
-  .it .card i { position: absolute; background: #9fb3a6; border-radius: 3px; }
-  .it .card .face { left: 14px; top: 30px; width: 54px; height: 66px; border-radius: 8px; background: #8aa394; }
-  .it .card .l1 { right: 16px; top: 34px; width: 110px; height: 8px; }
-  .it .card .l2 { right: 16px; top: 54px; width: 86px; height: 8px; }
-  .it .card .l3 { left: 14px; bottom: 16px; width: 204px; height: 8px; }
-  .it .cam .scan {
+  .it .radar .d0 { left: 14px; top: 58px; }
+  .it .radar .d1 { left: 176px; top: 30px; }
+  .it .radar .d2 { left: 186px; top: 146px; }
+  .it .radar .d3 { left: 34px; top: 166px; }
+  .it .scr.on .dot { animation: it-pop 0.5s calc(0.8s + var(--k) * 0.28s) var(--ease) backwards; }
+  @keyframes it-pop { from { opacity: 0; transform: scale(0.5); } }
+  .it .say { text-align: center; }
+  .it .say h4 { font-size: 24px; }
+  .it .say p { max-width: 290px; margin: 8px auto 0; line-height: 1.45; color: var(--sub); }
+  .it .scr .line3 { padding: 16px; list-style: none; }
+  .it .line3 li { position: relative; display: grid; padding: 0 0 12px 36px; }
+  .it .line3 li:last-child { padding-bottom: 0; }
+  .it .line3 b { line-height: 24px; }
+  .it .line3 i {
     position: absolute;
-    left: 24px;
-    right: 24px;
-    top: 60px;
-    height: 2px;
-    background: linear-gradient(90deg, transparent, #4ade80, transparent);
-    box-shadow: 0 0 14px #4ade80;
-    opacity: 0;
-  }
-  .it .cam .scr.on .scan { animation: it-scan 2.4s 0.9s ease-in-out both; }
-  @keyframes it-scan { 0% { top: 60px; opacity: 0; } 15% { opacity: 1; } 85% { opacity: 1; } 100% { top: 262px; opacity: 0; } }
-  .it .cam .hint {
-    position: absolute;
-    bottom: 12px;
     left: 0;
-    right: 0;
-    text-align: center;
-    font-size: 12px;
-    color: rgb(255 255 255 / 0.75);
-  }
-  .it .steady { margin: 0; text-align: center; font-size: 12px; color: rgb(255 255 255 / 0.6); }
-  .it .cam .cta { display: grid; place-items: center; }
-  .it .shutter {
     display: grid;
     place-items: center;
-    width: 70px;
-    height: 70px;
-    border: 4px solid #fff;
+    width: 24px;
+    height: 24px;
+    border: 2px dashed #9a9a96;
     border-radius: 50%;
   }
-  .it .shutter i { width: 52px; height: 52px; border-radius: 50%; background: #fff; }
+  .it .line3 .ok i { border: 0; background: var(--green); color: #fff; }
+  .it .line3 .ok::before { content: ""; position: absolute; left: 11px; top: 24px; bottom: 0; width: 2px; background: var(--green); }
+  .it .line3 .ok + .ok::before { background: var(--line); }
 
-  /* ---------- Worker: fingerprints ---------- */
-  .it .hand {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-bottom: 10px;
-    padding: 14px;
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    background: #fff;
-  }
-  .it .hand > div { flex: 1; min-width: 0; }
-  .it .hand b { display: block; font: 600 14.5px "DM Sans", sans-serif; }
-  .it .hand small { display: block; font-size: 12px; line-height: 1.4; color: var(--sub); }
-  .it .fp {
+  /* ---------- No offers yet ---------- */
+  .it .quiet { display: flex; align-items: center; gap: 14px; padding: 20px 18px; border-radius: 24px; background: #fff8ee; }
+  .it .quiet > span { display: grid; flex: none; place-items: center; width: 60px; height: 60px; border-radius: 50%; background: #ffe7c2; color: var(--warm-ink); }
+  .it .quiet h4 { font-size: 22px; }
+  .it .quiet p { margin-top: 4px; font-size: 14px; line-height: 1.45; color: var(--body); }
+  .it .tight h5 { margin-top: 4px; font-size: 17px; }
+  .it .raise { margin-top: 12px; }
+  .it[data-playing="true"] .scr.on .pick { animation: it-pick 0.4s 5.8s var(--ease) both; }
+  @keyframes it-pick { to { border-color: var(--green); background: var(--tint); color: var(--deep); } }
+  .it .cancel { flex: none; padding: 0 0 34px; font-weight: 600; text-align: center; color: #b42318; }
+
+  /* ---------- Home and jobs ---------- */
+  .it .scr .home-c { gap: 18px; padding-top: 2px; }
+  .it .home-c > * { flex: none; }
+  .it .home-c h4 { font-size: 28px; }
+  .it .hi { display: flex; align-items: center; gap: 10px; }
+  .it .hi b { flex: 1; }
+  .it .find { display: flex; align-items: center; gap: 10px; height: 52px; padding: 0 18px; border-radius: 999px; background: var(--field); color: var(--sub); }
+  .it .kinds { display: flex; gap: 10px; }
+  .it .kinds > span { display: grid; flex: 1 1 0; align-content: start; gap: 10px; padding: 14px 12px; border: 1px solid var(--line); border-radius: 20px; font-size: 14px; font-weight: 600; line-height: 1.3; }
+  .it .who + .who { margin-top: 2px; }
+  .it .home-c h5 + .who { margin-top: -4px; }
+  .it .scr .work-c { gap: 14px; }
+  .it .work-c h4 { margin: 44px 0 2px; }
+  /* The taller alert pushes the list down instead of hiding its title. */
+  .it .work-c.room h4 { margin-top: 112px; }
+  .it .scr.on .room h4 { animation: it-room 0.75s 0.9s var(--e) backwards; }
+  @keyframes it-room { from { margin-top: 44px; } }
+  .it .nav {
     position: relative;
-    display: grid;
-    place-items: center;
-    flex: none;
-    width: 54px;
-    height: 54px;
-    border-radius: 14px;
-    background: var(--muted);
-    color: var(--accent);
-    overflow: hidden;
-  }
-  .it .fp.ok { background: var(--tint); color: var(--green); }
-  .it .tag {
-    padding: 4px 9px;
-    border-radius: 999px;
-    background: var(--muted);
-    font: 700 10.5px "DM Sans", sans-serif;
-    font-style: normal;
-    letter-spacing: 0.06em;
-    color: var(--accent);
-  }
-  .it .tag.ok { background: var(--tint); color: var(--green); }
-  .it .sweep {
-    position: absolute;
-    left: 0;
-    right: 0;
-    top: 0;
-    height: 3px;
-    background: #4ade80;
-    box-shadow: 0 0 10px #4ade80;
-    opacity: 0;
-  }
-  .it .hand.left .s2,
-  .it .hand.left .t2 { display: none; }
-  .it .hand.left .t2 { }
-  .it .scr.on .hand.left .sweep { animation: it-sweep 1.6s 1.2s ease-in-out both; }
-  @keyframes it-sweep { 0% { top: 0; opacity: 1; } 50% { top: 50px; } 100% { top: 0; opacity: 0; } }
-  .it .scr.on .hand.left .fp { animation: it-fpdone 0.5s 2.8s var(--ease) both; }
-  @keyframes it-fpdone { to { background: var(--tint); color: var(--green); } }
-  .it .scr.on .hand.left .s1 { animation: it-gone 0.3s 2.8s both; }
-  .it .scr.on .hand.left .t1 { animation: it-gone 0.3s 2.8s both; }
-  .it .scr.on .hand.left .s2 { display: block; animation: it-fade 0.5s 2.9s both; }
-  .it .scr.on .hand.left .t2 { display: inline-block; animation: it-fade 0.5s 2.9s both; }
-  .it .hand.left .s1 { }
-  @keyframes it-gone { to { opacity: 0; position: absolute; visibility: hidden; } }
-  .it .hand.left > em.tag { white-space: nowrap; }
-  .it .nadra {
+    z-index: 1;
     display: flex;
-    gap: 8px;
-    margin: 14px 0 0;
-    padding: 12px;
-    border-radius: 12px;
-    background: var(--muted);
-    font-size: 11.5px;
-    line-height: 1.5;
-    color: var(--sub);
-  }
-  .it .nadra svg { flex: none; margin-top: 2px; color: var(--green); }
-  .it[data-lang="ur"] .nadra { line-height: 2; }
-  .it .pill.sand { transition: none; }
-  .it .scr.on .pill.sand { animation: it-dim 0.5s 2.9s both; }
-  .it .fingerprints-btn { }
-  @keyframes it-dim { from { opacity: 0.5; } }
-
-  /* ---------- Worker: matches ---------- */
-  .it .smart {
-    padding: 4px 9px;
-    border-radius: 999px;
-    background: rgb(232 134 10 / 0.14);
-    font: 700 10.5px "DM Sans", sans-serif;
-    letter-spacing: 0.06em;
-    color: var(--saffron-d);
-  }
-  .it .job {
-    display: grid;
-    gap: 6px;
-    margin-bottom: 10px;
-    padding: 14px;
-    border: 1px solid var(--line);
-    border-radius: 16px;
+    flex: none;
+    align-items: flex-start;
+    justify-content: space-around;
+    height: 86px;
+    padding: 12px 8px 0;
+    border-top: 1px solid var(--line);
     background: #fff;
   }
-  .it .job.first { border-color: #f0d6aa; box-shadow: 0 8px 20px -12px rgb(232 134 10 / 0.5); }
-  .it .job .top { display: flex; align-items: center; justify-content: space-between; }
-  .it .job em {
-    display: inline-flex;
-    align-items: center;
-    gap: 5px;
-    padding: 3px 8px;
-    border-radius: 999px;
-    background: var(--muted);
-    font: 700 10px "DM Sans", sans-serif;
-    font-style: normal;
-    letter-spacing: 0.05em;
-    color: var(--accent);
+  .it .nav > span { display: grid; justify-items: center; gap: 4px; min-width: 64px; font-size: 12px; font-weight: 600; color: var(--sub); }
+  .it .nav .on { color: var(--deep); }
+  .it .nav .plus { place-items: center; min-width: 0; width: 54px; height: 54px; margin-top: -4px; border-radius: 50%; background: var(--green); color: #fff; }
+
+  /* An alert drops in over whatever is open. */
+  .it .alert {
+    position: absolute;
+    inset: 50px 12px auto;
+    z-index: 5;
+    padding: 14px;
+    border-radius: 24px;
+    background: #fff;
+    box-shadow: 0 12px 36px rgb(13 13 13 / 0.2), 0 0 0 1px rgb(13 13 13 / 0.06);
   }
-  .it[data-lang="ur"] .job em { letter-spacing: 0; }
-  .it .match { font: 700 11px "DM Sans", sans-serif; font-style: normal; color: var(--green); }
-  .it .job h6 { margin: 0; font: 600 15px/1.3 "Sora", sans-serif; }
-  .it[data-lang="ur"] .job h6 { font: 600 14px/1.9 "Noto Nastaliq Urdu", serif; }
-  .it .job p {
-    margin: 0;
-    font-size: 12.5px;
-    line-height: 1.45;
-    color: var(--sub);
-    display: -webkit-box;
-    -webkit-line-clamp: 2;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-  .it .job .meta { display: flex; align-items: center; justify-content: space-between; font-size: 12px; color: var(--sub); }
-  .it .job .meta > span { display: inline-flex; align-items: center; gap: 4px; }
-  .it .job .meta strong { font: 700 14px "DM Sans", sans-serif; color: var(--head); }
+  .it .scr.on .alert { animation: it-drop 0.75s 0.9s var(--e) backwards; }
+  @keyframes it-drop { from { transform: translateY(-260px); } }
+  .it .a-top { display: flex; align-items: flex-start; gap: 12px; }
+  .it .a-top > div { flex: 1; min-width: 0; }
+  .it .a-top b { font-weight: 700; }
+  .it .a-top p { margin-top: 1px; font-size: 14px; line-height: 1.4; color: var(--body); }
+  .it .a-top > svg { flex: none; margin: 2px; color: var(--sub); }
+  .it .a-do { display: flex; gap: 8px; margin-top: 12px; }
+  .it .a-do .bt { height: 44px; font-size: 15px; }
 
   @media (prefers-reduced-motion: reduce) {
     .it .scr,
@@ -1369,9 +865,6 @@ const cats = [
     .it .scr.past,
     .it .scr.future { transition: opacity 0.2s, visibility 0s; transform: none; }
     .it .scr:not(.on) { opacity: 0; }
-    .it .scr.on .rise,
-    .it .scr.on .type,
-    .it .scr.on .badge,
-    .it .scr.on .rings { animation: none; }
+    .it .scr.on * { animation: none !important; }
   }
 </style>

@@ -9,42 +9,44 @@ meta:
   - { label: Market, value: "Karachi first, GCC next" }
 ndaRecreated: false
 widget: phone-tour
-widgetIntro: "Hire a plumber, then be the plumber. Both sides of one app, rebuilt from its own front end. Let it play, or tap the glowing spot."
+widgetIntro: "Get four trousers hemmed, then be the tailor. Both sides of one job, rebuilt from the latest approved screens. Let it play, or tap the glowing spot."
 stats:
-  - { value: "2", unit: sides, label: "Hiring and working, one app, one switch" }
-  - { value: "47", unit: screens, label: "Eight flows, from first open to a finished job" }
-  - { value: "3", unit: critical bugs, label: "Found in testing and logged by me, with the expected fix" }
+  - { value: "2", unit: sides, label: "Hiring and working, one app, one account" }
+  - { value: "46", unit: notes, label: "From testing the first build, turned into the plan for the next one" }
+  - { value: "19", unit: of 19, label: "Re-test cases passed on a virtual phone. Real phones are next" }
 problem:
   - "Someone lets a stranger into their home. That stranger works before being paid. If either one hesitates, the marketplace doesn't exist."
-  - "isTyme is a local work marketplace: plumbers, cooks, tailors, tutors and the people who need them, many of them new to apps."
+  - "isTyme is a local work marketplace: tailors, cooks, tutors and the people who need them, many of them new to apps."
 constraints:
-  - "Workers verify their national ID before they can send an offer. No skip, even for a customer switching to worker mode."
-  - "Money is held until the customer confirms the job is done."
-  - "Every screen works in English and in Urdu, with the same components."
-decisionsIntro: "I led the audit and redesign. The behaviour stayed. Everything a person didn't need at that moment went."
+  - "A person approves each worker's national ID before that worker can send an offer. No skip, even for a customer switching to worker mode."
+  - "The app never touches the money. The customer pays the worker directly, so the full price has to be clear before anyone says yes."
+  - "Every screen works in English and in Urdu, mirrored, with the same components."
+decisionsIntro: "I led the audit and redesign, then tested the build and redesigned what didn't hold up."
 decisions:
-  - title: Answer "is this fair?" before it's asked
-    body: "The local price range sits under the number as the customer types it, and the total with the fee shows before posting. Offers come back with rating, jobs done and distance, and one clear way to hire."
-  - title: Make the safety step feel safe
-    body: "Verification is the biggest ask in the app, so the screens say why it's there and where the data goes. A photo that won't read turns the frame red and names the fix."
-  - title: One app, two roles
-    body: "A switch at the top of home moves between hiring and working. One account and one set of components, with a colour cue for the side you're on."
-  - title: Mirrored for Urdu, not just translated
-    body: "Layout, arrows and progress flip. Prices, phone numbers and the ID card frame don't. The copy is Urdu as Karachi speaks it, not textbook Urdu."
+  - title: Let people start without a price
+    body: "The old form asked for a fixed or hourly rate. That's a hard question if you've never hired a tailor. Now \"Get offers\" comes first, and naming a price means giving a range. Either way, the full total shows before they hire."
+  - title: Design the wait
+    body: "Posting used to end on a success screen, right where the worry starts. Now the screen says who's been told and what comes next. If no offers come, it suggests one small change. If the day passes, one tap makes the job live again."
+  - title: Put the action in the first line
+    body: "\"Job cancelled. Don't travel.\" A worker reads that on the road, so the instruction can't sit below the reason. Alerts that change someone's day stay until they're closed. The rest leave after six seconds."
+  - title: Cut what I'd already designed
+    body: "Hourly rates, an AI rewrite button and the fingerprint step are gone. Skilled trades came out of the first launch too, after market research and interviews. Fewer things to build, and fewer to explain."
 states:
-  - { icon: password, name: Wrong code, note: "Says how many tries are left, with a new code one tap away" }
-  - { icon: camera-slash, name: Photo not clear, note: Names the fix in both languages }
-  - { icon: wifi-slash, name: No internet, note: Shows saved information and a retry }
-  - { icon: hourglass-medium, name: No offers yet, note: "Says how many have seen it, then suggests a better price or a photo" }
-  - { icon: credit-card, name: Payment didn't go through, note: "Confirms no money left the wallet, offers another wallet" }
-  - { icon: prohibit, name: Job already taken, note: "Nothing counts against the worker, with similar jobs to look at" }
+  - { icon: hourglass-medium, name: No offers yet, note: "The job stays live, with a better price, a photo or more time one tap away" }
+  - { icon: calendar-x, name: The day passed, note: "Keeps the details, photos and price. Asks only for a new day" }
+  - { icon: prohibit, name: Job cancelled, note: "Tells the worker not to travel, then shows other jobs" }
+  - { icon: briefcase, name: Not selected, note: "Never says rejected. Points to similar jobs nearby" }
+  - { icon: camera-slash, name: ID photo not clear, note: "Says what to fix, then asks for the photos again" }
+  - { icon: password, name: Code expired, note: "Says why it didn't work and offers a new one" }
 evidence:
-  - "Testing the build turned up a profile flow that repeated itself, lost data between roles and said 'complete' too early. I logged all three as critical, with the expected behaviour: resume where you stopped, already filled in."
-  - "Eight flows and 47 screens in Figma, plus the style, copy and right-to-left rules the build team works from."
+  - "I tested the first build as a customer and as a worker, and wrote 46 notes. They became the plan for the next build."
+  - "I also logged three critical bugs in the profile flow: it repeated itself, lost data between roles and said 'complete' too early. Each came with the behaviour I expected instead."
+  - "The new screens are built, and all 19 re-test cases passed on a virtual phone. It isn't released yet."
+  - "Nine flows and 17 rules in one place, so design and build answer to the same page."
   - "The wordmark, drawn for it: a handwritten 'is' that becomes a smile, then a clock."
   - "I joined worker onboarding on the ground, with the people who'd use it."
 measureNote: "It's still in testing, so there are no numbers yet. These are the ones I'd watch at launch."
 measures:
-  - "Where workers drop off during verification, and how long it takes."
-  - "Posted jobs that get a first offer, and how fast."
-  - "Jobs that end with the customer confirming and the money released."
+  - "Where workers drop off while sending their ID, and how long approval takes."
+  - "Posted jobs that get a first offer, how fast, and what the no-offers screen rescues."
+  - "Jobs the customer confirms as done, and how many of them hire again."
