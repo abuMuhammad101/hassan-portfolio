@@ -1,9 +1,9 @@
 title: isTyme
 titleRest: Local Work Marketplace
-angle: Two strangers, one job, real money. I designed what lets them trust each other, then tested the build.
+angle: Two strangers, one job, real money. I cofounded the app that has to earn trust from both.
 order: 8
 meta:
-  - { label: Role, value: "Product and brand design" }
+  - { label: Role, value: "Cofounder, product owner, designer" }
   - { label: Platform, value: "iOS and Android" }
   - { label: Status, value: "In testing" }
   - { label: Market, value: "Karachi first, GCC next" }
@@ -12,8 +12,8 @@ widget: phone-tour
 widgetIntro: "Get four trousers hemmed, then be the tailor. Both sides of one job, rebuilt from the latest approved screens. Let it play, or tap the glowing spot."
 stats:
   - { value: "2", unit: sides, label: "Hiring and working, one app, one account" }
-  - { value: "46", unit: notes, label: "From testing the first build, turned into the plan for the next one" }
-  - { value: "19", unit: of 19, label: "Re-test cases passed on a virtual phone. Real phones are next" }
+  - { value: "9", unit: flows, label: "From sign-up to a finished job, designed as one product" }
+  - { value: "3", unit: hats, label: "Cofounder, product owner and designer, since the first idea" }
 problem:
   - "Someone lets a stranger into their home. That stranger works before being paid. If either one hesitates, the marketplace doesn't exist."
   - "isTyme is a local work marketplace: tailors, cooks, tutors and the people who need them, many of them new to apps."
@@ -21,7 +21,7 @@ constraints:
   - "A person approves each worker's national ID before that worker can send an offer. No skip, even for a customer switching to worker mode."
   - "The app never touches the money. The customer pays the worker directly, so the full price has to be clear before anyone says yes."
   - "Every screen works in English and in Urdu, mirrored, with the same components."
-decisionsIntro: "I led the audit and redesign, then tested the build and redesigned what didn't hold up."
+decisionsIntro: "I've been here since it was an idea. I decide what we build, design how it works, and stay with it through production."
 decisions:
   - title: Let people start without a price
     body: "The old form asked for a fixed or hourly rate. That's a hard question if you've never hired a tailor. Now \"Get offers\" comes first, and naming a price means giving a range. Either way, the full total shows before they hire."
@@ -30,7 +30,7 @@ decisions:
   - title: Put the action in the first line
     body: "\"Job cancelled. Don't travel.\" A worker reads that on the road, so the instruction can't sit below the reason. Alerts that change someone's day stay until they're closed. The rest leave after six seconds."
   - title: Cut what I'd already designed
-    body: "Hourly rates, an AI rewrite button and the fingerprint step are gone. Skilled trades came out of the first launch too, after market research and interviews. Fewer things to build, and fewer to explain."
+    body: "Hourly rates, an AI rewrite button and the fingerprint step are gone. I drew some of them, and I made the call to drop them. Fewer things to build, and fewer to explain."
 states:
   - { icon: hourglass-medium, name: No offers yet, note: "The job stays live, with a better price, a photo or more time one tap away" }
   - { icon: calendar-x, name: The day passed, note: "Keeps the details, photos and price. Asks only for a new day" }
@@ -39,12 +39,11 @@ states:
   - { icon: camera-slash, name: ID photo not clear, note: "Says what to fix, then asks for the photos again" }
   - { icon: password, name: Code expired, note: "Says why it didn't work and offers a new one" }
 evidence:
-  - "I tested the first build as a customer and as a worker, and wrote 46 notes. They became the plan for the next build."
-  - "I also logged three critical bugs in the profile flow: it repeated itself, lost data between roles and said 'complete' too early. Each came with the behaviour I expected instead."
-  - "The new screens are built, and all 19 re-test cases passed on a virtual phone. It isn't released yet."
-  - "Nine flows and 17 rules in one place, so design and build answer to the same page."
+  - "Cofounder from day one. I helped shape the idea, and I still answer for what it's become."
+  - "Product owner through production. I decide what goes in, what waits and what gets cut."
+  - "The whole interface is mine: nine flows, both sides of the app, in English and Urdu."
+  - "The design doesn't stop at handover. I test each build, and work with engineering until it behaves the way it was drawn."
   - "The wordmark, drawn for it: a handwritten 'is' that becomes a smile, then a clock."
-  - "I joined worker onboarding on the ground, with the people who'd use it."
 measureNote: "It's still in testing, so there are no numbers yet. These are the ones I'd watch at launch."
 measures:
   - "Where workers drop off while sending their ID, and how long approval takes."

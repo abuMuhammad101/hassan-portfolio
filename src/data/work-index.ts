@@ -77,7 +77,7 @@ export const workIndex: WorkRow[] = [
     kind: "product",
     name: "isTyme",
     tags: ["Marketplace", "Mobile"],
-    angle: "Two strangers, one job, real money. Designed for trust, then tested on the build.",
+    angle: "Two strangers, one job, real money. I cofounded the app that has to earn trust from both.",
     page: "istyme",
   },
   {
