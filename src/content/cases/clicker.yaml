@@ -15,7 +15,7 @@ stats:
   - { value: "2", unit: industry packs, label: "Jobs and projects, and recurring billing. Two more are planned" }
   - { value: "458", unit: tests, label: "Passing on the backend, with a denial test for every permission rule" }
 problem:
-  - Small businesses outgrow spreadsheets, then buy software built for someone else. Crowded screens, the vendor's words and a setup that needs a consultant. Clicker is my answer: a custom SaaS where the core stays the same and an industry pack makes it yours.
+  - Small businesses outgrow spreadsheets, then buy software built for someone else. Crowded screens, the vendor's words and a setup that needs a consultant. Clicker is my answer, a custom SaaS where the core stays the same and an industry pack makes it yours.
   - "The bet: describe a trade once, as a pack, and the lists, forms, filters and permissions follow. No module gets hand-drawn screens, so my design time goes where trust is won or lost: setup, what to do next, and anything that moves money."
 constraints:
   - "One product for every trade. If a screen needs to know which industry it is showing, the design is wrong."
