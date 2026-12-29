@@ -1,131 +1,26 @@
 ---
-/* Clicker on a quiet canvas: the real app in a window, and the few lines of
-   model code that drew each screen typed into an editor beside it. The
-   window's tabs are the chapters. Screens are captured from the running
-   product with its demo seed. */
+/* Clicker on a quiet canvas: the working app in a window. The window's tabs
+   are the chapters. Screens are captured from the running build with its
+   demo data. */
 import Icon from "../Icon.astro";
 import PaintStage from "../PaintStage.astro";
 import "../../styles/story.css";
 
-type Ch = { tab: string; icon: string; title: string; note: string; path: string[]; code: string[]; shot: string; dark?: boolean };
+type Ch = { tab: string; icon: string; title: string; note: string; shot: string; dark?: boolean };
 
 const chapters: Ch[] = [
-  {
-    tab: "Aging",
-    icon: "hourglass-medium",
-    title: "The schema draws the list",
-    note: "A few lines declare the Aging view. Nobody drew this screen.",
-    path: ["billing", "models.py", "Bill.Schema"],
-    code: [
-      "views = [{",
-      "    'key': 'aging',",
-      "    'filters': ['state:in:posted',",
-      "                'balance:gte:0.01'],",
-      "    'group_by': 'days_overdue',",
-      "    'ordering': '-balance',",
-      "}]",
-    ],
-    shot: "w-aging",
-  },
-  {
-    tab: "Bill",
-    icon: "receipt",
-    title: "Peek, don't navigate",
-    note: "A row opens beside the list. The same form renderer, unaware it's in a drawer.",
-    path: ["records", "open.ts"],
-    code: [
-      "openRecord('billing.bill', id, {",
-      "  surface: 'peek',",
-      "})",
-      "",
-      "// a new container is one registration",
-      "registerSurface('peek', PeekDrawer)",
-    ],
-    shot: "w-bill-peek",
-  },
-  {
-    tab: "Recovery",
-    icon: "hand-coins",
-    title: "Workflow, declared",
-    note: "The recovery path and the money owed are declarations too.",
-    path: ["water", "models.py", "RecoveryCase.Schema"],
-    code: [
-      "workflow = {",
-      "    'field': 'state',",
-      "    'path': ['open', 'notice_1',",
-      "             'notice_2', 'legal',",
-      "             'instalment', 'settled'],",
-      "}",
-    ],
-    shot: "w-recovery",
-  },
-  {
-    tab: "Jobs",
-    icon: "boat",
-    title: "Another business, same engine",
-    note: "A port clearing agency on the same renderers, with no frontend changes.",
-    path: ["clearance", "models.py", "Job.Schema"],
-    code: [
-      "views = [{",
-      "    'key': 'by_stage',",
-      "    'group_by': 'state',",
-      "    # money and risk stay open",
-      "    'collapsed': ['booked', 'gate_out'],",
-      "}]",
-    ],
-    shot: "c-stages",
-  },
-  {
-    tab: "At risk",
-    icon: "warning",
-    title: "Risk rises to the top",
-    note: "Containers costing money by the day, ordered by the next deadline.",
-    path: ["clearance", "models.py", "Job.Schema"],
-    code: [
-      "{",
-      "    'key': 'at_risk',",
-      "    'filters': ['demurrage_status:in:",
-      "                 soon,urgent,accruing'],",
-      "    'ordering': 'demurrage_next_deadline',",
-      "}",
-    ],
-    shot: "c-risk",
-  },
-  {
-    tab: "Job",
-    icon: "package",
-    title: "Light and dark, one file",
-    note: "Every colour is a token, so dark mode costs nothing per screen.",
-    path: ["tokens.css"],
-    code: [
-      ":root {",
-      "  --accent: #4a3fcf;",
-      "}",
-      ":root[data-theme='dark'] {",
-      "  --accent: #8991ff;",
-      "}",
-    ],
-    shot: "c-job",
-    dark: true,
-  },
+  { tab: "Setup", icon: "chat-circle", title: "It asks, then it builds itself", note: "Name the work your way and the whole product uses that word.", shot: "setup" },
+  { tab: "Home", icon: "list-checks", title: "Open it and know what to do", note: "Every step waiting for you, and nothing you aren't allowed to do.", shot: "home" },
+  { tab: "Board", icon: "kanban", title: "See where the money is stuck", note: "Each stage totals its rupees. Red means a container is costing money today.", shot: "board" },
+  { tab: "Job", icon: "package", title: "One record, one next step", note: "What it is worth, where it stands and the single button that moves it.", shot: "job" },
+  { tab: "Command", icon: "terminal-window", title: "Nothing changes unseen", note: "Say what you need, read exactly what will happen, then confirm.", shot: "command" },
+  { tab: "Aging", icon: "hourglass-medium", title: "A second business, same screens", note: "A water board's unpaid bills by age. Nobody drew this list.", shot: "aging", dark: true },
+  { tab: "Phone", icon: "device-mobile", title: "It fits in a pocket", note: "The same product, for the person standing at the port.", shot: "phone" },
 ];
-
-const esc = (s: string) => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
-const hl = (line: string) => {
-  if (!line.trim()) return "&nbsp;";
-  const m = line.match(/^(\s*)(#|\/\/)(.*)$/);
-  if (m) return `${m[1]}<span class="c">${esc(m[2] + m[3])}</span>`;
-  return esc(line).replace(
-    /('[^']*')|(#[0-9a-fA-F]{6})|(--[a-z-]+)|\b(openRecord|registerSurface)\b/g,
-    (t, s, n, v) => `<span class="${s ? "s" : n ? "n" : v ? "v" : "f"}">${t}</span>`,
-  );
-};
 ---
 
 <div class="ck" data-ck data-mode="light" data-playing="false">
   <PaintStage tone="iris" pad="clamp(14px, 4vw, 48px)">
-  <div class="canvas">
-
     <div class="s-win app">
       <div class="s-bar">
         <span class="s-lights" aria-hidden="true"><i></i><i></i><i></i></span>
@@ -143,31 +38,18 @@ const hl = (line: string) => {
       <div class="screen">
         {chapters.map((c, i) => (
           <figure class:list={["shot", { on: i === 0, auto: c.dark }]} data-shot={i}>
-            <img class="lt" src={`/media/clicker/${c.shot}-light.webp`} alt={`Clicker, ${c.title}`} width="1600" height="1000" loading={i < 2 ? "eager" : "lazy"} decoding="async" />
-            <img class="dk" src={`/media/clicker/${c.shot}-dark.webp`} alt="" width="1600" height="1000" loading="lazy" decoding="async" />
+            <picture class="lt">
+              <source media="(max-width: 720px)" srcset={`/media/clicker/${c.shot}-light-phone.webp`} width="780" height="1280" />
+              <img src={`/media/clicker/${c.shot}-light.webp`} alt={`Clicker, ${c.title}`} width="1600" height="1000" loading={i < 2 ? "eager" : "lazy"} decoding="async" />
+            </picture>
+            <picture class="dk">
+              <source media="(max-width: 720px)" srcset={`/media/clicker/${c.shot}-dark-phone.webp`} width="780" height="1280" />
+              <img src={`/media/clicker/${c.shot}-dark.webp`} alt="" width="1600" height="1000" loading="lazy" decoding="async" />
+            </picture>
           </figure>
         ))}
       </div>
     </div>
-
-    <div class="s-win code" role="group" aria-label="The code behind the screen">
-      <div class="code-bar">
-        <span class="s-lights" aria-hidden="true"><i></i><i></i><i></i></span>
-      </div>
-      <div class="crumbs">
-        {chapters.map((c, i) => (
-          <p class:list={["path", { on: i === 0 }]} data-shot={i}>{c.path.map((p, k) => <>{k > 0 && <span class="sep">›</span>}<span>{p}</span></>)}</p>
-        ))}
-      </div>
-      <div class="body">
-        {chapters.map((c, i) => (
-          <pre class:list={["src", { on: i === 0 }]} data-shot={i}><code>{c.code.map((l, li) => (
-            <span class="ln" style={`--l:${li}`}><em>{li + 1}</em><span set:html={hl(l)} /></span>
-          ))}</code></pre>
-        ))}
-      </div>
-    </div>
-  </div>
   </PaintStage>
 
   <div class="s-foot">
@@ -205,25 +87,6 @@ const hl = (line: string) => {
     --line: #e6e4dc;
   }
 
-  .canvas {
-    position: relative;
-  }
-  @media (max-width: 720px) {
-    .ck :global(.paint-stage) {
-      margin-inline: calc(var(--space-3) * -1);
-      border-radius: 0;
-    }
-  }
-  .code-bar {
-    display: flex;
-    align-items: center;
-    height: 28px;
-    padding: 0 12px;
-  }
-  .code-bar .s-lights i {
-    width: 9px;
-    height: 9px;
-  }
   .mode {
     flex: none;
     display: grid;
@@ -268,6 +131,7 @@ const hl = (line: string) => {
   .shot.on {
     opacity: 1;
   }
+  .shot picture,
   .shot img {
     position: absolute;
     inset: 0;
@@ -293,119 +157,17 @@ const hl = (line: string) => {
     }
   }
 
-  /* The editor: light and small, floating over the app's corner. */
-  .code {
-    position: relative;
-    z-index: 2;
-    width: min(92%, 360px);
-    margin: -22px auto 0 10px;
-  }
-  .crumbs {
-    display: grid;
-    padding: 0 14px 8px;
-    border-bottom: 1px solid #efede8;
-  }
-  .path {
-    grid-area: 1 / 1;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 5px;
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    color: #6f6c64;
-    opacity: 0;
-    transition: opacity 0.3s;
-  }
-  .path.on {
-    opacity: 1;
-  }
-  .sep {
-    color: #b9b6ad;
-  }
-  .body {
-    display: grid;
-    padding: 10px 0 14px;
-  }
-  .src {
-    grid-area: 1 / 1;
-    margin: 0;
-    font-family: var(--font-mono);
-    font-size: 11.5px;
-    line-height: 1.75;
-    color: #2b2a26;
-    visibility: hidden;
-    overflow-x: auto;
-    scrollbar-width: none;
-  }
-  .src.on {
-    visibility: visible;
-  }
-  .src code {
-    display: grid;
-    min-width: max-content;
-  }
-  .ln {
-    display: block;
-    padding: 0 16px 0 8px;
-    white-space: pre;
-  }
-  .ln em {
-    display: inline-block;
-    width: 22px;
-    margin-right: 12px;
-    font-style: normal;
-    text-align: right;
-    color: #b3b0a7;
-  }
-  /* Typed in, line by line, each time a chapter opens. */
-  .src.on .ln {
-    animation: type 0.4s steps(16, end) both;
-    animation-delay: calc(0.25s + var(--l) * 0.17s);
-  }
-  @keyframes type {
-    from {
-      clip-path: inset(0 100% 0 0);
+  @media (max-width: 720px) {
+    /* Phones get the phone screens, not a shrunken desktop. */
+    .screen {
+      aspect-ratio: 390 / 640;
     }
-    to {
-      clip-path: inset(0 0 0 0);
+    .ck :global(.paint-stage) {
+      margin-inline: calc(var(--space-3) * -1);
+      border-radius: 0;
     }
   }
-  .src :global(.c) {
-    color: #9a978e;
-    font-style: italic;
-  }
-  .src :global(.s) {
-    color: #b0373e;
-  }
-  .src :global(.n) {
-    color: #a35a00;
-  }
-  .src :global(.v) {
-    color: #2563c4;
-  }
-  .src :global(.f) {
-    color: #7a3fb0;
-  }
-
-  /* Wide: the app sits right, the editor overlaps its lower-left corner. */
-  @container (min-width: 720px) {
-    .app {
-      width: 84%;
-      margin-left: auto;
-    }
-    .code {
-      position: absolute;
-      left: 40px;
-      bottom: 34px;
-      width: 44%;
-      max-width: 390px;
-      margin: 0;
-    }
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .src.on .ln,
     .ck.tick .shot.auto.on .dk {
       animation: none;
     }
