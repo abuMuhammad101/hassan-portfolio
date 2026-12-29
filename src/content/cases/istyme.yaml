@@ -1,41 +1,36 @@
 title: isTyme
 titleRest: Local Work Marketplace
-angle: The power of minimal, in a marketplace rooted in the local and the human. One app for hiring and for finding work, in English and in Karachi Urdu.
+angle: Two strangers, one job, real money. I designed what lets them trust each other, then tested the build.
 order: 8
 meta:
   - { label: Role, value: "Product and brand design" }
   - { label: Platform, value: "iOS and Android" }
-  - { label: Languages, value: "English, and Urdu right to left" }
-  - { label: Market, value: "Karachi first, built to travel to the GCC" }
+  - { label: Status, value: "In testing" }
+  - { label: Market, value: "Karachi first, GCC next" }
 ndaRecreated: false
 widget: phone-tour
-widgetIntro: "The app itself, rebuilt from its own front end as a phone you can watch: English and Urdu, mirrored right to left. Two connected stories: Ayesha hires a plumber, then Imran, the plumber, gets verified and finds work. Let it play, or tap the glowing spot where they would tap."
+widgetIntro: "Hire a plumber, then be the plumber. Both sides of one app, rebuilt from its own front end. Let it play, or tap the glowing spot."
 stats:
-  - { value: "47", unit: screens, label: "Eight flows, from first open to a finished job, in each language" }
-  - { value: "2", unit: languages, label: "English, and Karachi Urdu mirrored right to left" }
-  - { value: "1", unit: accent, label: "Saffron, for fills and decoration, never for text" }
+  - { value: "2", unit: sides, label: "Hiring and working, one app, one switch" }
+  - { value: "47", unit: screens, label: "Eight flows, from first open to a finished job" }
+  - { value: "3", unit: critical bugs, label: "Found in testing and logged by me, with the expected fix" }
 problem:
-  - "isTyme connects people who need something done with skilled people nearby: plumbers and electricians, home cooks and tailors, tutors and freelancers. Hiring and working live in one app, switched at the top of the home screen."
-  - "Both sides have to trust a stranger. A customer is letting someone into their home; a worker is giving their time before being paid. And many people on both sides are more at home in Urdu than in English, and not used to apps."
+  - "Someone lets a stranger into their home. That stranger works before being paid. If either one hesitates, the marketplace doesn't exist."
+  - "isTyme is a local work marketplace: plumbers, cooks, tailors, tutors and the people who need them, many of them new to apps."
 constraints:
-  - "Every screen works in English and in Urdu, with the same components."
-  - "Workers verify their CNIC before they can send an offer. There is no skip, including for a customer who switches to worker mode."
-  - "Digits, prices, phone numbers, the status bar and the CNIC frame stay left to right in Urdu."
+  - "Workers verify their national ID before they can send an offer. No skip, even for a customer switching to worker mode."
   - "Money is held until the customer confirms the job is done."
-decisionsIntro: "Version 5.1 kept the components and the behaviour, and took everything else down to what one person needs on one screen."
+  - "Every screen works in English and in Urdu, with the same components."
+decisionsIntro: "I led the audit and redesign. The behaviour stayed. Everything a person didn't need at that moment went."
 decisions:
-  - title: One job per screen, one accent
-    body: "A white canvas, ink for text and primary buttons, isTyme green for money and success, and saffron as the single vibrant accent. Saffron fills and decorates; when it has to be read, a darker saffron keeps it at AA."
-  - title: Write Urdu the way Karachi speaks
-    body: "Not textbook Urdu: the English words people actually say, written in Urdu script, like payment and confirm. The English line comes first with Urdu under every heading and key button, and anything about money comes with a reassurance that it's safe."
-  - title: Mirror it, don't just translate it
-    body: "In Urdu the layout, arrows, progress bars, tab bar and chat bubbles flip. Prices, phone numbers, the keypad, the wordmark and the card frame don't. Nastaliq is set about 15% smaller with taller lines, so it fits the same components."
-  - title: Show what a fair price is
-    body: "When posting a job, the customer sets a price or asks for offers, and the local range sits under the number. Offers come back ranked, with rating, jobs done and distance, and one clear way to hire."
-  - title: Trust starts at verification
-    body: "Card front, card back, a selfie and a thumbprint check with a NADRA partner. When a photo won't read, the frame turns red and the fix is named in both languages: too much light on the card."
-  - title: One motif, used sparingly
-    body: "Proximity rings, for people near you: hairline circles, a dotted outer ring and a single saffron arc. Only on welcome, location, success and empty moments, and never behind text."
+  - title: Answer "is this fair?" before it's asked
+    body: "The local price range sits under the number as the customer types it, and the total with the fee shows before posting. Offers come back with rating, jobs done and distance, and one clear way to hire."
+  - title: Make the safety step feel safe
+    body: "Verification is the biggest ask in the app, so the screens say why it's there and where the data goes. A photo that won't read turns the frame red and names the fix."
+  - title: One app, two roles
+    body: "A switch at the top of home moves between hiring and working. One account and one set of components, with a colour cue for the side you're on."
+  - title: Mirrored for Urdu, not just translated
+    body: "Layout, arrows and progress flip. Prices, phone numbers and the ID card frame don't. The copy is Urdu as Karachi speaks it, not textbook Urdu."
 states:
   - { icon: password, name: Wrong code, note: "Says how many tries are left, with a new code one tap away" }
   - { icon: camera-slash, name: Photo not clear, note: Names the fix in both languages }
@@ -44,7 +39,12 @@ states:
   - { icon: credit-card, name: Payment didn't go through, note: "Confirms no money left the wallet, offers another wallet" }
   - { icon: prohibit, name: Job already taken, note: "Nothing counts against the worker, with similar jobs to look at" }
 evidence:
-  - "The full app in Figma: eight flows and 47 screens, each in English and in Urdu."
-  - "A style and copy sheet: colour roles, the one decorative motif, and a glossary of formal Urdu next to the words Karachi actually uses."
-  - "An Urdu right-to-left rule sheet for the build team: type sizes, what flips and what stays left to right."
-  - "The wordmark: a handwritten 'is' beside 'Tyme', with a reveal where the 'is' becomes a smile and then a clock."
+  - "Testing the build turned up a profile flow that repeated itself, lost data between roles and said 'complete' too early. I logged all three as critical, with the expected behaviour: resume where you stopped, already filled in."
+  - "Eight flows and 47 screens in Figma, plus the style, copy and right-to-left rules the build team works from."
+  - "The wordmark, drawn for it: a handwritten 'is' that becomes a smile, then a clock."
+  - "I joined worker onboarding on the ground, with the people who'd use it."
+measureNote: "It's still in testing, so there are no numbers yet. These are the ones I'd watch at launch."
+measures:
+  - "Where workers drop off during verification, and how long it takes."
+  - "Posted jobs that get a first offer, and how fast."
+  - "Jobs that end with the customer confirming and the money released."
