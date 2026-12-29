@@ -1,247 +1,353 @@
 ---
-/* The range audit, one step at a time: the same customer before and after,
-   side by side. Each card says its verdict first, shows the one piece of UI
-   that proves it, then names the consequence. Re-created with a stand-in
-   brand and sample menu. */
+/* The range audit as a flow-diagram app. Same customer, same four moments,
+   drawn twice: the "before" lane and the "after" lane. Each card names the
+   moment, says what the product decided there, and shows the one piece of UI
+   that proves it, so a lane reads as a sentence from left to right.
+   Re-created with a stand-in brand and sample menu. */
 import Icon from "../Icon.astro";
 
-const steps = [
+const lanes = [
   {
-    tab: "Opens the app",
-    before: { head: "No warning at all", result: "They assume delivery will work." },
-    after: { head: "Told in the first second", result: "Pickup is already chosen for them." },
-    principle: "Default bias",
-    why: "People keep what's already selected, so select the option that works for them.",
+    key: "before", label: "Before the audit", sum: "The limit shows up at step 3",
+    nodes: [
+      { name: "Opens app", icon: "device-mobile", says: "No word on range" },
+      { name: "Picks dinner", icon: "hamburger", says: "Order builds up" },
+      { name: "Adds to cart", icon: "x-circle", says: "Refused at the cart", bad: true },
+      { name: "Next", icon: "sign-out", says: "Leaves, order lost", bad: true },
+    ],
   },
   {
-    tab: "Picks food",
-    before: { head: "Builds an order, blind", result: "Effort goes into an order they can't get." },
-    after: { head: "Knows how they'll get it", result: "No surprise waiting at the end." },
-    principle: "Loss aversion",
-    why: "Losing something you've built stings. Say the limit before they invest.",
-  },
-  {
-    tab: "Adds to cart",
-    before: { head: "A dead end", result: "Four equal exits, all of them to someone else." },
-    after: { head: "A guided choice", result: "One clear pick, and the cart is kept." },
-    principle: "Hick's law",
-    why: "More equal choices mean a slower decision. Lead with one.",
-  },
-  {
-    tab: "The outcome",
-    before: { head: "The order walks out", result: "A partner app gets the customer." },
-    after: { head: "The order stays", result: "Ready in 15 minutes, with points earned." },
-    principle: "Peak-end rule",
-    why: "People remember how it ended. End on an order, not an apology.",
+    key: "after", label: "After the audit", sum: "The limit shows up at step 1",
+    nodes: [
+      { name: "Opens app", icon: "storefront", says: "Pickup preselected" },
+      { name: "Picks dinner", icon: "hamburger", says: "Pickup time on item" },
+      { name: "Adds to cart", icon: "shopping-cart-simple", says: "One clear choice" },
+      { name: "Next", icon: "check-circle", says: "Order stays in app" },
+    ],
   },
 ];
-const sides = [
-  { key: "before", label: "Before" },
-  { key: "after", label: "After" },
-] as const;
 ---
 
-<div class="fx" data-fx data-step="0">
-  <div class="fx-context">
-    <p><b>One customer, 4.6 km away.</b> The brand's riders stop at 1 km.</p>
-    <div class="range" role="img" aria-label="Delivery reaches 1 km from the branch; this customer is at 4.6 km">
-      <span class="z1">Delivery, 1 km</span>
-      <span class="z2">This customer, 4.6 km</span>
-      <i class="you"><Icon name="user" weight="fill" size={13} /></i>
+<div class="fc" data-fc data-active="0" data-playing="false">
+  <div class="fc-win">
+    <div class="fc-nav" aria-hidden="true">
+      <i class="fc-logo"></i>
+      <span>Screens</span><span class="on">Flows</span><span>Findings</span><span>Roadmap</span>
+      <em>46 screens · 45 findings</em>
+    </div>
+    <div class="fc-bar">
+      <h3>range-check-flow</h3>
+      <ul class="fc-key" aria-hidden="true"><li><i></i>Before</li><li class="a"><i></i>After</li></ul>
+      <button type="button" class="fc-go" data-play aria-label="Play the flow">
+        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
+        <span data-play-label>Play flow</span>
+      </button>
+    </div>
+
+    <div class="fc-body">
+      <div class="fc-stage">
+      <div class="fc-canvas" data-canvas>
+        <div class="fc-pan">
+          {lanes.map((l) => (
+            <section class={`lane ${l.key}`} aria-label={l.label}>
+              <h4 aria-level="3"><i></i>{l.label}<small>{l.sum}</small></h4>
+              <ol class="row">
+                {l.nodes.map((m, i) => (
+                  <>
+                    <li class:list={["node", { bad: m.bad }]} data-node={i} data-lane={l.key}>
+                      <button type="button" data-pick={i} aria-label={`${l.label}, step ${i + 1}, ${m.name}: ${m.says}`}>
+                        <span class="nh">
+                          <span class="ic"><Icon name={m.icon} weight="fill" size={17} /></span>
+                          <span class="nt"><small>{i + 1}. {m.name}</small><b>{m.says}</b></span>
+                        </span>
+                        <span class="nb">
+                          {l.key === "before" && i === 0 && (<><span class="ln"><Icon name="map-pin" size={14} />Set your address</span><span class="ln no">Distance<em>Not shown</em></span></>)}
+                          {l.key === "after" && i === 0 && (<><span class="sw"><span>Delivery</span><span class="on">Pickup</span></span><span class="ln hi">4.6 km<em>Ready in 15 min</em></span></>)}
+                          {l.key === "before" && i === 1 && (<><span class="ln">Crispy chicken<em>SAR 26</em></span><span class="ln no">Range<em>Not checked</em></span></>)}
+                          {l.key === "after" && i === 1 && (<><span class="ln">Crispy chicken<em>SAR 26</em></span><span class="ln hi">Pickup 15 min<em>+26 pts</em></span></>)}
+                          {l.key === "before" && i === 2 && (<><span class="eq"><span>Partner A</span><span>Partner B</span></span><span class="eq"><span>Partner C</span><span>Partner D</span></span></>)}
+                          {l.key === "after" && i === 2 && (<><span class="ln hi pick"><Icon name="check-circle" weight="fill" size={15} />Pickup<em>15 min</em></span><span class="eq"><span>Partner</span><span>Notify me</span></span></>)}
+                          {l.key === "before" && i === 3 && (<><span class="ln gone">Order<em>Lost</em></span><span class="ln gone">Points<em>Lost</em></span></>)}
+                          {l.key === "after" && i === 3 && (<><span class="ln hi">Order<em>Placed</em></span><span class="ln hi">Points<em>+26</em></span></>)}
+                        </span>
+                        {i > 0 && <span class="port i" aria-hidden="true"></span>}
+                        {i < 3 && <span class="port o" aria-hidden="true"></span>}
+                      </button>
+                    </li>
+                    {i < 3 && (
+                      <li class:list={["edge", { cut: l.key === "before" && i === 2 }]} data-edge={i} aria-hidden="true"></li>
+                    )}
+                  </>
+                ))}
+              </ol>
+            </section>
+          ))}
+        </div>
+      </div>
+
+        <div class="fc-tool" role="group" aria-label="Flow controls">
+          <button type="button" data-prev aria-label="Previous moment"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+          <span class="cnt"><b data-cnt>1</b> / 4</span>
+          <button type="button" data-next aria-label="Next moment"><svg viewBox="0 0 16 16" width="16" height="16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+        </div>
+      </div>
+
+      <aside class="fc-insp" aria-live="polite">
+        <div class="grp">
+          <p class="bar"><span>Moment</span><em><span data-i-id>M1</span> · <span data-i-n>1</span> of 4</em></p>
+          <div class="rw">
+            <span class="tile a"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.2 2"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg></span>
+            <span class="tx"><b data-i-title>The app opens</b><small>Same customer, 4.6 km from the branch</small></span>
+          </div>
+        </div>
+        <div class="grp">
+          <p class="bar"><span>Before</span><em>Audit</em></p>
+          <div class="rw">
+            <span class="tile"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="m5.9 5.9 4.2 4.2m0-4.2-4.2 4.2" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg></span>
+            <span class="tx"><b data-i-before></b></span>
+          </div>
+        </div>
+        <div class="grp">
+          <p class="bar"><span>After</span><em>Redesign</em></p>
+          <div class="rw">
+            <span class="tile a"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="5.5" fill="currentColor"/><path d="m5.6 8.2 1.7 1.7 3.2-3.5" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+            <span class="tx"><b data-i-after></b></span>
+          </div>
+        </div>
+        <div class="grp">
+          <p class="bar"><span>Principle</span></p>
+          <div class="rw">
+            <span class="tile"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 2.5 13 5.4v5.2L8 13.5 3 10.6V5.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
+            <span class="tx"><b data-i-pr></b><small data-i-why></small></span>
+          </div>
+        </div>
+      </aside>
     </div>
   </div>
-
-  <ol class="fx-steps" aria-label="Steps in the order">
-    {steps.map((s, i) => (
-      <li>
-        <button type="button" data-go={i} aria-pressed={i === 0 ? "true" : "false"}>
-          <span class="n">{i + 1}</span><span class="t">{s.tab}</span>
-        </button>
-      </li>
-    ))}
-  </ol>
-
-  {steps.map((s, i) => (
-    <div class:list={["panel", { on: i === 0 }]} data-panel={i}>
-      <div class="pair">
-        {sides.map(({ key, label }) => (
-          <article class:list={["card", key]}>
-            <p class="tag"><i></i>{label}</p>
-            <h3>{s[key].head}</h3>
-            <div class="stage">
-              <div class="ui">
-                {key === "before" && i === 0 && (<>
-                  <p class="hello">Good evening</p>
-                  <p class="row"><Icon name="map-pin" size={16} /><span class="grow">Set your address</span><Icon name="caret-down" size={12} /></p>
-                  <p class="row mute"><Icon name="magnifying-glass" size={16} /><span class="grow">Search the menu</span></p>
-                </>)}
-                {key === "after" && i === 0 && (<>
-                  <p class="seg"><span><Icon name="moped" size={14} />Delivery</span><span class="on"><Icon name="storefront" size={14} />Pickup</span></p>
-                  <p class="row"><Icon name="map-pin" weight="fill" size={16} /><span class="grow">Gate Branch<small>You're 4.6 km away</small></span></p>
-                  <p class="note"><Icon name="clock" weight="fill" size={15} />Ready in about 15 min</p>
-                </>)}
-                {key === "before" && i === 1 && (<>
-                  <p class="row"><Icon name="hamburger" weight="duotone" size={22} /><span class="grow">Crispy chicken<small>Extra garlic sauce +2</small></span><b>SAR 28</b></p>
-                  <p class="fx-btn">Add to cart</p>
-                </>)}
-                {key === "after" && i === 1 && (<>
-                  <p class="row"><Icon name="hamburger" weight="duotone" size={22} /><span class="grow">Crispy chicken<small>Extra garlic sauce +2</small></span><b>SAR 28</b></p>
-                  <p class="note"><Icon name="storefront" weight="fill" size={15} />Pickup in ~15 min · +26 points</p>
-                  <p class="fx-btn">Add for pickup</p>
-                </>)}
-                {key === "before" && i === 2 && (<>
-                  <p class="alert"><Icon name="x-circle" weight="fill" size={20} />Sorry, we don't deliver to your area</p>
-                  <p class="four"><span>Partner A</span><span>Partner B</span><span>Partner C</span><span>Partner D</span></p>
-                </>)}
-                {key === "after" && i === 2 && (<>
-                  <p class="row pick"><Icon name="storefront" weight="fill" size={18} /><span class="grow">Pick up in 15 min<small>Earns points</small></span><em>Best</em></p>
-                  <p class="row"><Icon name="moped" size={18} /><span class="grow">Deliver with a partner</span></p>
-                  <p class="row"><Icon name="bell-simple" size={18} /><span class="grow">Tell me when you deliver here</span></p>
-                </>)}
-                {key === "before" && i === 3 && (<>
-                  <p class="row lost"><Icon name="receipt" size={18} /><span class="grow">The order</span><b>Lost</b></p>
-                  <p class="row lost"><Icon name="user" size={18} /><span class="grow">Customer details</span><b>Lost</b></p>
-                  <p class="row lost"><Icon name="gift" size={18} /><span class="grow">Loyalty points</span><b>Lost</b></p>
-                </>)}
-                {key === "after" && i === 3 && (<>
-                  <p class="done"><Icon name="check-circle" weight="fill" size={38} />Order placed</p>
-                  <p class="two"><span><small>Ready in</small>~15 min</span><span><small>Points</small>+26</span></p>
-                </>)}
-              </div>
-            </div>
-            <p class="result">
-              <Icon name={key === "before" ? "x-circle" : "check-circle"} weight="fill" size={18} />
-              {s[key].result}
-            </p>
-          </article>
-        ))}
-      </div>
-      <div class="why">
-        <p><span>Why · {s.principle}</span>{s.why}</p>
-        <button type="button" data-go={(i + 1) % steps.length}>
-          {i === steps.length - 1 ? "Start again" : "Next step"}<Icon name="arrow-right" size={14} />
-        </button>
-      </div>
-    </div>
-  ))}
 </div>
 
 <script>
-  document.querySelectorAll<HTMLElement>("[data-fx]").forEach((root) => {
-    const panels = root.querySelectorAll<HTMLElement>("[data-panel]");
-    const tabs = root.querySelectorAll<HTMLButtonElement>(".fx-steps button");
-    root.querySelectorAll<HTMLButtonElement>("button[data-go]").forEach((b) =>
-      b.addEventListener("click", () => {
-        const n = Number(b.dataset.go);
-        root.dataset.step = String(n);
-        panels.forEach((p, i) => p.classList.toggle("on", i === n));
-        tabs.forEach((t, i) => t.setAttribute("aria-pressed", String(i === n)));
-        // "Next step" is inside the panel that just hid, so move focus with it.
-        if (!b.closest(".fx-steps")) tabs[n].focus({ preventScroll: true });
-      }),
-    );
-  });
+  const data = [
+    { title: "The app opens", pr: "Default bias", why: "People keep what's already selected.",
+      before: "Nothing says they're 4.6 km away, far outside the 1 km delivery zone.",
+      after: "The truth in the first second: pickup is chosen for them, ready in about 15 minutes." },
+    { title: "They choose dinner", pr: "Loss aversion", why: "Losing what you've built stings, so say the limit early.",
+      before: "Appetite builds. They customise the order and the intent peaks.",
+      after: "The item already says where and when they'll get it, and the points they'll earn." },
+    { title: "They tap Add to cart", pr: "Hick's law", why: "Equal choices slow people down. Lead with one.",
+      before: "Only now does the range check fire: a refusal, then four equal partner links.",
+      after: "One recommended option, two alternatives, and the cart is kept." },
+    { title: "What happens next", pr: "Peak-end rule", why: "People remember how it ended.",
+      before: "They leave, and the order, their data and the loyalty points go with them.",
+      after: "The order stays in the app: ready in about 15 minutes, with points earned." },
+  ];
+  const root = document.querySelector<HTMLElement>("[data-fc]");
+  if (root) {
+    const q = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const insp = q("aside.fc-insp");
+    let swapT: number | undefined;
+    let first = true;
+    const paint = (i: number) => {
+      const d = data[i];
+      q("[data-i-id]").textContent = "M" + (i + 1);
+      q("[data-i-n]").textContent = String(i + 1);
+      q("[data-i-title]").textContent = d.title;
+      q("[data-i-before]").textContent = d.before;
+      q("[data-i-after]").textContent = d.after;
+      q("[data-i-pr]").textContent = d.pr;
+      q("[data-i-why]").textContent = d.why;
+      q("[data-cnt]").textContent = String(i + 1);
+    };
+    const set = (n: number) => {
+      const i = (n + 4) % 4;
+      root.dataset.active = String(i);
+      window.clearTimeout(swapT);
+      if (first || reduce) {
+        first = false;
+        paint(i);
+      } else {
+        // fade the old copy out, swap the words, fade the new copy in (staggered per row)
+        insp.dataset.swap = "out";
+        swapT = window.setTimeout(() => {
+          paint(i);
+          insp.dataset.swap = "in";
+          swapT = window.setTimeout(() => { delete insp.dataset.swap; }, 520);
+        }, 170);
+      }
+      // keep the active column in view when the canvas scrolls (narrow screens)
+      const el = root.querySelector<HTMLElement>(`.lane.after [data-node="${i}"]`);
+      const cv = q("[data-canvas]");
+      if (el && cv.scrollWidth > cv.clientWidth) {
+        cv.scrollTo({ left: Math.max(0, el.offsetLeft - 24), behavior: "smooth" });
+      }
+    };
+    let timer: number | undefined;
+    const stop = () => {
+      window.clearInterval(timer);
+      timer = undefined;
+      root.dataset.playing = "false";
+      q("[data-play-label]").textContent = "Play flow";
+    };
+    const play = () => {
+      if (timer) return stop();
+      let n = Number(root.dataset.active);
+      if (n >= 3) { n = -1; }
+      root.dataset.playing = "true";
+      q("[data-play-label]").textContent = "Pause";
+      const tick = () => {
+        n += 1;
+        set(n);
+        if (n >= 3) stop();
+      };
+      tick();
+      timer = window.setInterval(tick, 2600);
+    };
+    root.querySelectorAll<HTMLElement>("[data-pick]").forEach((b) =>
+      b.addEventListener("click", () => { stop(); set(Number(b.dataset.pick)); }));
+    q("[data-prev]").addEventListener("click", () => { stop(); set(Number(root.dataset.active) - 1); });
+    q("[data-next]").addEventListener("click", () => { stop(); set(Number(root.dataset.active) + 1); });
+    q("[data-play]").addEventListener("click", play);
+    set(0);
+    // play once when it first scrolls into view
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
+      const io = new IntersectionObserver((es) => {
+        if (es.some((e) => e.isIntersecting)) { io.disconnect(); window.setTimeout(() => { if (!timer && root.dataset.active === "0") play(); }, 900); }
+      }, { threshold: 0.55 });
+      io.observe(root);
+    }
+  }
 </script>
 
 <style>
-  .fx {
+  .fc {
     --pur: #6d2ee8;
-    --pur-soft: #f4f0fd;
-    --pur-line: #d9ccfa;
-    --red: #c4362f;
-    --fx-ink: #17151f;
-    --mut: #6a6676;
-    --line: #e9e7ee;
+    --purl: #f4f0fd;
+    --pur-ink: #5a46b4;
+    --pur-line: #c9b9f3;
+    --ink: #17151f;
+    --bad: #c4362f;
+    --mut: #6f6b7d;
+    --line: #ebe9f0;
+    --soft: #f6f5f9;
     container-type: inline-size;
-    display: grid;
-    gap: 16px;
-    padding: 20px;
-    border: 1px solid var(--line);
-    border-radius: 22px;
-    background: #fff;
-    color: var(--fx-ink);
-    font: 14px/1.45 var(--font-sans, Inter, system-ui, sans-serif);
+    color: var(--ink);
+    font: 13px/1.4 var(--font-sans, Inter, system-ui, sans-serif);
   }
-  .fx p { margin: 0; }
+  .fc-win { background: #fff; border: 1px solid var(--line); border-radius: 16px; overflow: hidden; box-shadow: 0 24px 60px -24px #17151f40; }
+  .fc-nav { display: flex; align-items: center; gap: 4px; height: 46px; padding: 0 16px; border-bottom: 1px solid var(--line); }
+  .fc-nav span { padding: 0 12px; height: 46px; display: flex; align-items: center; color: var(--mut); font-weight: 500; position: relative; }
+  .fc-nav span.on { color: var(--ink); font-weight: 600; }
+  .fc-nav span.on::after { content: ""; position: absolute; left: 8px; right: 8px; bottom: -1px; height: 2px; background: var(--pur); }
+  .fc-nav em { margin-left: auto; font-style: normal; color: var(--mut); font-size: 12px; }
+  .fc-logo { width: 22px; height: 22px; border-radius: 7px; background: var(--pur); margin-right: 8px; }
+  .fc-bar { display: flex; align-items: center; gap: 18px; height: 52px; padding: 0 20px; border-bottom: 1px solid var(--line); }
+  .fc-bar h3 { margin: 0; font: italic 500 17px/1 var(--font-sans, Inter, sans-serif); color: #3b3849; }
+  .fc-key { margin: 0 0 0 auto; padding: 0; list-style: none; display: flex; gap: 14px; color: var(--mut); font-size: 12px; }
+  .fc-key i { display: inline-block; width: 7px; height: 7px; border-radius: 7px; background: #b9b6c4; margin-right: 6px; }
+  .fc-key .a { color: var(--ink); }
+  .fc-key .a i { background: var(--pur); }
+  .fc-go { display: inline-flex; align-items: center; gap: 8px; border: 0; background: var(--pur); color: #fff; border-radius: 10px; padding: 9px 16px; font: 600 13px/1 inherit; cursor: pointer; transition: transform 0.15s, filter 0.15s; }
+  .fc-go:hover { filter: brightness(1.08); }
+  .fc-go:active { transform: scale(0.97); }
 
-  .fx-context { display: grid; grid-template-columns: 1fr minmax(0, 1.2fr); gap: 24px; align-items: center; }
-  .fx-context p { font-size: 15px; color: var(--mut); }
-  .fx-context b { display: block; color: var(--fx-ink); font-size: 18px; font-weight: 600; letter-spacing: -0.01em; }
-  .range { position: relative; display: grid; grid-template-columns: minmax(max-content, 1fr) 3.6fr; gap: 3px; padding-top: 26px; }
-  .range span { border-top: 6px solid #e6e3ec; padding-top: 6px; font-size: 11.5px; line-height: 1.35; color: var(--mut); }
-  .range .z1 { border-color: var(--pur); border-radius: 6px 0 0 6px; }
-  .range .z2 { border-radius: 0 6px 6px 0; text-align: right; color: var(--fx-ink); font-weight: 600; }
-  .you { position: absolute; right: 0; top: 16px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--fx-ink); color: #fff; border: 3px solid #fff; }
+  .fc-body { display: grid; grid-template-columns: minmax(0, 1fr) 270px; }
+  .fc-stage { position: relative; min-width: 0; }
+  .fc-canvas { position: relative; box-sizing: border-box; height: 100%; overflow-x: auto; overflow-y: hidden; padding: 22px 26px 78px; background: radial-gradient(#d9d6e2 1px, transparent 1px) 0 0 / 18px 18px, #fff; scrollbar-width: none; }
+  .fc-canvas::-webkit-scrollbar { display: none; }
+  .fc-pan { display: grid; gap: 34px; min-width: 836px; }
+  .lane h4 { position: sticky; left: 0; width: max-content; margin: 0 0 8px -6px; padding: 4px 6px; border-radius: 6px; background: #fff; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--mut); }
+  .lane h4 i { width: 7px; height: 7px; border-radius: 7px; background: #b9b6c4; }
+  .lane h4 small { font-size: 12px; font-weight: 400; color: var(--mut); }
+  .lane.after h4 { color: var(--ink); }
+  .lane.after h4 i { background: var(--pur); }
+  .row { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-start; }
 
-  .fx-steps { list-style: none; margin: 0; padding: 4px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; background: #f5f4f8; border-radius: 14px; }
-  .fx-steps button { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; gap: 8px; padding: 9px 6px; border: 0; border-radius: 11px; background: none; color: var(--mut); font: 500 13.5px/1.25 inherit; font-family: inherit; cursor: pointer; transition: background 0.2s, color 0.2s; }
-  .fx-steps button:hover { color: var(--fx-ink); }
-  .fx-steps .n { flex: none; width: 22px; height: 22px; display: grid; place-items: center; border-radius: 50%; background: #e6e3ec; font-size: 11.5px; font-weight: 600; }
-  .fx-steps [aria-pressed="true"] { background: #fff; color: var(--fx-ink); box-shadow: 0 1px 4px #17151f1a; }
-  .fx-steps [aria-pressed="true"] .n { background: var(--pur); color: #fff; }
-  .fx button:focus-visible { outline: 2px solid var(--pur); outline-offset: 2px; }
+  /* stage card: icon, moment, decision, then one piece of proof */
+  .node { flex: 0 0 182px; position: relative; }
+  .node button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 12px; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 1px 2px #17151f0a, 0 6px 16px -10px #17151f26; cursor: pointer; position: relative; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
+  .node button:hover { transform: translateY(-1px); }
+  .node button:focus-visible { outline: 2px solid var(--pur); outline-offset: 2px; }
+  .nh { display: flex; align-items: center; gap: 9px; }
+  .ic { flex: none; width: 32px; height: 32px; display: grid; place-items: center; border-radius: 9px; background: #f2f1f5; color: #6f6b7d; }
+  .after .ic { background: var(--pur); color: #fff; }
+  .bad .ic { background: #fdeeec; color: var(--bad); }
+  .nt { display: grid; min-width: 0; }
+  .nt small { font-size: 11px; line-height: 1.35; color: var(--mut); }
+  .nt b { font-size: 12.5px; line-height: 1.3; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+  .nb { display: grid; gap: 5px; margin-top: 12px; font-size: 12px; line-height: 1; font-weight: 500; color: #55525f; }
+  .nb > span { height: 32px; box-sizing: border-box; border-radius: 9px; }
+  .nb .ln { display: flex; align-items: center; gap: 6px; padding: 0 10px; background: #f6f5f9; }
+  .nb em { margin-left: auto; font-style: normal; }
+  .nb .hi { background: var(--purl); color: var(--pur-ink); font-weight: 600; }
+  .nb .no { background: none; border: 1px dashed #d3d0dc; color: var(--mut); padding: 0 9px; }
+  .nb .pick { box-shadow: inset 0 0 0 1.5px var(--pur); }
+  .nb .gone { background: none; border: 1px dashed #d3d0dc; padding: 0 9px; color: var(--mut); }
+  .nb .gone em { color: var(--bad); font-weight: 600; }
+  .sw, .eq { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 3px; background: #f2f1f5; }
+  .eq { gap: 5px; padding: 0; background: none; }
+  .sw > span, .eq > span { display: grid; place-items: center; border-radius: 7px; color: var(--mut); }
+  .eq > span { border: 1px solid #e0dde7; background: #fff; }
+  .sw .on { background: #fff; color: var(--pur-ink); font-weight: 600; box-shadow: 0 1px 3px #17151f1f; }
+  .port { position: absolute; top: 24px; width: 9px; height: 9px; box-sizing: border-box; border-radius: 9px; background: #fff; border: 1.5px solid #bdb9c8; }
+  .port.i { left: -5px; }
+  .port.o { right: -5px; }
+  .after .port { border-color: var(--pur); }
+  /* active column */
+  [data-active="0"] .node[data-node="0"] button,
+  [data-active="1"] .node[data-node="1"] button,
+  [data-active="2"] .node[data-node="2"] button,
+  [data-active="3"] .node[data-node="3"] button { border-color: var(--pur-line); box-shadow: 0 0 0 3px #f4f0fd, 0 4px 14px #6d2ee814; }
 
-  .panel { display: none; gap: 14px; }
-  .panel.on { display: grid; animation: fx-in 0.35s ease both; }
-  @keyframes fx-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  /* the line tells the ending: before it breaks at the cart, after it runs through */
+  .edge { flex: 1 1 0; min-width: 30px; position: relative; height: 58px; }
+  .edge::before { content: ""; position: absolute; left: 5px; right: 5px; top: 28px; border-top: 1.5px solid #d3d0dc; }
+  .lane.after .edge::before { border-top-color: var(--pur-line); }
+  .edge.cut::before { border-top: 1.5px dashed var(--bad); opacity: 0.55; }
+  [data-playing="true"][data-active="1"] .lane.after .edge[data-edge="0"]::before,
+  [data-playing="true"][data-active="2"] .lane.after .edge[data-edge="1"]::before,
+  [data-playing="true"][data-active="3"] .lane.after .edge[data-edge="2"]::before { border-top-color: var(--pur); }
 
-  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .card { display: flex; flex-direction: column; gap: 14px; padding: 18px; border-radius: 18px; background: #f5f4f6; border: 1px solid transparent; }
-  .card.after { background: var(--pur-soft); border-color: var(--pur-line); }
-  .tag { display: flex; align-items: center; gap: 7px; font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; color: var(--mut); }
-  .tag i { width: 8px; height: 8px; border-radius: 2px; background: #aaa6b4; }
-  .after .tag { color: var(--pur); }
-  .after .tag i { background: var(--pur); }
-  .card h3 { margin: -6px 0 0; font-size: clamp(20px, 3cqi, 26px); line-height: 1.15; font-weight: 600; letter-spacing: -0.02em; }
+  /* floating toolbar */
+  .fc-tool { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 26px #17151f22; padding: 4px; }
+  .fc-tool button { all: unset; width: 38px; height: 34px; display: grid; place-items: center; color: #4a4757; cursor: pointer; border-radius: 10px; }
+  .fc-tool button:hover { background: var(--soft); }
+  .fc-tool button:focus-visible { outline: 2px solid var(--pur-line); }
+  .fc-tool .cnt { padding: 0 10px; color: var(--mut); font-size: 12px; border-inline: 1px solid var(--line); height: 20px; display: flex; align-items: center; }
+  .fc-tool .cnt b { color: var(--ink); margin-right: 3px; }
 
-  .stage { flex: 1; display: grid; place-items: center; min-height: 206px; }
-  .ui { width: min(300px, 100%); display: grid; gap: 8px; padding: 12px; border-radius: 16px; background: #fff; box-shadow: 0 16px 34px -22px #17151f66; }
-  .before .ui { box-shadow: 0 0 0 1px var(--line); }
-  .row { display: flex; align-items: center; gap: 10px; padding: 9px 11px; border: 1px solid var(--line); border-radius: 11px; font-weight: 500; font-size: 13px; }
-  .row > :global(svg) { flex: none; color: var(--mut); }
-  .after .row > :global(svg) { color: var(--pur); }
-  .grow { flex: 1; min-width: 0; display: grid; }
-  .row small, .two small { font-size: 11.5px; font-weight: 400; color: var(--mut); }
-  .row b { font-weight: 600; white-space: nowrap; }
-  .mute { color: var(--mut); font-weight: 400; }
-  .hello { font-size: 17px; font-weight: 700; padding: 2px 2px 0; }
-  .seg { display: grid; grid-template-columns: 1fr 1fr; padding: 3px; border-radius: 11px; background: #efedf4; }
-  .seg span { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px; border-radius: 9px; font-size: 13px; font-weight: 600; color: var(--mut); }
-  .seg .on { background: var(--pur); color: #fff; }
-  .note { display: flex; align-items: center; gap: 8px; padding: 9px 11px; border-radius: 11px; background: var(--pur-soft); color: #4a22a8; font-size: 12.5px; font-weight: 600; }
-  .fx-btn { padding: 10px; border-radius: 11px; background: var(--fx-ink); color: #fff; text-align: center; font-weight: 600; font-size: 13px; }
-  .after .fx-btn { background: var(--pur); }
-  .alert { display: grid; justify-items: center; gap: 6px; padding: 8px 6px; text-align: center; font-weight: 600; font-size: 13.5px; }
-  .alert :global(svg) { color: var(--red); }
-  .four { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
-  .four span { padding: 10px 4px; border: 1px solid var(--line); border-radius: 10px; text-align: center; font-size: 12.5px; font-weight: 500; }
-  .pick { border: 1.5px solid var(--pur); background: var(--pur-soft); }
-  .pick em { font-style: normal; font-size: 11px; font-weight: 700; color: #fff; background: var(--pur); border-radius: 20px; padding: 2px 8px; }
-  .lost .grow { text-decoration: line-through; color: var(--mut); }
-  .lost b { color: var(--red); font-size: 12px; }
-  .done { display: grid; justify-items: center; gap: 6px; padding: 10px 0 4px; font-weight: 700; font-size: 16px; }
-  .done :global(svg) { color: var(--pur); }
-  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-  .two span { display: grid; justify-items: center; padding: 9px; border-radius: 11px; background: var(--pur-soft); font-weight: 700; font-size: 16px; }
+  /* inspector: a quiet settings list, grey section bars, icon tiles */
+  .fc-insp { border-left: 1px solid var(--line); padding: 16px 14px 20px; background: #fff; display: grid; gap: 4px; align-content: start; }
+  .fc-insp .grp { display: grid; }
+  .fc-insp .bar { margin: 0; display: flex; align-items: center; height: 30px; padding: 0 12px; border-radius: 8px; background: #f2f1f5; color: #55525f; font-size: 12px; font-weight: 500; }
+  .fc-insp .bar em { margin-left: auto; font-style: normal; color: #686479; font-size: 11.5px; }
+  .fc-insp .rw { display: flex; gap: 11px; align-items: flex-start; padding: 12px 12px 14px; }
+  .fc-insp .tile { flex: none; width: 28px; height: 28px; border-radius: 8px; background: #f2f1f5; color: #6f6b7d; display: grid; place-items: center; }
+  .fc-insp .tile.a { background: var(--purl); color: var(--pur-ink); }
+  .fc-insp .rw { transition: opacity 0.17s ease, transform 0.17s ease; }
+  .fc-insp[data-swap="out"] .rw { opacity: 0; transform: translateY(-4px); }
+  .fc-insp[data-swap="in"] .rw { animation: fc-in 0.34s cubic-bezier(0.22, 0.8, 0.3, 1) both; }
+  .fc-insp[data-swap="in"] .grp:nth-child(2) .rw { animation-delay: 0.05s; }
+  .fc-insp[data-swap="in"] .grp:nth-child(3) .rw { animation-delay: 0.1s; }
+  .fc-insp[data-swap="in"] .grp:nth-child(4) .rw { animation-delay: 0.15s; }
+  @keyframes fc-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+  .fc-insp .bar em { transition: opacity 0.17s ease; }
+  .fc-insp[data-swap="out"] .bar em { opacity: 0; }
+  .fc-insp .tx { display: grid; gap: 1px; min-width: 0; }
+  .fc-insp .tx b { font-size: 13px; font-weight: 500; line-height: 1.45; color: var(--ink); }
+  .fc-insp .tx small { color: #6f6b7d; font-size: 11.5px; }
 
-  .result { display: flex; gap: 9px; align-items: flex-start; font-size: 14.5px; font-weight: 500; }
-  .result :global(svg) { flex: none; margin-top: 1px; color: var(--red); }
-  .after .result :global(svg) { color: var(--pur); }
-
-  .why { display: flex; align-items: center; gap: 16px; padding: 14px 18px; border-radius: 14px; border: 1px dashed var(--pur-line); }
-  .why p { flex: 1; font-size: 14.5px; }
-  .why p span { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 600; color: var(--pur); }
-  .why button { flex: none; display: inline-flex; align-items: center; gap: 7px; padding: 10px 16px; border: 0; border-radius: 11px; background: var(--fx-ink); color: #fff; font: 600 13px/1 inherit; font-family: inherit; cursor: pointer; }
-
-  @container (max-width: 620px) {
-    .fx-context { grid-template-columns: 1fr; gap: 10px; }
-    .fx-steps button { flex-direction: column; gap: 5px; font-size: 11.5px; padding: 8px 2px; }
-    .pair { grid-template-columns: 1fr; }
-    .stage { min-height: 0; }
-    .why { flex-direction: column; align-items: stretch; }
-    .why button { justify-content: center; }
+  @container (max-width: 820px) {
+    .fc-body { grid-template-columns: 1fr; }
+    .fc-insp { border-left: 0; border-top: 1px solid var(--line); }
+    .fc-nav span:not(.on) { display: none; }
   }
-  @media (prefers-reduced-motion: reduce) {
-    .panel.on { animation: none; }
+  @container (max-width: 520px) {
+    .fc-nav em, .fc-key { display: none; }
+    .fc-bar { padding: 0 14px; }
+    .fc-bar h3 { font-size: 15px; }
+    .fc-go { margin-left: auto; }
+    .fc-canvas { padding: 18px 16px 74px; }
   }
+  @media (prefers-reduced-motion: reduce) { .node button, .fc-go, .fc-insp .rw { transition: none; animation: none !important; } }
 </style>
