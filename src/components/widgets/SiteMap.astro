@@ -2,49 +2,93 @@
 /* Uzair Ahmed's SEO site: a screen recording of the live page, then the
    page as a map of its sections, with the one real way out: open the live site. Section names and
    headings are the site's own; the page is not re-drawn here. */
+import StoryPlayer from "../StoryPlayer.astro";
+/* `from` and `rest` are seconds in the recording: where a section starts to
+   arrive, and the frame worth stopping on to read it. */
 const sections = [
-  { n: "01", name: "Hero", line: "Organic search that turns into pipeline.", note: "The offer in the first screen, with two ways in: see the case studies, or discuss ROI." },
-  { n: "02", name: "Case ticker", line: "Swvl, Qureos, Retailo, SAQ Labels", note: "Client results rotate under the hero, so proof is on screen before any scrolling." },
-  { n: "03", name: "Services", line: "B2B, SaaS, technical, programmatic, enterprise", note: "Five kinds of SEO work, each in one line." },
-  { n: "04", name: "Process", line: "Data in. Revenue out.", note: "Four steps from market intelligence to ROI modelling, so a buyer sees how the work runs." },
-  { n: "05", name: "Case studies", line: "Organic that turned into pipeline.", note: "Four cards with their results listed and the search and app listings behind them." },
-  { n: "06", name: "Testimonials", line: "Trusted by growth leaders.", note: "Six quotes from the people he has worked with." },
-  { n: "07", name: "Traffic sources", line: "Google, Bing, ChatGPT, Perplexity", note: "Search now includes AI answers, and the page says so." },
-  { n: "08", name: "FAQ", line: "Common questions", note: "Agency or fractional lead, startup or established: the questions buyers actually ask." },
-  { n: "09", name: "Close", line: "Ready to make organic your #1 lead source?", note: "One last ask: book a strategy call." },
+  { from: 0, rest: 0.6, name: "Hero", line: "Organic search that turns into pipeline.", note: "The offer in the first screen, with two ways in: see the case studies, or discuss ROI." },
+  { from: 2.2, rest: 3, name: "Case ticker", line: "Swvl, Qureos, Retailo, SAQ Labels", note: "Client results rotate under the hero, so proof is on screen before any scrolling." },
+  { from: 3, rest: 3.55, name: "Services", line: "B2B, SaaS, technical, programmatic, enterprise", note: "Five kinds of SEO work, each in one line." },
+  { from: 6.4, rest: 7.6, name: "Case studies", line: "Organic that turned into pipeline.", note: "Four cards with their results listed and the search and app listings behind them." },
+  { from: 7.6, rest: 7.9, name: "Testimonials", line: "Trusted by growth leaders.", note: "Six quotes from the people he has worked with." },
+  { from: 8.2, rest: 9.2, name: "Traffic sources", line: "Google, Bing, ChatGPT, Perplexity", note: "Search now includes AI answers, and the page says so." },
+  { from: 9.5, rest: 10.3, name: "Process", line: "Data in. Revenue out.", note: "Four steps from market intelligence to ROI modelling, so a buyer sees how the work runs." },
+  { from: 13, rest: 13.5, name: "FAQ", line: "Common questions", note: "Agency or fractional lead, startup or established: the questions buyers actually ask." },
+  { from: 13.8, rest: 14.6, name: "Close", line: "Ready to make organic your #1 lead source?", note: "One last ask: book a strategy call." },
 ];
 ---
 
-<div class="sm" data-sm>
+<div class="sm" data-sm data-stops={JSON.stringify(sections.map((s) => [s.from, s.rest]))}>
   <figure class="win">
     <span class="bar" aria-hidden="true"><i></i><i></i><i></i><em>uzairahmedseo.com</em></span>
-    <video class="rec" src="/media/uzair/site-scroll.mp4" poster="/media/uzair/poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="Screen recording of uzairahmedseo.com scrolling from the hero to the close"></video>
-    <ol class="map">
-      {sections.map((s, i) => (
-        <li>
-          <button type="button" data-i={i} aria-pressed={i === 0 ? "true" : "false"}>
-            <span class="n">{s.n}</span>
-            <span class="name">{s.name}</span>
-            <span class="line">{s.line}</span>
-          </button>
-        </li>
-      ))}
-    </ol>
-    <figcaption class="note" aria-live="polite" data-note>{sections[0].note}</figcaption>
+    <div class="view" data-view>
+      <video class="rec" src="/media/uzair/site-scroll.mp4" poster="/media/uzair/poster.jpg" muted playsinline preload="auto" aria-label="Screen recording of uzairahmedseo.com scrolling from the hero to the close"></video>
+      <span class="rail" aria-hidden="true"><i data-rail></i></span>
+    </div>
   </figure>
-  <a class="live" href="https://www.uzairahmedseo.com/" target="_blank" rel="noopener noreferrer">Open the live site, uzairahmedseo.com ↗</a>
+  <StoryPlayer chapters={sections.map((s) => ({ title: s.name, note: s.note }))} />
+  <ol class="map">
+    {sections.map((s, i) => (
+      <li>
+        <button type="button" data-i={i} aria-pressed={i === 0 ? "true" : "false"}>
+          <span class="n">{String(i + 1).padStart(2, "0")}</span>
+          <span class="name">{s.name}</span>
+          <span class="line">{s.line}</span>
+        </button>
+      </li>
+    ))}
+  </ol>
+  <p class="live"><a href="https://www.uzairahmedseo.com/" target="_blank" rel="noopener noreferrer">Open the live site, uzairahmedseo.com ↗</a></p>
 </div>
 
-<script define:vars={{ notes: sections.map((s) => s.note) }}>
-  document.querySelectorAll("[data-sm]").forEach((root) => {
-    const btns = [...root.querySelectorAll("[data-i]")];
-    const note = root.querySelector("[data-note]");
-    btns.forEach((b) =>
-      b.addEventListener("click", () => {
-        btns.forEach((x) => x.setAttribute("aria-pressed", String(x === b)));
-        note.textContent = notes[Number(b.dataset.i)];
-      }),
-    );
+<script>
+  import { createPlayer, readingTime } from "../../scripts/player";
+  document.querySelectorAll<HTMLElement>("[data-sm]").forEach((root) => {
+    const video = root.querySelector("video")!;
+    const view = root.querySelector<HTMLElement>("[data-view]")!;
+    const rail = root.querySelector<HTMLElement>("[data-rail]")!;
+    const btns = [...root.querySelectorAll<HTMLElement>("[data-i]")];
+    const stops: [number, number][] = JSON.parse(root.dataset.stops!);
+    const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let until = 0;
+    let watching = false;
+
+    // The way a buyer reads: scroll, stop on a section, read, scroll on.
+    const watch = () => {
+      if (video.currentTime >= until - 0.02) video.pause();
+      rail.style.transform = `translateY(${(video.currentTime / stops[stops.length - 1][1]) * 100 * (72 / 28)}%)`;
+      if (video.paused) return void (watching = false);
+      requestAnimationFrame(watch);
+    };
+    const roll = () => {
+      if (calm) return void (video.currentTime = until);
+      if (video.currentTime >= until - 0.02) return;
+      video.play().catch(() => (video.currentTime = until));
+      if (!watching) {
+        watching = true;
+        requestAnimationFrame(watch);
+      }
+    };
+    video.addEventListener("seeked", () => !watching && watch());
+
+    const player = createPlayer(root, {
+      watch: view,
+      tapToPause: view,
+      time: (i) => {
+        const before = i ? stops[i - 1][1] : 0;
+        return (stops[i][1] - before) * 1000 + readingTime(root.querySelectorAll("[data-pl-cap]")[i].textContent!, 2600) * 0.8;
+      },
+      enter: (i, jump) => {
+        const [from, rest] = stops[i];
+        until = rest;
+        if (jump || Math.abs(video.currentTime - (stops[i - 1]?.[1] ?? 0)) > 0.4) video.currentTime = from;
+        btns.forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+        roll();
+      },
+      onHold: () => video.pause(),
+      onRelease: roll,
+    });
+    btns.forEach((b) => b.addEventListener("click", () => player.goto(Number(b.dataset.i))));
   });
 </script>
 
@@ -59,7 +103,8 @@ const sections = [
     --rule: #e8e7e3;
   }
   .win {
-    margin: 0;
+    max-width: 960px;
+    margin: 0 auto;
     overflow: hidden;
     border-radius: 10px;
     background: #fffefb;
@@ -87,6 +132,26 @@ const sections = [
     font-style: normal;
     color: #6b6860;
   }
+  .view {
+    position: relative;
+    overflow: hidden;
+  }
+  /* A scrollbar that moves with the recording. */
+  .rail {
+    position: absolute;
+    right: 5px;
+    top: 8px;
+    bottom: 8px;
+    width: 5px;
+    pointer-events: none;
+  }
+  .rail i {
+    display: block;
+    width: 100%;
+    height: 28%;
+    border-radius: 5px;
+    background: rgb(120 118 110 / 0.6);
+  }
   .rec {
     display: block;
     width: 100%;
@@ -95,33 +160,38 @@ const sections = [
     background: #111;
   }
   .map {
-    border-top: 1px solid #ebeae6;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2px;
     list-style: none;
-    margin: 0;
-    padding: 6px 0;
+    max-width: 960px;
+    margin: 28px auto 0;
+    padding: 0;
   }
   .map button {
+    position: relative;
     display: grid;
-    grid-template-columns: 34px 120px minmax(0, 1fr);
-    gap: 12px;
+    grid-template-columns: 22px minmax(0, 1fr);
+    gap: 1px 8px;
     align-items: baseline;
     width: 100%;
-    padding: 11px 20px;
+    height: 100%;
+    padding: 10px 12px;
     border: 0;
-    border-left: 3px solid transparent;
+    border-radius: 9px;
     background: transparent;
     font: inherit;
+    font-size: 14px;
     text-align: left;
     color: var(--ink-secondary);
     cursor: pointer;
-    transition: background 0.2s, border-color 0.2s;
+    transition: background 0.3s, color 0.3s;
   }
   .map button:hover {
-    background: #f4f2ec;
+    background: #ecebe6;
   }
   .map button[aria-pressed="true"] {
-    border-left-color: #16a34a;
-    background: #f1f7f2;
+    background: #dfeee3;
     color: var(--ink);
   }
   .n {
@@ -133,39 +203,35 @@ const sections = [
     font-weight: 500;
   }
   .line {
+    grid-column: 2;
+    font-size: 13.5px;
+    line-height: 1.35;
     font-family: var(--font-editorial);
     font-style: italic;
     color: var(--ink-secondary);
   }
-  .note {
-    margin: 0;
-    padding: 14px 20px 16px 37px;
-    border-top: 1px solid #ebeae6;
-    font-size: var(--text-sm);
-    line-height: 1.5;
-    color: var(--ink-secondary);
-  }
   .live {
-    display: inline-block;
-    margin-top: 18px;
+    margin: 18px 0 0;
+    text-align: center;
     font-size: 13px;
+  }
+  .live a {
     color: var(--ink);
     text-underline-offset: 3px;
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .rec {
-      display: none;
-    }
   }
   @media (max-width: 640px) {
     .sm {
       padding: 20px 14px 16px;
     }
     .map button {
-      grid-template-columns: 26px minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr);
+      padding: 10px 6px;
+      font-size: 12.5px;
+      text-align: center;
     }
+    .n,
     .line {
-      grid-column: 2;
+      display: none;
     }
   }
 </style>

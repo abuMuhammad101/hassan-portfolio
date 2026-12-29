@@ -1,106 +1,6 @@
 /* Shared pieces of the story widgets (see src/scripts/story.ts).
    Each widget sets --story-accent; --dur comes from the script. */
 
-/* Play / pause: the icon morphs between two bars and a triangle, and a ring
-   around it fills as the chapter plays. */
-.s-play {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 0;
-  border: 0;
-  background: none;
-  font: inherit;
-  color: var(--ink);
-  cursor: pointer;
-}
-.s-play .knob {
-  position: relative;
-  display: grid;
-  place-items: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: var(--bg-raised);
-  box-shadow:
-    0 0 0 1px color-mix(in srgb, var(--ink) 8%, transparent),
-    0 8px 18px -10px rgb(0 0 0 / 0.35);
-  transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1);
-}
-.s-play:hover .knob {
-  transform: scale(1.06);
-}
-.s-play:active .knob {
-  transform: scale(0.94);
-}
-.s-play svg {
-  position: absolute;
-  inset: 0;
-  transform: rotate(-90deg);
-}
-.s-play circle {
-  fill: none;
-  stroke-width: 2;
-}
-.s-play .track {
-  stroke: color-mix(in srgb, var(--ink) 9%, transparent);
-}
-.s-play .prog {
-  stroke: var(--story-accent);
-  stroke-linecap: round;
-  stroke-dasharray: 0 100;
-}
-.tick[data-playing="true"] .s-play .prog {
-  animation: s-ring var(--dur) linear forwards;
-}
-@keyframes s-ring {
-  to {
-    stroke-dasharray: 100 100;
-  }
-}
-.s-play .icon {
-  position: relative;
-  width: 11px;
-  height: 13px;
-  margin-left: 1px;
-}
-.s-play .icon i {
-  position: absolute;
-  inset: 0;
-  background: currentColor;
-  transition: clip-path 0.35s cubic-bezier(0.22, 1, 0.36, 1);
-}
-/* Paused: show the play triangle. */
-.s-play .icon i:first-child {
-  clip-path: polygon(0 0, 50% 25%, 50% 75%, 0 100%);
-}
-.s-play .icon i:last-child {
-  clip-path: polygon(50% 25%, 100% 50%, 100% 50%, 50% 75%);
-}
-/* Playing: two bars. */
-[data-playing="true"] .s-play .icon {
-  margin-left: 0;
-}
-[data-playing="true"] .s-play .icon i:first-child {
-  clip-path: polygon(0 0, 34% 0, 34% 100%, 0 100%);
-}
-[data-playing="true"] .s-play .icon i:last-child {
-  clip-path: polygon(66% 0, 100% 0, 100% 100%, 66% 100%);
-}
-.s-play .count {
-  font-family: var(--font-mono);
-  font-size: 12px;
-  letter-spacing: 0.02em;
-  color: var(--ink-muted);
-}
-.s-play:focus-visible {
-  outline: none;
-}
-.s-play:focus-visible .knob {
-  outline: 2px solid var(--story-accent);
-  outline-offset: 3px;
-}
-
 /* The tap spot: where the person would tap next. It breathes to invite a
    tap, and taps itself just before an autoplaying chapter moves on. */
 .s-hot {
@@ -280,9 +180,6 @@
   .s-target {
     animation: none !important;
   }
-  .s-play .prog {
-    animation: none !important;
-  }
 }
 
 /* ---------------------------------------------------------------------
@@ -434,27 +331,6 @@
   outline: 2px solid var(--story-accent);
   outline-offset: -3px;
 }
-/* The open tab's underline fills while its chapter plays. */
-.s-tabs .fill {
-  position: absolute;
-  left: 14px;
-  right: 14px;
-  bottom: 4px;
-  height: 2px;
-  border-radius: 2px;
-  background: var(--story-accent);
-  transform: scaleX(0);
-  transform-origin: left;
-  opacity: 0;
-  pointer-events: none;
-}
-.tick[data-playing="true"] .s-tabs li.on .fill {
-  opacity: 0.5;
-  animation: s-grow var(--dur) linear forwards;
-}
-@keyframes s-grow {
-  to { transform: scaleX(1); }
-}
 .s-addr {
   align-self: center;
   flex: none;
@@ -478,37 +354,6 @@
   .s-lights i { width: 10px; height: 10px; }
 }
 
-/* Under the canvas: one control and one line. */
-.s-foot {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  max-width: 600px;
-  margin: 22px auto 0;
-}
-.s-caps {
-  display: grid;
-  flex: 1;
-  min-width: 0;
-}
-.s-caps .s-cap {
-  grid-area: 1 / 1;
-  margin: 0;
-  font-size: var(--text-sm);
-  line-height: 1.55;
-  color: var(--ink-secondary);
-  opacity: 0;
-  transition: opacity 0.2s;
-}
-.s-caps .s-cap.on {
-  opacity: 1;
-  transition: opacity 0.4s 0.15s;
-}
-.s-caps .s-cap b {
-  color: var(--ink);
-  font-weight: 600;
-}
-
 /* A product frame inside a story window loses its own chrome. */
 .s-win [data-browser] {
   border: 0 !important;
@@ -517,7 +362,8 @@
 }
 .s-win [data-browser-bar],
 .s-win [data-reset],
-.s-win [data-chips] {
+.s-win [data-chips],
+.s-win nav.dots {
   display: none !important;
 }
 
@@ -533,7 +379,7 @@
   pointer-events: none;
   opacity: 0;
   transition:
-    transform 0.85s cubic-bezier(0.6, 0.02, 0.2, 1),
+    transform var(--move, 0.85s) cubic-bezier(0.5, 0.05, 0.15, 1),
     opacity 0.3s;
 }
 .s-ghost.on {
@@ -598,9 +444,6 @@
   }
 }
 /* The target the cursor rests on stays itself; only the press shows. */
-[data-ghost-on] {
-  transition: transform 0.15s;
-}
 [data-ghost-press] {
   transform: scale(0.97);
 }

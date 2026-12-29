@@ -5,6 +5,7 @@
    lane reads as a sentence from left to right.
    Re-created with a stand-in brand and sample menu. */
 import Icon from "../Icon.astro";
+import StoryPlayer from "../StoryPlayer.astro";
 
 const lanes = [
   {
@@ -26,6 +27,12 @@ const lanes = [
     ],
   },
 ];
+const chapters = [
+  { title: "They open the app", note: "Before, nothing says they're too far away. After, pickup is already set." },
+  { title: "They pick dinner", note: "Before, they build an order they can't get. After, they see when it's ready." },
+  { title: "They add it to the cart", note: "Before, the app refuses here. After, it leads with one good option." },
+  { title: "How it ends", note: "Before, they leave with nothing. After, dinner is sorted and points are earned." },
+];
 const art = (n: string) => `/media/order/${n}.webp`;
 ---
 
@@ -39,10 +46,6 @@ const art = (n: string) => `/media/order/${n}.webp`;
     <div class="fc-bar">
       <h3>range-check-flow</h3>
       <ul class="fc-key" aria-hidden="true"><li><i></i>Before</li><li class="a"><i></i>After</li></ul>
-      <button type="button" class="fc-go" data-play aria-label="Play the flow">
-        <svg viewBox="0 0 16 16" width="12" height="12" aria-hidden="true"><path d="M4 2.5v11l9-5.5z" fill="currentColor"/></svg>
-        <span data-play-label>Play flow</span>
-      </button>
     </div>
 
     <div class="fc-body">
@@ -109,17 +112,13 @@ const art = (n: string) => `/media/order/${n}.webp`;
                     )}
                   </>
                 ))}
+                <li class="tok" data-tok aria-hidden="true"><img src={art("chicken")} alt="" width="22" height="22" /></li>
               </ol>
             </section>
           ))}
         </div>
       </div>
 
-        <div class="fc-tool" role="group" aria-label="Flow controls">
-          <button type="button" data-prev aria-label="Previous moment"><svg viewBox="0 0 16 16" width="16" height="16"><path d="M10 3 5 8l5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-          <span class="cnt"><b data-cnt>1</b> / 4</span>
-          <button type="button" data-next aria-label="Next moment"><svg viewBox="0 0 16 16" width="16" height="16"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
-        </div>
       </div>
 
       <aside class="fc-insp" aria-live="polite">
@@ -154,9 +153,11 @@ const art = (n: string) => `/media/order/${n}.webp`;
       </aside>
     </div>
   </div>
+  <StoryPlayer chapters={chapters} />
 </div>
 
 <script>
+  import { createPlayer, readingTime } from "../../scripts/player";
   const data = [
     { title: "They open the app", pr: "Default bias", why: "People keep what's preset, so preset what works.",
       before: "Delivery stops at 1 km. They're 2.4 km away, and nothing on screen says so.",
@@ -187,10 +188,8 @@ const art = (n: string) => `/media/order/${n}.webp`;
       q("[data-i-after]").textContent = d.after;
       q("[data-i-pr]").textContent = d.pr;
       q("[data-i-why]").textContent = d.why;
-      q("[data-cnt]").textContent = String(i + 1);
     };
-    const set = (n: number) => {
-      const i = (n + 4) % 4;
+    const set = (i: number) => {
       root.dataset.active = String(i);
       window.clearTimeout(swapT);
       if (first || reduce) {
@@ -212,40 +211,64 @@ const art = (n: string) => `/media/order/${n}.webp`;
         cv.scrollTo({ left: Math.max(0, el.offsetLeft - 24), behavior: "smooth" });
       }
     };
-    let timer: number | undefined;
-    const stop = () => {
-      window.clearInterval(timer);
-      timer = undefined;
-      root.dataset.playing = "false";
-      q("[data-play-label]").textContent = "Play flow";
+    /* The same order walks both lanes. Before, it falls off the line at the
+       cart; after, it runs through to the end. */
+    const lanes = [...root.querySelectorAll<HTMLElement>(".lane")].map((lane) => ({
+      row: lane.querySelector<HTMLElement>(".row")!,
+      tok: lane.querySelector<HTMLElement>("[data-tok]")!,
+      nodes: [...lane.querySelectorAll<HTMLElement>("[data-node]")],
+      edges: [...lane.querySelectorAll<HTMLElement>("[data-edge]")],
+      breaks: lane.classList.contains("before"),
+      move: undefined as Animation | undefined,
+    }));
+    const go = (i: number, jump: boolean) => {
+      root.dataset.walk = "";
+      lanes.forEach((l) => {
+        const rest = (k: number) => [l.nodes[k].offsetLeft + l.nodes[k].offsetWidth - 20, -9];
+        const at = ([x, y]: number[], more = "") => `translate(${x}px, ${y}px) ${more}`;
+        l.move?.cancel();
+        const lost = l.breaks && i === 3;
+        l.tok.style.transform = at(rest(i));
+        l.tok.style.opacity = lost ? "0" : "1";
+        if (!reduce && i > 0 && !jump) {
+          const from = l.nodes[i - 1];
+          const out = [from.offsetLeft + from.offsetWidth - 13, 59];
+          const inn = [l.nodes[i].offsetLeft - 13, 59];
+          const mid = [(out[0] + inn[0]) / 2, 59];
+          const ease = "cubic-bezier(0.5, 0, 0.2, 1)";
+          l.move = lost
+            ? l.tok.animate(
+                [
+                  { transform: at(rest(2)), opacity: 1, offset: 0, easing: ease },
+                  { transform: at(out), opacity: 1, offset: 0.25, easing: "ease-out" },
+                  { transform: at(mid), opacity: 1, offset: 0.45, easing: "ease-in" },
+                  { transform: at([mid[0] + 5, 58], "rotate(14deg)"), opacity: 1, offset: 0.55, easing: "cubic-bezier(0.5, 0, 0.9, 0.5)" },
+                  { transform: at([mid[0] + 12, 168], "rotate(120deg)"), opacity: 0, offset: 1 },
+                ],
+                { duration: 1700 },
+              )
+            : l.tok.animate(
+                [
+                  { transform: at(rest(i - 1)), offset: 0, easing: ease },
+                  { transform: at(out), offset: 0.32, easing: "ease-in-out" },
+                  { transform: at(inn), offset: 0.62, easing: ease },
+                  { transform: at(rest(i)), offset: 1 },
+                ],
+                { duration: 1250 },
+              );
+        }
+        l.nodes.forEach((n, k) => n.classList.toggle("ahead", k > i));
+        l.edges.forEach((e, k) => e.classList.toggle("run", k < i));
+      });
+      set(i);
     };
-    const play = () => {
-      if (timer) return stop();
-      let n = Number(root.dataset.active);
-      if (n >= 3) { n = -1; }
-      root.dataset.playing = "true";
-      q("[data-play-label]").textContent = "Pause";
-      const tick = () => {
-        n += 1;
-        set(n);
-        if (n >= 3) stop();
-      };
-      tick();
-      timer = window.setInterval(tick, 2600);
-    };
-    root.querySelectorAll<HTMLElement>("[data-pick]").forEach((b) =>
-      b.addEventListener("click", () => { stop(); set(Number(b.dataset.pick)); }));
-    q("[data-prev]").addEventListener("click", () => { stop(); set(Number(root.dataset.active) - 1); });
-    q("[data-next]").addEventListener("click", () => { stop(); set(Number(root.dataset.active) + 1); });
-    q("[data-play]").addEventListener("click", play);
     set(0);
-    // play once when it first scrolls into view
-    if (!matchMedia("(prefers-reduced-motion: reduce)").matches && "IntersectionObserver" in window) {
-      const io = new IntersectionObserver((es) => {
-        if (es.some((e) => e.isIntersecting)) { io.disconnect(); window.setTimeout(() => { if (!timer && root.dataset.active === "0") play(); }, 900); }
-      }, { threshold: 0.55 });
-      io.observe(root);
-    }
+    const player = createPlayer(root, {
+      watch: q(".fc-win"),
+      time: (i) => readingTime(`${data[i].before} ${data[i].after}`, 5600),
+      enter: go,
+    });
+    root.querySelectorAll<HTMLElement>("[data-pick]").forEach((b) => b.addEventListener("click", () => player.goto(Number(b.dataset.pick))));
   }
 </script>
 
@@ -277,13 +300,10 @@ const art = (n: string) => `/media/order/${n}.webp`;
   .fc-key i { display: inline-block; width: 7px; height: 7px; border-radius: 7px; background: #b9b6c4; margin-right: 6px; }
   .fc-key .a { color: var(--ink); }
   .fc-key .a i { background: var(--pur); }
-  .fc-go { display: inline-flex; align-items: center; gap: 8px; border: 0; background: var(--pur); color: #fff; border-radius: 10px; padding: 9px 16px; font: 600 13px/1 inherit; cursor: pointer; transition: transform 0.15s, filter 0.15s; }
-  .fc-go:hover { filter: brightness(1.08); }
-  .fc-go:active { transform: scale(0.97); }
 
   .fc-body { display: grid; grid-template-columns: minmax(0, 1fr) 270px; }
   .fc-stage { position: relative; min-width: 0; }
-  .fc-canvas { position: relative; box-sizing: border-box; height: 100%; overflow-x: auto; overflow-y: hidden; padding: 22px 26px 78px; background: radial-gradient(#d9d6e2 1px, transparent 1px) 0 0 / 18px 18px, #fff; scrollbar-width: none; }
+  .fc-canvas { position: relative; box-sizing: border-box; height: 100%; overflow-x: auto; overflow-y: hidden; padding: 22px 26px 26px; background: radial-gradient(#d9d6e2 1px, transparent 1px) 0 0 / 18px 18px, #fff; scrollbar-width: none; }
   .fc-canvas::-webkit-scrollbar { display: none; }
   .fc-pan { display: grid; gap: 22px; min-width: 900px; }
   .lane h4 { position: sticky; left: 0; width: max-content; margin: 0 0 8px -6px; padding: 4px 6px; border-radius: 6px; background: #fff; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--mut); }
@@ -359,17 +379,18 @@ const art = (n: string) => `/media/order/${n}.webp`;
   .edge::before { content: ""; position: absolute; left: 5px; right: 5px; top: 72px; border-top: 1.5px solid #d3d0dc; }
   .lane.after .edge::before { border-top-color: var(--pur-line); }
   .edge.cut::before { border-top: 1.5px dashed var(--bad); opacity: 0.55; }
-  [data-playing="true"][data-active="1"] .lane.after .edge[data-edge="0"]::before,
-  [data-playing="true"][data-active="2"] .lane.after .edge[data-edge="1"]::before,
-  [data-playing="true"][data-active="3"] .lane.after .edge[data-edge="2"]::before { border-top-color: var(--pur); }
+  .edge::after { content: ""; position: absolute; left: 5px; right: 5px; top: 71.5px; height: 2px; border-radius: 2px; background: var(--pur); transform: scaleX(0); transform-origin: left; transition: transform 0.55s 0.35s cubic-bezier(0.5, 0, 0.2, 1); }
+  .lane.before .edge::after { background: #8d889c; }
+  .lane.before .edge.cut::after { display: none; }
+  .edge.run::after { transform: scaleX(1); }
 
-  /* floating toolbar */
-  .fc-tool { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 26px #17151f22; padding: 4px; }
-  .fc-tool button { all: unset; width: 38px; height: 34px; display: grid; place-items: center; color: #4a4757; cursor: pointer; border-radius: 10px; }
-  .fc-tool button:hover { background: var(--soft); }
-  .fc-tool button:focus-visible { outline: 2px solid var(--pur-line); }
-  .fc-tool .cnt { padding: 0 10px; color: var(--mut); font-size: 12px; border-inline: 1px solid var(--line); height: 20px; display: flex; align-items: center; }
-  .fc-tool .cnt b { color: var(--ink); margin-right: 3px; }
+  /* what hasn't happened yet waits, faded */
+  .node { transition: opacity 0.6s 0.55s, transform 0.7s 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.6s 0.55s; }
+  .node.ahead { opacity: 0.45; transform: scale(0.97); filter: saturate(0.4); transition-delay: 0s; }
+  .row { position: relative; }
+  .tok { position: absolute; left: 0; top: 0; z-index: 4; display: grid; place-items: center; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 0 0 2px var(--pur), 0 8px 16px -6px #17151f66; opacity: 0; pointer-events: none; }
+  .before .tok { box-shadow: 0 0 0 2px #8d889c, 0 8px 16px -6px #17151f66; }
+  .tok img { width: 22px; height: 22px; object-fit: contain; }
 
   /* inspector: a quiet settings list, grey section bars, icon tiles */
   .fc-insp { border-left: 1px solid var(--line); padding: 16px 14px 20px; background: #fff; display: grid; gap: 4px; align-content: start; }
@@ -398,11 +419,12 @@ const art = (n: string) => `/media/order/${n}.webp`;
     .fc-nav span:not(.on) { display: none; }
   }
   @container (max-width: 520px) {
+    /* The caption under the preview already says before and after. */
+    .fc-insp .grp:not(:last-child) { display: none; }
     .fc-nav em, .fc-key { display: none; }
     .fc-bar { padding: 0 14px; }
     .fc-bar h3 { font-size: 15px; }
-    .fc-go { margin-left: auto; }
-    .fc-canvas { padding: 18px 16px 74px; }
+      .fc-canvas { padding: 18px 16px 20px; }
   }
-  @media (prefers-reduced-motion: reduce) { .node button, .fc-go, .fc-insp .rw { transition: none; animation: none !important; } }
+  @media (prefers-reduced-motion: reduce) { .node, .node button, .edge::after, .fc-insp .rw { transition: none !important; animation: none !important; } }
 </style>
