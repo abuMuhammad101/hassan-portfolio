@@ -41,6 +41,7 @@ const cases = defineCollection({
     evidence: z.array(z.string()),
     measureNote: z.string().optional(),
     measures: z.array(z.string()).optional(),
+    measureNote: z.string().optional(),
     next: z.string().optional(),
   }),
 });

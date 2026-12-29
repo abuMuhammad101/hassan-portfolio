@@ -1,17 +1,32 @@
 ---
 /* The range audit as a flow-diagram app. Same customer, same four moments,
-   drawn twice: the "before" lane and the "after" lane. One accent only.
+   drawn twice: the "before" lane and the "after" lane. Each card is a crop of
+   the app at that moment, captioned with what the product decided there, so a
+   lane reads as a sentence from left to right.
    Re-created with a stand-in brand and sample menu. */
-const moments = [
-  { id: "M1", name: "Opens", edge: "Browses" },
-  { id: "M2", name: "Dinner", edge: "Adds to cart" },
-  { id: "M3", name: "Add to cart", edge: "Decides" },
-  { id: "M4", name: "Next" },
-];
+import Icon from "../Icon.astro";
+
 const lanes = [
-  { key: "before", label: "Before the audit" },
-  { key: "after", label: "After the audit" },
+  {
+    key: "before", label: "Before the audit", sum: "The bad news waits until the cart",
+    nodes: [
+      { name: "Opens the app", says: "Nothing mentions distance" },
+      { name: "Picks dinner", says: "Builds an order they can't get" },
+      { name: "Adds to cart", says: "Turned away at the last step", bad: true },
+      { name: "Leaves", says: "Order, data and points gone", bad: true },
+    ],
+  },
+  {
+    key: "after", label: "After the audit", sum: "The answer comes first",
+    nodes: [
+      { name: "Opens the app", says: "Pickup is already set" },
+      { name: "Picks dinner", says: "Sees when it will be ready" },
+      { name: "Adds to cart", says: "One best option, two backups" },
+      { name: "Orders", says: "Dinner sorted, points earned" },
+    ],
+  },
 ];
+const art = (n: string) => `/media/order/${n}.webp`;
 ---
 
 <div class="fc" data-fc data-active="0" data-playing="false">
@@ -36,67 +51,61 @@ const lanes = [
         <div class="fc-pan">
           {lanes.map((l) => (
             <section class={`lane ${l.key}`} aria-label={l.label}>
-              <h4 aria-level="3"><i></i>{l.label}</h4>
+              <h4 aria-level="3"><i></i>{l.label}<small>{l.sum}</small></h4>
               <ol class="row">
-                {moments.map((m, i) => (
+                {l.nodes.map((m, i) => (
                   <>
-                    <li class="node" data-node={i} data-lane={l.key}>
-                      <button type="button" data-pick={i} aria-label={`${l.label}: ${m.name}`}>
-                        <span class="nh"><code>{l.key === "before" ? "B" : "A"}{i + 1}</code>{m.name}<i class="dot"></i></span>
-                        <span class="nb">
-                          <span class="scr">
+                    <li class:list={["node", { bad: m.bad }]} data-node={i} data-lane={l.key}>
+                      <button type="button" data-pick={i} aria-label={`${l.label}, step ${i + 1}, ${m.name}: ${m.says}`}>
+                        <span class="scr" aria-hidden="true">
+                          <span class="ph">
+                            <i class="isl"></i>
                             {l.key === "before" && i === 0 && (<>
-                              <b class="t">Good evening</b>
-                              <span class="loc"><u></u>Set your address</span>
-                              <span class="hero"></span>
-                              <span class="it"><i></i><s></s></span><span class="it"><i></i><s></s></span>
+                              <span class="to"><small>Deliver to</small><b>Set your address<Icon name="caret-down" weight="bold" size={9} /></b></span>
+                              <span class="menu"><span><img src={art("chicken")} alt="" width="36" height="36" /></span><span><img src={art("burger")} alt="" width="36" height="36" /></span><span><img src={art("fries")} alt="" width="36" height="36" /></span></span>
                             </>)}
                             {l.key === "after" && i === 0 && (<>
-                              <b class="t">Good evening</b>
-                              <span class="loc"><u></u>4.6 km away</span>
-                              <span class="chip">Pickup · ready in 15 min</span>
-                              <span class="hero"></span>
-                              <span class="it"><i></i><s></s></span>
+                              <span class="sw"><span>Delivery</span><span class="on">Pickup</span></span>
+                              <span class="map">
+                                <svg viewBox="0 0 152 70" preserveAspectRatio="xMidYMid slice"><path d="M-4 52 46 40l34 10 76-22M34-4l18 80M112-4 98 76M-4 16l160-8" fill="none" stroke="#fff" stroke-width="5" /><path d="M24 45 46 40l34 10 54-15" fill="none" stroke="#6d2ee8" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="1 5" /><circle cx="24" cy="45" r="4.5" fill="#17151f" stroke="#fff" stroke-width="2" /></svg>
+                                <Icon name="map-pin" weight="fill" size={24} class="pin" />
+                                <span class="eta"><b>Gate Branch</b>2.4 km</span>
+                              </span>
                             </>)}
-                            {l.key === "before" && i === 1 && (<>
-                              <b class="t">Crispy chicken</b>
-                              <span class="it"><i></i><s></s><em>+</em></span>
-                              <span class="it"><i></i><s></s><em>+</em></span>
-                              <span class="it"><i></i><s></s><em>+</em></span>
-                              <span class="cta">Add to cart</span>
-                            </>)}
-                            {l.key === "after" && i === 1 && (<>
-                              <b class="t">Crispy chicken</b>
-                              <span class="it"><i></i><s></s><em>+</em></span>
-                              <span class="note a">Pickup · 15 min · +26 pts</span>
-                              <span class="it"><i></i><s></s><em>+</em></span>
-                              <span class="cta">Add to cart</span>
+                            {i === 1 && (<>
+                              <span class="dish"><img src={art("chicken")} alt="" width="44" height="44" /><span><b>Crispy chicken</b><small>SAR 26{l.key === "after" && " · +26 pts"}</small></span></span>
+                              {l.key === "after"
+                                ? <span class="when"><Icon name="clock" weight="fill" size={11} />Pickup in 15 min</span>
+                                : <span class="when add"><Icon name="plus" weight="bold" size={10} />Garlic sauce</span>}
+                              <span class="cta">{l.key === "after" ? "Add for pickup" : "Add to cart"}</span>
                             </>)}
                             {l.key === "before" && i === 2 && (<>
-                              <b class="t">Sorry, no delivery here</b>
-                              <span class="note">Order with a partner instead</span>
-                              <span class="ln">Partner A</span><span class="ln">Partner B</span><span class="ln">Partner C</span><span class="ln">Partner D</span>
+                              <b class="ttl">Sorry, we don't deliver to your area</b>
+                              <span class="eq"><span>Partner A</span><span>Partner B</span><span>Partner C</span><span>Partner D</span></span>
                             </>)}
                             {l.key === "after" && i === 2 && (<>
-                              <b class="t">Three ways to get it</b>
-                              <span class="opt rec"><small>Recommended</small>Pick up in 15 min</span>
-                              <span class="opt">Order via partner</span>
-                              <span class="opt">Tell me when you deliver</span>
+                              <b class="ttl">How would you like it?</b>
+                              <span class="opt on"><Icon name="storefront" weight="fill" size={13} />Pickup<em>15 min</em></span>
+                              <span class="opt"><Icon name="moped" size={13} />Partner delivery</span>
+                              <span class="opt"><Icon name="bell-simple" size={13} />Notify me</span>
                             </>)}
-                            {l.key === "before" && i === 3 && (<>
-                              <span class="mid"><span class="ring"></span><b class="t">Cart is empty</b><span class="note">Order, data and points gone</span></span>
-                            </>)}
+                            {l.key === "before" && i === 3 && (
+                              <span class="nil"><img src={art("cart")} alt="" width="44" height="44" /><b>Your cart is empty</b></span>
+                            )}
                             {l.key === "after" && i === 3 && (<>
-                              <span class="mid"><span class="ring a">✓</span><b class="t">Order confirmed</b><span class="note a">Ready in ~15 min · +26 pts</span></span>
+                              <span class="dish"><img src={art("chicken")} alt="" width="36" height="36" /><span><small>Ready in</small><b class="big">15 min</b></span></span>
+                              <span class="prog"><i></i><i></i><i></i><small>Placed</small><small>Cooking</small><small>Ready</small></span>
+                              <span class="pts"><Icon name="gift" weight="fill" size={12} />26 points earned</span>
                             </>)}
                           </span>
                         </span>
+                        <span class="cap"><small>{i + 1}. {m.name}</small><b>{m.says}</b></span>
                         {i > 0 && <span class="port i" aria-hidden="true"></span>}
                         {i < 3 && <span class="port o" aria-hidden="true"></span>}
                       </button>
                     </li>
                     {i < 3 && (
-                      <li class="edge" data-edge={i} aria-hidden="true"><span class="ln"></span><span class="lab">{m.edge}</span></li>
+                      <li class:list={["edge", { cut: l.key === "before" && i === 2 }]} data-edge={i} aria-hidden="true"></li>
                     )}
                   </>
                 ))}
@@ -118,7 +127,7 @@ const lanes = [
           <p class="bar"><span>Moment</span><em><span data-i-id>M1</span> · <span data-i-n>1</span> of 4</em></p>
           <div class="rw">
             <span class="tile a"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><circle cx="8" cy="8" r="5.2" fill="none" stroke="currentColor" stroke-width="1.5" stroke-dasharray="2.2 2"/><circle cx="8" cy="8" r="1.6" fill="currentColor"/></svg></span>
-            <span class="tx"><b data-i-title>The app opens</b><small>Same customer, 4.6 km from the branch</small></span>
+            <span class="tx"><b data-i-title>They open the app</b><small>Same customer, 2.4 km from the branch</small></span>
           </div>
         </div>
         <div class="grp">
@@ -136,10 +145,10 @@ const lanes = [
           </div>
         </div>
         <div class="grp">
-          <p class="bar"><span>Principle</span></p>
+          <p class="bar"><span>Why it works</span></p>
           <div class="rw">
             <span class="tile"><svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true"><path d="M8 2.5 13 5.4v5.2L8 13.5 3 10.6V5.4z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg></span>
-            <span class="tx"><b data-i-pr></b><small>Behavioural principle</small></span>
+            <span class="tx"><b data-i-pr></b><small data-i-why></small></span>
           </div>
         </div>
       </aside>
@@ -149,18 +158,18 @@ const lanes = [
 
 <script>
   const data = [
-    { title: "The app opens", pr: "Default bias",
-      before: "Nothing says they're 4.6 km away, far outside the 1 km delivery zone.",
-      after: "The truth in the first second: pickup is chosen for them, ready in about 15 minutes." },
-    { title: "They choose dinner", pr: "Loss aversion",
-      before: "Appetite builds. They customise the order and the intent peaks.",
-      after: "The item already says where and when they'll get it, and the points they'll earn." },
-    { title: "They tap Add to cart", pr: "Hick's law",
-      before: "Only now does the range check fire: a refusal, then four equal partner links.",
-      after: "One recommended option, two alternatives, and the cart is kept." },
-    { title: "What happens next", pr: "Peak-end rule",
-      before: "They leave, and the order, their data and the loyalty points go with them.",
-      after: "The order stays in the app: ready in about 15 minutes, with points earned." },
+    { title: "They open the app", pr: "Default bias", why: "People keep what's preset, so preset what works.",
+      before: "Delivery stops at 1 km. They're 2.4 km away, and nothing on screen says so.",
+      after: "The first screen settles it: pickup is set, ready in about 15 minutes." },
+    { title: "They pick dinner", pr: "Loss aversion", why: "Losing a finished order hurts more than never starting one.",
+      before: "They choose, customise and commit to a meal that can't reach them.",
+      after: "Every item shows when it will be ready and the points it earns." },
+    { title: "They add it to the cart", pr: "Hick's law", why: "Four equal choices stall people. One clear lead moves them.",
+      before: "Only now does the app refuse, then offer four identical ways out.",
+      after: "Pickup leads, two backups follow, and the cart stays full." },
+    { title: "How it ends", pr: "Peak-end rule", why: "People remember the ending, so make it a good one.",
+      before: "They order somewhere else. The sale, their data and the points go too.",
+      after: "They order in the app: ready in about 15 minutes, points earned." },
   ];
   const root = document.querySelector<HTMLElement>("[data-fc]");
   if (root) {
@@ -177,6 +186,7 @@ const lanes = [
       q("[data-i-before]").textContent = d.before;
       q("[data-i-after]").textContent = d.after;
       q("[data-i-pr]").textContent = d.pr;
+      q("[data-i-why]").textContent = d.why;
       q("[data-cnt]").textContent = String(i + 1);
     };
     const set = (n: number) => {
@@ -246,6 +256,7 @@ const lanes = [
     --pur-ink: #5a46b4;
     --pur-line: #c9b9f3;
     --ink: #17151f;
+    --bad: #c4362f;
     --mut: #6f6b7d;
     --line: #ebe9f0;
     --soft: #f6f5f9;
@@ -272,66 +283,85 @@ const lanes = [
 
   .fc-body { display: grid; grid-template-columns: minmax(0, 1fr) 270px; }
   .fc-stage { position: relative; min-width: 0; }
-  .fc-canvas { position: relative; overflow-x: auto; overflow-y: hidden; padding: 22px 26px 78px; background: radial-gradient(#d9d6e2 1px, transparent 1px) 0 0 / 18px 18px, #fff; scrollbar-width: none; }
+  .fc-canvas { position: relative; box-sizing: border-box; height: 100%; overflow-x: auto; overflow-y: hidden; padding: 22px 26px 78px; background: radial-gradient(#d9d6e2 1px, transparent 1px) 0 0 / 18px 18px, #fff; scrollbar-width: none; }
   .fc-canvas::-webkit-scrollbar { display: none; }
-  .fc-pan { display: grid; gap: 26px; min-width: 660px; }
-  .lane h4 { margin: 0 0 10px; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--mut); }
+  .fc-pan { display: grid; gap: 22px; min-width: 900px; }
+  .lane h4 { position: sticky; left: 0; width: max-content; margin: 0 0 8px -6px; padding: 4px 6px; border-radius: 6px; background: #fff; display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: var(--mut); }
   .lane h4 i { width: 7px; height: 7px; border-radius: 7px; background: #b9b6c4; }
+  .lane h4 small { font-size: 12px; font-weight: 400; color: var(--mut); }
   .lane.after h4 { color: var(--ink); }
   .lane.after h4 i { background: var(--pur); }
   .row { list-style: none; margin: 0; padding: 0; display: flex; align-items: flex-start; }
 
-  .node { flex: 0 0 116px; position: relative; }
-  .node button { all: unset; box-sizing: border-box; display: block; width: 100%; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: 0 2px 8px #17151f10; cursor: pointer; position: relative; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
-  .node button:hover { transform: translateY(-1px); }
-  .node button:focus-visible { outline: 2px solid var(--pur-line); outline-offset: 2px; }
-  .nh { display: flex; align-items: center; gap: 6px; padding: 7px 9px; border-bottom: 1px solid var(--line); font-weight: 600; font-size: 11px; }
-  .nh code { font: 600 9.5px ui-monospace, monospace; color: var(--mut); }
-  .nh .dot { margin-left: auto; width: 6px; height: 6px; border-radius: 6px; background: #c9c6d3; }
-  .after .nh .dot { background: var(--pur); }
-  .nb { display: block; padding: 8px; }
-  .port { position: absolute; top: 108px; width: 14px; height: 14px; border-radius: 4px; background: #c9c6d3; }
-  .port.i { left: -7px; background: #fff; border: 1.5px solid #c9c6d3; }
-  .port.o { right: -7px; }
-  .after .port.o { background: var(--pur); }
-  .after .port.i { border-color: var(--pur); }
+  /* stage card: a crop of the app at that moment, then its caption */
+  .node { flex: 0 0 200px; min-width: 0; position: relative; }
+  .node button { all: unset; box-sizing: border-box; display: block; width: 100%; padding: 5px; background: #fff; border: 1px solid var(--line); border-radius: 18px; box-shadow: 0 1px 2px #17151f0a, 0 10px 22px -14px #17151f33; cursor: pointer; position: relative; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; }
+  .node button:hover { transform: translateY(-2px); }
+  .node button:focus-visible { outline: 2px solid var(--pur); outline-offset: 2px; }
+  .cap { display: grid; gap: 1px; padding: 9px 7px 7px; }
+  .cap small { font-size: 11px; line-height: 1.35; color: var(--mut); }
+  .cap b { font-size: 12.5px; line-height: 1.3; font-weight: 600; letter-spacing: -0.012em; white-space: nowrap; }
+  .bad .cap b { color: var(--bad); }
+
+  .scr { display: block; height: 134px; padding: 11px 14px 0; border-radius: 13px; overflow: hidden; box-sizing: border-box; background: #f0eff3; }
+  .after .scr { background: linear-gradient(#ebe3fd, #f4effe); }
+  .ph { display: flex; flex-direction: column; gap: 6px; height: 140px; box-sizing: border-box; padding: 6px 8px; border-radius: 17px 17px 0 0; background: #fff; box-shadow: 0 0 0 1px #17151f12, 0 8px 18px -8px #17151f40; font-size: 10.5px; line-height: 1.25; font-weight: 500; color: var(--ink); }
+  .ph b { font-weight: 600; }
+  .ph small { font-size: 10px; font-weight: 400; color: var(--mut); }
+  .ph img { display: block; object-fit: contain; }
+  .isl { flex: none; align-self: center; width: 34px; height: 8px; margin-bottom: 1px; border-radius: 8px; background: #17151f; }
+  .to { display: grid; padding: 0 2px; }
+  .to b { display: flex; align-items: center; gap: 4px; font-size: 12px; }
+  .menu { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin-top: 2px; }
+  .menu span { display: grid; place-items: center; height: 54px; border-radius: 10px; background: #f6f5f9; }
+  .sw { display: grid; grid-template-columns: 1fr 1fr; padding: 2px; border-radius: 9px; background: #efedf4; }
+  .sw span { display: grid; place-items: center; height: 21px; border-radius: 7px; color: var(--mut); }
+  .sw .on { background: var(--pur); color: #fff; font-weight: 600; }
+  .map { position: relative; flex: 1; border-radius: 10px 10px 0 0; overflow: hidden; background: #e9e6f0; }
+  .map svg:first-child { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .map :global(.pin) { position: absolute; left: 88%; top: 13px; color: var(--pur); transform: translate(-50%, 0); }
+  .eta { position: absolute; left: 5px; top: 5px; display: flex; gap: 5px; padding: 4px 7px; border-radius: 7px; background: #fff; font-size: 10px; color: var(--mut); box-shadow: 0 1px 4px #17151f22; }
+  .eta b { color: var(--ink); }
+  .dish { display: flex; align-items: center; gap: 8px; }
+  .dish > span { display: grid; gap: 1px; }
+  .dish b { font-size: 11.5px; }
+  .dish .big { font-size: 17px; line-height: 1.1; letter-spacing: -0.02em; }
+  .when { display: flex; align-items: center; gap: 5px; padding: 0 2px; color: var(--pur-ink); font-weight: 600; }
+  .when.add { color: var(--mut); font-weight: 500; }
+  .cta { display: grid; place-items: center; height: 26px; border-radius: 9px; background: var(--ink); color: #fff; font-weight: 600; }
+  .after .cta { background: var(--pur); }
+  .ttl { font-size: 11px; line-height: 1.25; text-align: center; padding: 0 2px; }
+  .eq { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; }
+  .eq span { display: grid; place-items: center; height: 27px; border-radius: 8px; background: #f2f1f5; }
+  .opt { display: flex; align-items: center; gap: 6px; height: 24px; flex: none; box-sizing: border-box; padding: 0 7px; border-radius: 8px; background: #f6f5f9; color: #4d4959; }
+  .opt em { margin-left: auto; font-style: normal; }
+  .opt.on { background: var(--purl); color: var(--pur-ink); font-weight: 600; box-shadow: inset 0 0 0 1.5px var(--pur); }
+  .nil { display: grid; justify-items: center; gap: 5px; margin-top: 12px; color: var(--mut); }
+  .nil img { filter: grayscale(1); opacity: 0.55; }
+  .nil b { font-size: 11px; }
+  .prog { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px 4px; margin: 2px 0 0; }
+  .prog small { text-align: center; font-size: 9.5px; }
+  .prog i { height: 4px; border-radius: 4px; background: #e4def3; }
+  .prog i:first-child { background: var(--pur); }
+  .pts { display: flex; align-items: center; justify-content: center; gap: 5px; height: 25px; border-radius: 9px; background: var(--purl); color: var(--pur-ink); font-weight: 600; }
+  .port { position: absolute; top: 68px; width: 9px; height: 9px; box-sizing: border-box; border-radius: 9px; background: #fff; border: 1.5px solid #bdb9c8; }
+  .port.i { left: -5px; }
+  .port.o { right: -5px; }
+  .after .port { border-color: var(--pur); }
   /* active column */
   [data-active="0"] .node[data-node="0"] button,
   [data-active="1"] .node[data-node="1"] button,
   [data-active="2"] .node[data-node="2"] button,
   [data-active="3"] .node[data-node="3"] button { border-color: var(--pur-line); box-shadow: 0 0 0 3px #f4f0fd, 0 4px 14px #6d2ee814; }
 
-  .edge { flex: 1 1 0; min-width: 44px; position: relative; height: 128px; }
-  .edge .ln { position: absolute; left: 0; right: 0; top: 116px; height: 0; border-top: 1.5px dashed #d3d0dc; }
-  .lane.after .edge .ln { border-top-color: #c8b4f5; }
-  .edge .lab { position: absolute; left: 50%; top: 116px; transform: translate(-50%, -50%); background: #fff; border: 1px solid var(--line); border-radius: 20px; padding: 2px 8px; font-size: 9.5px; color: #5b5869; white-space: nowrap; }
-  .lane.after .edge .lab { border-color: #e2d8f8; color: var(--pur-ink); }
-  [data-playing="true"][data-active="1"] .lane.after .edge[data-edge="0"] .ln,
-  [data-playing="true"][data-active="2"] .lane.after .edge[data-edge="1"] .ln,
-  [data-playing="true"][data-active="3"] .lane.after .edge[data-edge="2"] .ln { border-top-color: var(--pur); }
-
-  /* screens inside nodes: greys, one accent */
-  .scr { display: flex; flex-direction: column; gap: 5px; height: 150px; font-size: 6.5px; line-height: 1.25; color: #3b3849; background: #fbfafd; border: 1px solid var(--line); border-radius: 8px; padding: 7px; overflow: hidden; }
-  .scr .t { font-size: 7.5px; font-weight: 700; color: var(--ink); }
-  .scr .loc { display: flex; gap: 4px; align-items: center; color: #6a677a; }
-  .scr .loc u { width: 5px; height: 5px; border-radius: 5px; background: #b9b6c4; }
-  .after .scr .loc u { background: var(--pur); }
-  .scr .hero { height: 34px; border-radius: 5px; background: #ecebf1; }
-  .scr .it { display: flex; align-items: center; gap: 5px; }
-  .scr .it i { width: 18px; height: 18px; border-radius: 5px; background: #e5e3ec; flex: none; }
-  .scr .it s { flex: 1; height: 5px; border-radius: 3px; background: #e5e3ec; text-decoration: none; }
-  .scr .it em { font-style: normal; width: 11px; height: 11px; border-radius: 11px; background: var(--ink); color: #fff; display: grid; place-items: center; font-size: 8px; line-height: 1; }
-  .scr .cta { margin-top: auto; background: var(--ink); color: #fff; border-radius: 5px; padding: 5px; text-align: center; font-weight: 600; }
-  .scr .chip { background: var(--purl); color: var(--pur-ink); border-radius: 4px; padding: 3px 5px; font-weight: 600; width: fit-content; }
-  .scr .note { color: #6f6b7d; }
-  .scr .note.a { color: var(--pur-ink); font-weight: 600; }
-  .scr .ln { border: 1px solid var(--line); background: #fff; border-radius: 5px; padding: 4px 6px; }
-  .scr .opt { border: 1px solid var(--line); background: #fff; border-radius: 6px; padding: 5px 6px; font-weight: 600; color: var(--ink); }
-  .scr .opt small { display: block; color: var(--pur-ink); font-size: 5.5px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; }
-  .scr .opt.rec { border-color: var(--pur-line); background: var(--purl); }
-  .scr .mid { margin: auto; display: grid; justify-items: center; gap: 6px; text-align: center; }
-  .scr .ring { width: 26px; height: 26px; border-radius: 26px; border: 1.5px dashed #c9c6d3; display: grid; place-items: center; }
-  .scr .ring.a { border: 0; background: var(--pur); color: #fff; font-size: 12px; }
+  /* the line tells the ending: before it breaks at the cart, after it runs through */
+  .edge { flex: 1 1 0; min-width: 28px; position: relative; height: 146px; }
+  .edge::before { content: ""; position: absolute; left: 5px; right: 5px; top: 72px; border-top: 1.5px solid #d3d0dc; }
+  .lane.after .edge::before { border-top-color: var(--pur-line); }
+  .edge.cut::before { border-top: 1.5px dashed var(--bad); opacity: 0.55; }
+  [data-playing="true"][data-active="1"] .lane.after .edge[data-edge="0"]::before,
+  [data-playing="true"][data-active="2"] .lane.after .edge[data-edge="1"]::before,
+  [data-playing="true"][data-active="3"] .lane.after .edge[data-edge="2"]::before { border-top-color: var(--pur); }
 
   /* floating toolbar */
   .fc-tool { position: absolute; left: 50%; bottom: 16px; transform: translateX(-50%); display: flex; align-items: center; background: #fff; border: 1px solid var(--line); border-radius: 14px; box-shadow: 0 8px 26px #17151f22; padding: 4px; }
@@ -373,7 +403,6 @@ const lanes = [
     .fc-bar h3 { font-size: 15px; }
     .fc-go { margin-left: auto; }
     .fc-canvas { padding: 18px 16px 74px; }
-    .fc-pan { min-width: 760px; }
   }
   @media (prefers-reduced-motion: reduce) { .node button, .fc-go, .fc-insp .rw { transition: none; animation: none !important; } }
 </style>

@@ -1,50 +1,51 @@
 title: isTyme
 titleRest: Local Work Marketplace
-angle: The power of minimal, in a marketplace rooted in the local and the human. One app for hiring and for finding work, in English and in Karachi Urdu.
+angle: Two strangers, one job, real money. I cofounded the app that has to earn trust from both.
 order: 8
 meta:
-  - { label: Role, value: "Product and brand design" }
+  - { label: Role, value: "Cofounder, product owner, designer" }
   - { label: Platform, value: "iOS and Android" }
-  - { label: Languages, value: "English, and Urdu right to left" }
-  - { label: Market, value: "Karachi first, built to travel to the GCC" }
+  - { label: Status, value: "In testing" }
+  - { label: Market, value: "Karachi first, GCC next" }
 ndaRecreated: false
 widget: phone-tour
-widgetIntro: "The app itself, rebuilt from its own front end as a phone you can watch: English and Urdu, mirrored right to left. Two connected stories: Ayesha hires a plumber, then Imran, the plumber, gets verified and finds work. Let it play, or tap the glowing spot where they would tap."
+widgetIntro: "Get four trousers hemmed, then be the tailor. Both sides of one job, rebuilt from the latest approved screens. Let it play, or tap the glowing spot."
 stats:
-  - { value: "47", unit: screens, label: "Eight flows, from first open to a finished job, in each language" }
-  - { value: "2", unit: languages, label: "English, and Karachi Urdu mirrored right to left" }
-  - { value: "1", unit: accent, label: "Saffron, for fills and decoration, never for text" }
+  - { value: "2", unit: sides, label: "Hiring and working, one app, one account" }
+  - { value: "9", unit: flows, label: "From sign-up to a finished job, designed as one product" }
+  - { value: "3", unit: hats, label: "Cofounder, product owner and designer, since the first idea" }
 problem:
-  - "isTyme connects people who need something done with skilled people nearby: plumbers and electricians, home cooks and tailors, tutors and freelancers. Hiring and working live in one app, switched at the top of the home screen."
-  - "Both sides have to trust a stranger. A customer is letting someone into their home; a worker is giving their time before being paid. And many people on both sides are more at home in Urdu than in English, and not used to apps."
+  - "Someone lets a stranger into their home. That stranger works before being paid. If either one hesitates, the marketplace doesn't exist."
+  - "isTyme is a local work marketplace: tailors, cooks, tutors and the people who need them, many of them new to apps."
 constraints:
-  - "Every screen works in English and in Urdu, with the same components."
-  - "Workers verify their CNIC before they can send an offer. There is no skip, including for a customer who switches to worker mode."
-  - "Digits, prices, phone numbers, the status bar and the CNIC frame stay left to right in Urdu."
-  - "Money is held until the customer confirms the job is done."
-decisionsIntro: "Version 5.1 kept the components and the behaviour, and took everything else down to what one person needs on one screen."
+  - "A person approves each worker's national ID before that worker can send an offer. No skip, even for a customer switching to worker mode."
+  - "The app never touches the money. The customer pays the worker directly, so the full price has to be clear before anyone says yes."
+  - "Every screen works in English and in Urdu, mirrored, with the same components."
+decisionsIntro: "I've been here since it was an idea. I decide what we build, design how it works, and stay with it through production."
 decisions:
-  - title: One job per screen, one accent
-    body: "A white canvas, ink for text and primary buttons, isTyme green for money and success, and saffron as the single vibrant accent. Saffron fills and decorates; when it has to be read, a darker saffron keeps it at AA."
-  - title: Write Urdu the way Karachi speaks
-    body: "Not textbook Urdu: the English words people actually say, written in Urdu script, like payment and confirm. The English line comes first with Urdu under every heading and key button, and anything about money comes with a reassurance that it's safe."
-  - title: Mirror it, don't just translate it
-    body: "In Urdu the layout, arrows, progress bars, tab bar and chat bubbles flip. Prices, phone numbers, the keypad, the wordmark and the card frame don't. Nastaliq is set about 15% smaller with taller lines, so it fits the same components."
-  - title: Show what a fair price is
-    body: "When posting a job, the customer sets a price or asks for offers, and the local range sits under the number. Offers come back ranked, with rating, jobs done and distance, and one clear way to hire."
-  - title: Trust starts at verification
-    body: "Card front, card back, a selfie and a thumbprint check with a NADRA partner. When a photo won't read, the frame turns red and the fix is named in both languages: too much light on the card."
-  - title: One motif, used sparingly
-    body: "Proximity rings, for people near you: hairline circles, a dotted outer ring and a single saffron arc. Only on welcome, location, success and empty moments, and never behind text."
+  - title: Let people start without a price
+    body: "The old form asked for a fixed or hourly rate. That's a hard question if you've never hired a tailor. Now \"Get offers\" comes first, and naming a price means giving a range. Either way, the full total shows before they hire."
+  - title: Design the wait
+    body: "Posting used to end on a success screen, right where the worry starts. Now the screen says who's been told and what comes next. If no offers come, it suggests one small change. If the day passes, one tap makes the job live again."
+  - title: Put the action in the first line
+    body: "\"Job cancelled. Don't travel.\" A worker reads that on the road, so the instruction can't sit below the reason. Alerts that change someone's day stay until they're closed. The rest leave after six seconds."
+  - title: Cut what I'd already designed
+    body: "Hourly rates, an AI rewrite button and the fingerprint step are gone. I drew some of them, and I made the call to drop them. Fewer things to build, and fewer to explain."
 states:
-  - { icon: password, name: Wrong code, note: "Says how many tries are left, with a new code one tap away" }
-  - { icon: camera-slash, name: Photo not clear, note: Names the fix in both languages }
-  - { icon: wifi-slash, name: No internet, note: Shows saved information and a retry }
-  - { icon: hourglass-medium, name: No offers yet, note: "Says how many have seen it, then suggests a better price or a photo" }
-  - { icon: credit-card, name: Payment didn't go through, note: "Confirms no money left the wallet, offers another wallet" }
-  - { icon: prohibit, name: Job already taken, note: "Nothing counts against the worker, with similar jobs to look at" }
+  - { icon: hourglass-medium, name: No offers yet, note: "The job stays live, with a better price, a photo or more time one tap away" }
+  - { icon: calendar-x, name: The day passed, note: "Keeps the details, photos and price. Asks only for a new day" }
+  - { icon: prohibit, name: Job cancelled, note: "Tells the worker not to travel, then shows other jobs" }
+  - { icon: briefcase, name: Not selected, note: "Never says rejected. Points to similar jobs nearby" }
+  - { icon: camera-slash, name: ID photo not clear, note: "Says what to fix, then asks for the photos again" }
+  - { icon: password, name: Code expired, note: "Says why it didn't work and offers a new one" }
 evidence:
-  - "The full app in Figma: eight flows and 47 screens, each in English and in Urdu."
-  - "A style and copy sheet: colour roles, the one decorative motif, and a glossary of formal Urdu next to the words Karachi actually uses."
-  - "An Urdu right-to-left rule sheet for the build team: type sizes, what flips and what stays left to right."
-  - "The wordmark: a handwritten 'is' beside 'Tyme', with a reveal where the 'is' becomes a smile and then a clock."
+  - "Cofounder from day one. I helped shape the idea, and I still answer for what it's become."
+  - "Product owner through production. I decide what goes in, what waits and what gets cut."
+  - "The whole interface is mine: nine flows, both sides of the app, in English and Urdu."
+  - "The design doesn't stop at handover. I test each build, and work with engineering until it behaves the way it was drawn."
+  - "The wordmark, drawn for it: a handwritten 'is' that becomes a smile, then a clock."
+measureNote: "It's still in testing, so there are no numbers yet. These are the ones I'd watch at launch."
+measures:
+  - "Where workers drop off while sending their ID, and how long approval takes."
+  - "Posted jobs that get a first offer, how fast, and what the no-offers screen rescues."
+  - "Jobs the customer confirms as done, and how many of them hire again."
