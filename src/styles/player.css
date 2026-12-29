@@ -7,6 +7,15 @@
   gap: 16px;
   margin: 24px auto 0;
   max-width: 620px;
+  /* Always in reach: held at the bottom of the screen until its place arrives. */
+  position: sticky;
+  bottom: 16px;
+  z-index: 46;
+  pointer-events: none;
+}
+.pl-end {
+  display: block;
+  height: 0;
 }
 .pl-caps {
   display: grid;
@@ -42,6 +51,7 @@
 }
 
 .pl-dock {
+  pointer-events: auto;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -139,6 +149,26 @@
   transform: none;
 }
 
+.pl-mid {
+  flex: 1;
+  min-width: 0;
+}
+.pl-now {
+  display: block;
+  height: 0;
+  overflow: hidden;
+  padding: 0 2px;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 22px;
+  letter-spacing: -0.005em;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  color: var(--ink);
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+
 /* Thin to look at, easy to hit. */
 .pl-segs {
   display: flex;
@@ -199,6 +229,33 @@
   color: var(--ink);
 }
 
+/* Floating over the preview: the caption would cover it, so the bar carries
+   the chapter's title instead. The bar keeps its height, so nothing jumps. */
+.pl.float .pl-cap {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 0.15s, visibility 0s 0.15s;
+}
+.pl.float .pl-dock {
+  box-shadow:
+    0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent),
+    0 18px 40px -14px rgb(0 0 0 / 0.5);
+}
+.pl.float .pl-mid {
+  min-width: min(230px, 40vw);
+}
+.pl.float .pl-now {
+  height: 20px;
+  opacity: 1;
+}
+.pl.float .pl-seg {
+  flex-grow: 1;
+  height: 24px;
+}
+.pl.float .pl-seg.on {
+  flex-grow: 1.8;
+}
+
 /* Click the picture to play or pause; a brief mark answers in place. */
 .pl-surface {
   cursor: pointer;
@@ -251,6 +308,28 @@
   .pl-seg { padding: 0 1.5px; }
   .pl-dock { gap: 6px; padding-right: 12px; }
   .pl-go { padding: 0 14px 0 13px; }
+}
+/* On a phone the message button has the right corner, so the floating bar
+   keeps left of it and the button is its icon. */
+@media (max-width: 700px) {
+  .pl.float .pl-dock {
+    justify-self: start;
+    width: calc(100% - 68px);
+    padding-right: 18px;
+  }
+  .pl.float .pl-go {
+    width: 44px;
+    padding: 0;
+    justify-content: center;
+  }
+  /* Hidden, not removed: the script still measures the word. */
+  .pl.float .pl-word {
+    position: absolute;
+    opacity: 0;
+  }
+  .pl.float .pl-n {
+    display: none;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .pl *,

@@ -63,6 +63,7 @@ export function createPlayer(root: HTMLElement, o: PlayerOptions): Player {
   const count = dock.querySelector<HTMLElement>("[data-pl-n]")!;
   const caps = [...dock.querySelectorAll<HTMLElement>("[data-pl-cap]")];
   const live = dock.querySelector<HTMLElement>("[data-pl-caps]")!;
+  const now = dock.querySelector<HTMLElement>("[data-pl-now]")!;
   const segs = [...dock.querySelectorAll<HTMLButtonElement>("[data-pl-seg]")];
   const fills = segs.map((s) => s.querySelector<HTMLElement>("b")!);
   const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -97,6 +98,7 @@ export function createPlayer(root: HTMLElement, o: PlayerOptions): Player {
       c.setAttribute("aria-hidden", String(k !== idx));
     });
     count.textContent = String(idx + 1);
+    now.textContent = caps[idx]?.querySelector("b")?.textContent ?? "";
   };
 
   const hold = () => {
@@ -253,6 +255,11 @@ export function createPlayer(root: HTMLElement, o: PlayerOptions): Player {
     },
     { threshold: [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.8, 1] },
   ).observe(o.watch ?? root);
+  // The bar floats (sticky, in player.css) until its own place scrolls into view.
+  new IntersectionObserver(
+    ([e]) => dock.classList.toggle("float", !e.isIntersecting && e.boundingClientRect.top > 0),
+    { rootMargin: "0px 0px -15px 0px" },
+  ).observe(root.querySelector("[data-pl-end]")!);
   document.addEventListener("visibilitychange", () => seen(inView && !document.hidden));
 
   say();

@@ -70,6 +70,7 @@ The theme toggle's color transition (200ms) and the work scroller's native CSS s
 Every preview uses one player, `StoryPlayer.astro` with `src/scripts/player.ts`. Don't build another play button.
 
 - **The button says what it will do:** Play, Pause, Resume, Continue, Resume tour, Watch again. One segment per chapter fills as it plays.
+- **The controls are always in sight.** While the end of a preview is below the fold, the bar floats at the bottom of the screen with the chapter's title in it, then settles under the preview with the full caption. Most laptop windows are 640 to 730px tall, so check there, not at 900.
 - **Pause holds the frame.** Everything timed inside a preview must be a Web Animation: CSS animations and transitions, or `later()` instead of `setTimeout`, or `glideTo()` for scrolling. Pausing sweeps `getAnimations()`, so a plain timer would keep running.
 - **It plays once and rests.** No endless loop beside text someone is reading. Off screen, it holds.
 - **Chapters last as long as their caption takes to read,** or as long as the motion needs.
