@@ -40,6 +40,7 @@ const cases = defineCollection({
     states: z.array(z.object({ name: z.string(), note: z.string(), icon: z.string().optional() })),
     evidence: z.array(z.string()),
     measures: z.array(z.string()).optional(),
+    measureNote: z.string().optional(),
     next: z.string().optional(),
   }),
 });
