@@ -22,26 +22,37 @@ const ways = [
   { icon: "rocket-launch", title: "Ship in small steps", body: "Reversible changes, and a seat in the architecture conversation." },
   { icon: "chart-line", title: "Name the numbers", body: "What I'd watch once it's live, and what would prove me wrong." },
 ];
-// Tenure on one axis, month precision. A role ends where its end month
-// begins, so back-to-back roles (e.g. Feb 2022) meet without overlapping.
-// "Present" is the build date.
-const now = new Date();
+// Experience as a staircase, oldest first: each role added one more thing to
+// own. Names and dates come from the resume; the story lines live here.
 const M = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-const Y0 = 2021;
-const Y1 = now.getFullYear() + 1;
-const pos = (y: number, m: number) => `${(((y - Y0) * 12 + m) / ((Y1 - Y0) * 12)) * 100}%`;
-const parse = (t: string, end: boolean): [number, number] => {
-  if (t === "Present") return [now.getFullYear(), now.getMonth() + now.getDate() / 31];
-  const [a, b] = t.split(" ");
-  return b ? [Number(b), M.indexOf(a)] : [Number(a), end ? 12 : 0];
+const month = (t: string) => {
+  const [m, y] = t.split(" ");
+  return Number(y) * 12 + M.indexOf(m);
 };
-const nowAt = pos(now.getFullYear(), now.getMonth() + now.getDate() / 31);
-const years = Array.from({ length: Y1 - Y0 }, (_, i) => Y0 + i);
-const jobs = resume.experience.map((j) => {
-  const s0 = parse(j.start, false);
-  const e0 = parse(j.end, true);
-  return { role: j.role, company: j.company, start: j.start, end: j.end, now: j.end === "Present", a: pos(...s0), b: pos(...e0) };
+const span = (n: number) => [n >= 12 && `${Math.floor(n / 12)} yr${n >= 24 ? "s" : ""}`, n % 12 && `${n % 12} mo`].filter(Boolean).join(" ");
+const story = [
+  { company: "TRC", icon: "pen-nib", title: "The craft", line: "Social creatives and first websites. Type, brand, layout." },
+  { company: "Fossphorus", icon: "browser", title: "The project", line: "Web projects taken from a client's words to a live site." },
+  { company: "Legendesk", icon: "arrows-left-right", title: "The handoff", line: "Landing pages and a sales portal, wireframe to developer." },
+  { company: "Tafsol", icon: "tree-structure", title: "The strategy", line: "UX direction for LMS, ERP and CRM, and mentoring juniors." },
+  { company: "AST", icon: "check-circle", title: "The outcome", line: "Medicare compliance, an AI intake agent and the billing data model." },
+];
+const steps = story.map((s) => {
+  const j = resume.experience.find((e) => e.company.includes(s.company))!;
+  const now = j.end === "Present";
+  return {
+    ...s,
+    now,
+    name: j.company.replace(/ \(.*$/, "").replace("Tech Resource Company", "Tech Resource Co.").replace(" Technologies", ""),
+    role: j.role,
+    when: now ? "Now" : j.start.split(" ")[1],
+    length: now ? `since ${j.start}` : span(month(j.end) - month(j.start)),
+  };
 });
+// Whole years since the first role, counted at build time.
+const built = new Date();
+const tenure = Math.floor((built.getFullYear() * 12 + built.getMonth() - month(resume.experience.at(-1)!.start)) / 12);
+const tenureWord = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"][tenure - 1] ?? String(tenure);
 const schema = [
   {
     "@type": "Person",
@@ -256,28 +267,21 @@ const earlier = [
     </section>
 
     <section class="frame wrap-wide" aria-labelledby="exp-h">
-      <div class="band">
-        <h2 id="exp-h" class="band-title">Where I've worked.</h2>
-        <div class="gantt" style={`--yrs:${years.length};--now:${nowAt}`}>
-          <div class="g-axis" aria-hidden="true">
-            <span></span>
-            <span class="g-years">
-              {years.map((y) => <span>{y}</span>)}
-              <em class="g-now">Now</em>
-            </span>
-          </div>
-          <ul class="g-rows">
-            {jobs.map((j) => (
-              <li class:list={["g-row", { now: j.now }]} data-live-item>
-                <span class="g-who">
-                  <b>{j.role}</b>
-                  <span>{j.company}<em>{j.start} – {j.end}</em></span>
-                </span>
-                <span class="g-track" aria-hidden="true"><i style={`--a:${j.a};--b:${j.b}`}></i></span>
-              </li>
-            ))}
-          </ul>
-        </div>
+      <div class="band exp-band">
+        <h2 id="exp-h" class="band-title">{tenureWord} years, and a bigger thing to own each time.</h2>
+        <ol class="stairs">
+          {steps.map((s, i) => (
+            <li class:list={["stair", { now: s.now }]} style={`--i:${i}`} data-live-item>
+              <p class="stair-when"><b>{s.when}</b><span>{s.length}</span></p>
+              <div class="stair-body">
+                <Icon name={s.icon} size={28} />
+                <h3>{s.title}</h3>
+                <p>{s.line}</p>
+                <p class="stair-who"><b>{s.name}</b>{s.role}</p>
+              </div>
+            </li>
+          ))}
+        </ol>
       </div>
       <span class="rule" aria-hidden="true"></span>
     </section>
@@ -310,7 +314,7 @@ const earlier = [
 
   <script>
     // Sections that come alive as they arrive: vignettes resolve, the five
-    // moves draw their line, the tenure bars grow.
+    // moves draw their line, the experience steps draw.
     const items = document.querySelectorAll<HTMLElement>("[data-live-item]");
     if (!("IntersectionObserver" in window)) items.forEach((el) => el.classList.add("is-on"));
     else {
@@ -1222,145 +1226,145 @@ const earlier = [
     }
   }
 
-  /* Tenure on one axis: hairline years, one bar per role, a line for today. */
-  .gantt {
-    --who: minmax(0, 17rem);
-    --yl: color-mix(in srgb, var(--rule) 80%, transparent);
-    margin-top: clamp(32px, 4vw, 48px);
-  }
-  .g-axis,
-  .g-row {
+  /* Experience -------------------------------------------------------------
+     Five steps climbing to now. One hairline per tread, one small icon,
+     colour only on the current role. */
+  .stairs {
+    list-style: none;
     display: grid;
-    grid-template-columns: var(--who) minmax(0, 1fr);
-    gap: 0 32px;
-    align-items: center;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    align-items: end;
+    margin: clamp(32px, 4vw, 48px) 0 0;
+    padding: 0;
   }
-  .g-years,
-  .g-track {
-    position: relative;
-    align-self: stretch;
-    /* A hairline at the start of every year. */
-    background: linear-gradient(90deg, var(--yl) 1px, transparent 1px) 0 0 / calc(100% / var(--yrs)) 100%;
-    box-shadow: inset -1px 0 0 var(--yl);
+  .stair {
+    min-width: 0;
   }
-  .g-years {
-    display: grid;
-    grid-template-columns: repeat(var(--yrs), minmax(0, 1fr));
-    height: 30px;
+  .stair-when {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    margin: 0;
+    padding: 0 0 10px 16px;
+    border-left: 1px solid var(--rule);
   }
-  .g-years > span {
-    align-self: center;
-    padding-left: 8px;
+  .stair-when b {
+    font-family: var(--font-display);
+    font-size: 1.25rem;
+    font-weight: 500;
+    line-height: 1;
+    color: var(--ink-secondary);
+  }
+  .stair-when span {
     font-family: var(--font-mono);
     font-size: 11px;
     color: var(--ink-muted);
   }
-  .g-now {
-    position: absolute;
-    left: var(--now);
-    top: 50%;
-    z-index: 2;
-    padding: 1px 7px 2px;
-    border-radius: 999px;
-    background: var(--accent-site);
-    color: var(--bg);
-    font: 500 10.5px/1.4 var(--font-sans);
-    font-style: normal;
-    /* Sits just left of today's line, so it never runs past the chart. */
-    transform: translate(calc(-100% + 6px), -50%);
-  }
-  .g-rows {
-    list-style: none;
-    margin: 0;
-    padding: 0;
-    border-top: 1px solid var(--rule);
-  }
-  .g-row {
+  .stair-body {
     position: relative;
-    border-bottom: 1px solid var(--rule);
-    transition: background 0.2s;
-  }
-  .g-row:hover {
-    background: color-mix(in srgb, var(--bg-sunk) 60%, transparent);
-  }
-  .g-who {
-    display: grid;
-    gap: 4px;
-    padding: 16px 0 16px 0;
-  }
-  .g-who b {
-    font-weight: 500;
-  }
-  .g-who > span {
     display: flex;
-    flex-wrap: wrap;
-    gap: 2px 10px;
-    font-size: var(--text-sm);
-    color: var(--ink-muted);
+    flex-direction: column;
+    /* The climb: every step stands one rise higher than the last. */
+    padding: 24px 16px calc(24px + var(--i) * 46px);
+    border-left: 1px solid var(--rule);
   }
-  .g-who em {
-    font-style: normal;
-    font-variant-numeric: tabular-nums;
-    color: var(--ink-muted);
-  }
-  .g-row.now .g-who em {
-    color: var(--accent-site);
-  }
-  /* Today: one dashed line through every row. */
-  .g-track::after {
+  /* The tread, drawn left to right as the step arrives. */
+  .stair-body::before {
     content: "";
     position: absolute;
-    left: var(--now);
     top: 0;
-    bottom: -1px;
-    width: 0;
-    border-left: 1px dashed var(--accent-site);
-  }
-  .g-track i {
-    position: absolute;
-    left: var(--a);
-    top: 50%;
-    width: calc(var(--b) - var(--a));
-    height: 8px;
-    margin-top: -4px;
-    border-radius: 4px;
-    background: color-mix(in srgb, var(--ink) 72%, transparent);
-    transform: scaleX(0);
+    left: 0;
+    right: 0;
+    height: 1px;
+    background: color-mix(in srgb, var(--ink) 45%, transparent);
     transform-origin: left;
-    transition:
-      transform 1s cubic-bezier(0.22, 1, 0.36, 1),
-      background 0.2s;
+    transform: scaleX(0);
+    transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) calc(var(--i) * 90ms);
   }
-  .g-row.is-on .g-track i {
+  .stair.is-on .stair-body::before {
     transform: scaleX(1);
   }
-  .g-row:hover .g-track i {
-    background: var(--ink);
+  .stair-body :global(.ph) {
+    margin-bottom: 28px;
+    color: var(--ink-secondary);
   }
-  .g-row.now .g-track i,
-  .g-row.now:hover .g-track i {
+  .stair h3 {
+    margin: 0 0 8px;
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+  .stair-body p {
+    margin: 0;
+    font-size: 13.5px;
+    line-height: 1.55;
+    color: var(--ink-secondary);
+  }
+  /* Equal line and name blocks, so every rise is the same height. */
+  .stair-body h3 + p {
+    min-height: 4.65em;
+  }
+  .stair-body .stair-who {
+    min-height: 76px;
+    margin-top: 24px;
+    padding-top: 12px;
+    border-top: 1px solid var(--rule);
+    font-size: 12px;
+    line-height: 1.45;
+    color: var(--ink-muted);
+  }
+  .stair-who b {
+    display: block;
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--ink);
+  }
+  .stair.now .stair-when {
+    border-color: var(--accent-site);
+  }
+  .stair.now .stair-when :is(b, span),
+  .stair.now .stair-body :global(.ph) {
+    color: var(--accent-site);
+  }
+  .stair.now .stair-body {
+    background: color-mix(in srgb, var(--accent-site) 5%, transparent);
+  }
+  .stair.now .stair-body::before {
     background: var(--accent-site);
   }
-  @media (max-width: 760px) {
-    .g-axis {
-      display: none;
+  /* The steps stand on the rule below. */
+  @media (min-width: 1001px) {
+    .exp-band {
+      padding-bottom: 0;
     }
-    .g-row {
-      grid-template-columns: 1fr;
-      padding-bottom: 18px;
+  }
+  /* Narrower: newest first, the steps running sideways. */
+  @media (max-width: 1000px) {
+    .stairs {
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: stretch;
+      gap: 12px;
     }
-    .g-who {
-      padding: 16px 0 12px;
+    .stair {
+      margin-left: calc((4 - var(--i)) * 10px);
     }
-    /* No year lines on a phone: one quiet rail per role, the bar on it. */
-    .g-track {
-      height: 8px;
-      border-radius: 4px;
-      background: var(--bg-sunk);
-      box-shadow: none;
+    .stair-when {
+      border-left: 0;
     }
-    .g-track::after {
-      display: none;
+    .stair-body {
+      padding-bottom: 24px;
+      border-left: 0;
+    }
+    .stair-body :global(.ph) {
+      margin-bottom: 14px;
+    }
+    .stair-body h3 + p,
+    .stair-body .stair-who {
+      min-height: 0;
     }
   }
 
@@ -1469,7 +1473,7 @@ const earlier = [
   }
   @media (prefers-reduced-motion: reduce) {
     .vig *,
-    .g-track i {
+    .stair-body::before {
       transition: none !important;
     }
   }
