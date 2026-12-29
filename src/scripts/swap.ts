@@ -47,11 +47,11 @@ function swapWords(el: HTMLElement, onChange?: (i: number) => void) {
     setTimeout(() => {
       old.remove();
       el.style.width = "";
-    }, 1100);
+    }, 700);
   };
   const run = () => {
     clearInterval(timer);
-    if (seen && !held && !document.hidden) timer = window.setInterval(next, Number(el.dataset.every ?? 3000));
+    if (seen && !held && !document.hidden) timer = window.setInterval(next, Number(el.dataset.every ?? 2500));
   };
   // Holds still while someone is about to press it, and when nobody can see it.
   const hold = (v: boolean) => () => {

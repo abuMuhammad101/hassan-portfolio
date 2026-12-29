@@ -37,7 +37,7 @@ const asks: [string, string][] = [
     <a class="site-cta" href="/#contact" aria-label="Want a site or a product designed? Message me" data-open-chat data-chat-prefill={asks[0][1]} data-prefills={JSON.stringify(asks.map((a) => a[1]))} data-cta="header">
       <span class="ask-l" aria-hidden="true">
         {asks.map(([t]) => <span class="room">{t}</span>)}
-        <span data-swap={JSON.stringify(asks.map(([t]) => t))} data-every="4600">{asks[0][0]}</span>
+        <span data-swap={JSON.stringify(asks.map(([t]) => t))} data-every="3400">{asks[0][0]}</span>
       </span>
     </a>
     <button class="theme-toggle" type="button" data-theme-toggle aria-label="Switch between light and dark">
