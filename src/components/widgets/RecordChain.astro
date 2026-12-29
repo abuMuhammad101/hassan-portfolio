@@ -111,6 +111,14 @@ const sections = [
 
     </div>
 
+    <!-- The thread through every scene: each record exists because of the one
+         before it, so the line only runs as far as the paperwork allows. -->
+    <ol class="thread" aria-hidden="true">
+      <li class="t1"><i><Ico name="check" v="line" size={11} /></i>Evaluation</li>
+      <li class="t2"><i><Ico name="check" v="line" size={11} /></i>Plan</li>
+      <li class="t3"><i><Ico name="lock" v="line" size={11} class="tl" /><Ico name="check" v="line" size={11} class="tc-ok" /></i>Daily note</li>
+      <li class="t4"><i></i>Progress</li>
+    </ol>
     <nav class="dots" aria-label="Story steps">
       {[1, 2, 3, 4, 5, 6].map((n) => <button type="button" data-dot={n} aria-label={`Step ${n}`}><i></i></button>)}
       <button type="button" class="rs" data-reset aria-label="Replay"><Ico name="refresh-1" v="line" size={14} /></button>
@@ -119,23 +127,29 @@ const sections = [
 </div>
 
 <script>
+  import { later } from "../../scripts/player";
   document.querySelectorAll<HTMLElement>("[data-chain]").forEach((root) => {
     const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
     const $$ = <T extends HTMLElement>(s: string) => Array.from(root.querySelectorAll<T>(s));
-    let tSub: number | undefined;
-    let tFill: number[] = [];
+    let tSub: (() => void) | undefined;
+    let tFill: (() => void)[] = [];
     const sign = $<HTMLButtonElement>("[data-sign]");
     const secs = $$("[data-sec]");
 
     const clearFill = () => {
-      tFill.forEach(clearTimeout); tFill = [];
+      tFill.forEach((c) => c()); tFill = [];
       secs.forEach((s) => s.classList.remove("done"));
       $("[data-n]").textContent = "0";
       sign.disabled = true;
       root.classList.remove("filled");
     };
     const go = (n: number) => {
-      clearTimeout(tSub);
+      tSub?.();
+      if (root.dataset.scene === String(n)) {
+        // Same scene again: let it build from the start.
+        root.dataset.scene = "0";
+        void root.offsetWidth;
+      }
       root.dataset.scene = String(n);
       $$("[data-dot]").forEach((d) => {
         const k = Number(d.dataset.dot);
@@ -144,18 +158,18 @@ const sections = [
       });
       if (n === 4) {
         root.dataset.sub = "wait";
-        tSub = window.setTimeout(() => (root.dataset.sub = "done"), 1300);
+        tSub = later(root, 1300, () => (root.dataset.sub = "done"));
       }
       if (n === 5) clearFill();
     };
     const fill = () => {
       clearFill();
       secs.forEach((s, i) => {
-        tFill.push(window.setTimeout(() => {
+        tFill.push(later(root, 200 + i * 320, () => {
           s.classList.add("done");
           $("[data-n]").textContent = String(i + 1);
           if (i === secs.length - 1) { sign.disabled = false; root.classList.add("filled"); }
-        }, 200 + i * 320));
+        }));
       });
     };
 
@@ -180,10 +194,10 @@ const sections = [
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
   }
-  .stage { position: relative; height: 540px; }
+  .stage { position: relative; height: 496px; }
 
   /* Scenes: one on stage; the next enters as the last leaves, in place. */
-  .sc { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; opacity: 0; visibility: hidden; transform: scale(0.96) translateY(10px); filter: blur(6px); pointer-events: none;
+  .sc { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; opacity: 0; visibility: hidden; transform: translateY(34px) scale(0.97); filter: blur(4px); pointer-events: none;
     transition: opacity 0.26s ease, transform 0.26s ease, filter 0.26s ease, visibility 0s 0.26s; }
   .tc[data-scene="1"] .sc-1, .tc[data-scene="2"] .sc-2, .tc[data-scene="3"] .sc-3, .tc[data-scene="4"] .sc-4, .tc[data-scene="5"] .sc-5, .tc[data-scene="6"] .sc-6 {
     opacity: 1; visibility: visible; transform: none; filter: none; pointer-events: auto;
@@ -303,7 +317,7 @@ const sections = [
   .tc[data-sub="done"] .lk2 :global(.i-l) { opacity: 0; } .tc[data-sub="done"] .lk2 :global(.i-o) { opacity: 1; transform: none; }
   .m-done { display: none; } .tc[data-sub="done"] .m-done { display: block; } .tc[data-sub="done"] .m-wait { display: none; }
   .tc[data-scene="4"] .mini { animation: rise 0.4s var(--ease) 0.3s both; }
-  .tc[data-scene="4"] .status { animation: rise 0.4s var(--ease) 0.1s both; }
+  .tc[data-scene="4"][data-sub="wait"] .status { animation: rise 0.4s var(--ease) 0.1s both; }
 
   /* 5 · note */
   .note { width: min(var(--w), 100%); padding: 18px 20px 16px; }
@@ -341,6 +355,32 @@ const sections = [
   .tc[data-scene="6"] .whole i:nth-child(1) { animation-delay: 0.9s; } .tc[data-scene="6"] .whole i:nth-child(2) { animation-delay: 1.05s; }
   .tc[data-scene="6"] .whole i:nth-child(3) { animation-delay: 1.2s; } .tc[data-scene="6"] .whole i:nth-child(4) { animation-delay: 1.35s; }
   @keyframes pop { to { transform: scale(1); } }
+
+  /* The thread */
+  .thread { --d: 0.7s; display: grid; grid-template-columns: repeat(4, 1fr); width: min(var(--w), 100%); margin: 4px auto 0; padding: 12px 0 10px; list-style: none; border-radius: 16px; background: rgb(255 255 255 / 0.72); backdrop-filter: blur(10px); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.6); font-size: 11.5px; color: var(--ink2); }
+  .thread li { position: relative; display: grid; justify-items: center; gap: 5px; transition: color 0.4s; }
+  .thread i { position: relative; z-index: 1; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: #fff; color: transparent; box-shadow: inset 0 0 0 1.5px var(--line2); transition: background 0.4s, color 0.4s, box-shadow 0.4s, transform 0.5s var(--ease); }
+  .thread i > :global(*) { grid-area: 1 / 1; transition: opacity 0.3s, transform 0.5s var(--ease); }
+  .thread li + li::before, .thread li + li::after { content: ""; position: absolute; right: calc(50% + 15px); top: 10px; width: calc(100% - 30px); height: 2px; border-radius: 2px; background: var(--line2); }
+  .thread li + li::after { background: var(--acc); transform: scaleX(0); transform-origin: left; transition: transform var(--d) var(--ease); }
+  .thread .t1 i, .tc[data-scene="4"][data-sub="done"] .t2 i, .tc[data-scene="5"] .t2 i, .tc[data-scene="6"] .t2 i, .tc[data-scene="6"] .t3 i { background: var(--acc); color: #fff; box-shadow: none; }
+  .thread .t2::after { transform: scaleX(1) !important; }
+  .tc[data-scene="4"][data-sub="done"] .t3::after, .tc[data-scene="5"] .t3::after, .tc[data-scene="6"] .t3::after { transform: scaleX(1); transition-delay: 0.25s; }
+  .tc[data-scene="6"] .t4::after { transform: scaleX(1); transition-delay: 0.9s; }
+  .t2 i { box-shadow: inset 0 0 0 1.5px var(--amber); }
+  .t3 i { color: var(--mute); }
+  .thread :global(.tc-ok) { opacity: 0; transform: scale(0.4); }
+  .tc[data-scene="6"] .thread :global(.tc-ok) { opacity: 1; transform: none; }
+  .tc[data-scene="6"] .thread :global(.tl) { opacity: 0; }
+  .tc[data-scene="4"][data-sub="done"] .thread :global(.tl), .tc[data-scene="5"] .thread :global(.tl) { opacity: 0; transform: translateY(-7px) rotate(-24deg); }
+  .tc[data-scene="4"][data-sub="done"] .t3 i, .tc[data-scene="5"] .t3 i { box-shadow: inset 0 0 0 2px var(--acc); }
+  .tc[data-scene="4"][data-sub="done"] .t2 i, .tc[data-scene="6"] .t3 i { animation: seal 0.7s var(--ease); }
+  .tc[data-scene="4"][data-sub="done"] .t3 i { animation: seal 0.7s 0.75s var(--ease); }
+  @keyframes seal { 35% { transform: scale(1.28); box-shadow: 0 0 0 8px rgb(75 79 214 / 0.16); } }
+  .tc[data-scene="2"] .t3 i { animation: shake 0.45s ease 0.3s; color: var(--amber); }
+  /* The physician's yes arrives as a stamp, not a colour change. */
+  .tc[data-scene="4"][data-sub="done"] .status { animation: stamp 0.6s var(--ease); }
+  @keyframes stamp { 0% { transform: scale(1.05); } 45% { transform: scale(0.985); } 100% { transform: none; } }
 
   /* Step dots */
   .dots { display: flex; align-items: center; justify-content: center; gap: 6px; width: max-content; margin: 8px auto 0; padding: 6px 10px; border-radius: 99px; background: rgb(255 255 255 / 0.7); backdrop-filter: blur(8px); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.6); }

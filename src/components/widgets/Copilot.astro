@@ -129,6 +129,9 @@ const bars = Array.from({ length: 5 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7
       </section>
     </div>
 
+    <!-- One voice under the whole story: it rises when someone speaks and
+         settles to a line when the clinician is deciding. -->
+    <div class="voiceline" aria-hidden="true">{Array.from({ length: 44 }, (_, k) => <i style={`--v:${(0.25 + Math.abs(Math.sin(k * 0.9) * Math.cos(k * 0.37)) * 0.75).toFixed(2)};--k:${k};--e:${Math.sin(((k + 0.5) / 44) * Math.PI).toFixed(2)}`}></i>)}</div>
     <nav class="dots" aria-label="Story steps">
       {[1, 2, 3, 4, 5, 6, 7].map((n) => <button type="button" data-dot={n} aria-label={`Step ${n}`}><i></i></button>)}
       <button type="button" class="rs" data-reset aria-label="Replay"><Ico name="refresh-1" v="line" size={14} /></button>
@@ -137,12 +140,14 @@ const bars = Array.from({ length: 5 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7
 </div>
 
 <script>
+  import { later } from "../../scripts/player";
   document.querySelectorAll<HTMLElement>("[data-copilot]").forEach((root) => {
     const $ = <T extends HTMLElement>(s: string) => root.querySelector<T>(s)!;
     const $$ = <T extends HTMLElement>(s: string) => Array.from(root.querySelectorAll<T>(s));
     const said = $("[data-said]");
-    let timers: number[] = [];
-    const clear = () => { timers.forEach(clearTimeout); timers = []; };
+    let timers: (() => void)[] = [];
+    const clear = () => { timers.forEach((c) => c()); timers = []; };
+    const at = (ms: number, fn: () => void) => timers.push(later(root, ms, fn));
     let cm = 168;
     const ftin = (c: number) => { const i = Math.round(c / 2.54); return `${Math.floor(i / 12)} ft ${i % 12} in`; };
     const paint = () => {
@@ -154,6 +159,11 @@ const bars = Array.from({ length: 5 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7
 
     const go = (n: number) => {
       clear();
+      if (root.dataset.scene === String(n)) {
+        // Same scene again: let it build from the start.
+        root.dataset.scene = "0";
+        void root.offsetWidth;
+      }
       root.dataset.scene = String(n);
       root.dataset.sub = "a";
       $$("[data-dot]").forEach((d) => {
@@ -162,14 +172,20 @@ const bars = Array.from({ length: 5 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7
         d.classList.toggle("past", k < n);
       });
       if (n === 2) {
+        // Words land the way speech does: in words, with a breath between.
         said.textContent = "";
-        [...LINE].forEach((_, i) => timers.push(window.setTimeout(() => (said.textContent = LINE.slice(0, i + 1)), 250 + i * 30)));
-        timers.push(window.setTimeout(() => go(3), 250 + LINE.length * 30 + 450));
+        const words = LINE.split(" ");
+        let t = 420;
+        words.forEach((w, i) => {
+          at(t, () => (said.textContent = words.slice(0, i + 1).join(" ")));
+          t += 110 + w.length * 34;
+        });
+        at(t + 520, () => go(3));
       }
-      if (n === 4) timers.push(window.setTimeout(() => (root.dataset.sub = "b"), 1300));
+      if (n === 4) at(1300, () => (root.dataset.sub = "b"));
       if (n === 6) {
         cm = 150; paint();
-        for (let k = 1; k <= 18; k++) timers.push(window.setTimeout(() => { cm = 150 + k; paint(); }, 350 + k * 28));
+        for (let k = 1; k <= 18; k++) at(500 + 900 * (1 - (1 - k / 18) ** 0.45), () => { cm = 150 + k; paint(); });
       }
     };
 
@@ -200,10 +216,11 @@ const bars = Array.from({ length: 5 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7
     color: var(--ink);
     -webkit-font-smoothing: antialiased;
   }
-  .stage { position: relative; height: 540px; }
+  .stage { position: relative; height: 480px; }
+  @container (min-width: 900px) { .sc > * { zoom: 1.14; } }
 
   /* Scenes: one on stage; the next enters as the last leaves, in place. */
-  .sc { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; opacity: 0; visibility: hidden; transform: scale(0.96) translateY(10px); filter: blur(6px); pointer-events: none;
+  .sc { position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 1fr); place-items: center; opacity: 0; visibility: hidden; transform: scale(0.93); filter: blur(8px); pointer-events: none;
     transition: opacity 0.26s ease, transform 0.26s ease, filter 0.26s ease, visibility 0s 0.26s; }
   .cp[data-scene="1"] .sc-1, .cp[data-scene="2"] .sc-2, .cp[data-scene="3"] .sc-3, .cp[data-scene="4"] .sc-4, .cp[data-scene="5"] .sc-5, .cp[data-scene="6"] .sc-6, .cp[data-scene="7"] .sc-7, .cp[data-scene="8"] .sc-8 {
     opacity: 1; visibility: visible; transform: none; filter: none; pointer-events: auto;
@@ -335,6 +352,18 @@ const bars = Array.from({ length: 5 }, (_, i) => 0.3 + Math.abs(Math.sin(i * 1.7
   .plus { width: 40px; height: 40px; margin-left: -10px; border-radius: 50%; display: grid; place-items: center; background: #fff; box-shadow: 0 0 0 1px var(--hair), 0 0 0 3px #fdfcfa; color: var(--ink2); }
   .nm strong { font-size: 16px; } .nm p { margin: 0 0 8px; color: var(--mute); }
   .nm .ghost { background: #fff; box-shadow: 0 0 0 1px var(--hair); padding: 10px 16px; font-size: 13.5px; }
+
+  /* The voice line */
+  .voiceline { --amp: 0.08; display: flex; align-items: center; justify-content: center; gap: 4px; height: 46px; margin-top: 4px; }
+  .voiceline i { flex: none; width: 3px; height: 40px; border-radius: 3px; background: #1a6fd4; opacity: calc(0.18 + var(--e) * 0.62); transform: scaleY(calc(0.06 + var(--v) * var(--e) * var(--amp))); transition: transform 0.7s var(--ease) calc(var(--k) * 6ms); }
+  .cp[data-scene="2"] .voiceline { --amp: 1; }
+  .cp[data-scene="6"] .voiceline { --amp: 0.62; }
+  .cp[data-scene="2"] .voiceline i { animation: speak 0.62s ease-in-out calc(var(--k) * -0.13s) infinite alternate; }
+  .cp[data-scene="6"] .voiceline i { animation: speak 0.7s ease-in-out calc(var(--k) * -0.13s) 3 alternate; }
+  .cp[data-scene="7"][data-sub="b"] .voiceline i { animation: breath 1.9s ease-in-out calc(var(--k) * 16ms); }
+  @keyframes speak { from { transform: scaleY(calc(0.08 + var(--e) * 0.12)); } }
+  /* The test itself: one long breath out, left to right. */
+  @keyframes breath { 30% { transform: scaleY(calc(0.1 + var(--e) * 0.9)); } }
 
   /* Step dots */
   .dots { display: flex; align-items: center; justify-content: center; gap: 6px; width: max-content; margin: 8px auto 0; padding: 6px 10px; border-radius: 99px; background: rgb(255 255 255 / 0.7); backdrop-filter: blur(8px); box-shadow: 0 0 0 1px rgb(255 255 255 / 0.6); }
