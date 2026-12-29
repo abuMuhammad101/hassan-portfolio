@@ -349,7 +349,7 @@ html.lenis body {
   overflow: hidden;
   overflow: clip;
   overflow-clip-margin: 1px;
-  transition: width 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1);
 }
 .sw-w {
   grid-area: 1 / 1;
@@ -359,19 +359,19 @@ html.lenis body {
   display: inline-block;
   white-space: pre;
   transition:
-    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
-    opacity 0.4s,
-    filter 0.5s;
-  transition-delay: calc(var(--n) * 18ms);
+    transform 0.4s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.25s,
+    filter 0.3s;
+  transition-delay: calc(var(--n) * 9ms);
 }
 .sw-in > span {
-  transform: translateY(85%) rotate(6deg);
+  transform: translateY(60%);
   opacity: 0;
-  filter: blur(5px);
+  filter: blur(3px);
 }
 .sw-gone > span {
-  transform: translateY(-85%);
+  transform: translateY(-60%);
   opacity: 0;
-  filter: blur(5px);
-  transition-duration: 0.45s, 0.25s, 0.4s;
+  filter: blur(3px);
+  transition-duration: 0.28s, 0.18s, 0.25s;
 }
